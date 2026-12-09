@@ -29,8 +29,6 @@ export default async function handler(req, res) {
         estado: 'Abierto'
       };
       eventos.push(nuevo);
-    } else if (accion === 'editar') {
-      eventos = eventos.map(e => e.id === evento.id ? { ...e, ...evento, precio: Number(evento.precio), capacidad: Number(evento.capacidad) } : e);
     } else if (accion === 'cerrar_abrir') {
       eventos = eventos.map(e => e.id === id ? { ...e, estado: e.estado === 'Abierto' ? 'Cerrado' : 'Abierto' } : e);
     } else if (accion === 'eliminar') {

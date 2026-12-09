@@ -45,7 +45,7 @@
 
   <section class="hero">
     <h1>Teatro independiente, cuerpo y escena viva</h1>
-    <p>Reservá tus entradas en segundos. Si venís acompañado, cargá los nombres y entrán todos juntos con un único código QR que te llega directo a tu WhatsApp.</p>
+    <p>Reservá tus entradas en segundos. Si venís acompañado, cargá los nombres y entrán todos juntos con un único código QR que te enviamos por WhatsApp.</p>
     <a href="#eventos" class="btn">Ver próximas funciones</a>
   </section>
 
@@ -74,7 +74,7 @@
 
       <div id="contenedor-acompanantes"></div>
 
-      <label>WhatsApp (con código de país y área, ej: 5493487123456)</label>
+      <label>Tu WhatsApp (con código de país y área, ej: 5493487123456)</label>
       <input type="tel" id="telefono" placeholder="5493487123456" required />
 
       <label>Email</label>
@@ -82,12 +82,12 @@
 
       <label>Forma de pago</label>
       <select id="metodoPago">
-        <option value="mp_auto">Mercado Pago Online (Envío automático de QR al instante)</option>
-        <option value="alias">Transferencia a Alias de Mercado Pago</option>
+        <option value="alias">Transferencia al Alias de Mercado Pago (Sin recargo)</option>
+        <option value="mp_auto">Link de Pago Mercado Pago (Tarjetas / Dinero en cuenta)</option>
       </select>
 
       <div style="display:flex; gap:10px; margin-top:22px;">
-        <button class="btn" style="flex:1;" onclick="confirmarReserva()">Continuar al pago</button>
+        <button class="btn" style="flex:1;" onclick="confirmarReserva()">Continuar</button>
         <button class="btn" style="background:#2c2833;" onclick="cerrarModal()">Cancelar</button>
       </div>
       <div id="resultado-reserva" style="margin-top:16px; font-size:0.9rem;"></div>
@@ -186,12 +186,18 @@
       if (data.init_point) {
         window.location.href = data.init_point;
       } else if (data.alias) {
+        const total = eventoSeleccionado.precio * cantidad;
+        const msgComprobante = encodeURIComponent(`Hola Manijas Producciones! Acabo de reservar ${cantidad} entrada(s) para "${eventoSeleccionado.titulo}". Mi código es ${data.codigo} a nombre de ${payload.titular}. Ya transferí $${total.toLocaleString('es-AR')} al alias ${data.alias}.`);
+        const btnWs = data.whatsappAdmin
+          ? `<a href="https://wa.me/${data.whatsappAdmin}?text=${msgComprobante}" target="_blank" class="btn" style="background:#15803d; width:100%; text-align:center; margin-top:10px;">Enviar comprobante por WhatsApp</a>`
+          : '';
         document.getElementById('resultado-reserva').innerHTML = `
           <div style="background:#1c3829; padding:14px; border-radius:8px; color:#d1fae5;">
             <strong>¡Reserva registrada! Código: ${data.codigo}</strong><br>
-            Transferí <b>$${(eventoSeleccionado.precio * cantidad).toLocaleString('es-AR')}</b> al alias:<br>
-            <code style="font-size:1.1rem; user-select:all;">${data.alias}</code><br>
-            Apenas se acredite, te llega el QR único para las ${cantidad} personas a tu WhatsApp.
+            Transferí <b>$${total.toLocaleString('es-AR')}</b> al alias de Mercado Pago:<br>
+            <code style="font-size:1.15rem; user-select:all; display:block; margin:6px 0;">${data.alias}</code>
+            Apenas verifiquemos el pago, te enviamos tu código QR único para las ${cantidad} personas a tu WhatsApp.
+            ${btnWs}
           </div>
         `;
         cargarEventos();

@@ -4,29 +4,9 @@ import { MercadoPagoConfig, Payment } from 'mercadopago';
 const redis = Redis.fromEnv();
 const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN || '' });
 
-export async function enviarWhatsAppQR(reserva) {
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${reserva.codigo}`;
-  const listaNombres = [reserva.titular, ...(reserva.acompanantes || [])].join(', ');
-  
-  const mensaje = `🎭 *MANIJAS PRODUCCIONES* 🎭\n\n¡Tu entrada está confirmada!\n\n*Obra:* ${reserva.eventoTitulo}\n*Fecha:* ${reserva.eventoFecha}\n*Código:* ${reserva.codigo}\n*Válido para:* ${reserva.cantidad} persona(s)\n*Asistentes:* ${listaNombres}\n\nPresentá este código QR en puerta para ingresar todos juntos:\n${qrUrl}`;
-
-  if (process.env.WHATSAPP_API_URL && process.env.WHATSAPP_TOKEN) {
-    await fetch(process.env.WHATSAPP_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        token: process.env.WHATSAPP_TOKEN,
-        to: reserva.telefono,
-        image: qrUrl,
-        caption: mensaje
-      })
-    });
-  }
-}
-
 export default async function handler(req, res) {
   const { type, data } = req.body;
-  if (type === 'payment' && data?.id) {
+  if (type === 'payment' && data?.id && process.env.MP_ACCESS_TOKEN) {
     const payment = new Payment(mpClient);
     const info = await payment.get({ id: data.id });
 
@@ -44,7 +24,6 @@ export default async function handler(req, res) {
         }
         await redis.set('manijas:reservas', reservas);
         await redis.set('manijas:eventos', eventos);
-        await enviarWhatsAppQR(reservas[idx]);
       }
     }
   }

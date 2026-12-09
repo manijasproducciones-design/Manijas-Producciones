@@ -1,5 +1,4 @@
 import { Redis } from '@upstash/redis';
-import { enviarWhatsAppQR } from './webhook-mp.js';
 
 const redis = Redis.fromEnv();
 
@@ -21,7 +20,6 @@ export default async function handler(req, res) {
 
       await redis.set('manijas:reservas', reservas);
       await redis.set('manijas:eventos', eventos);
-      await enviarWhatsAppQR(reservas[idx]);
     }
   }
 

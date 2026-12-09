@@ -41,6 +41,7 @@ export default async function handler(req, res) {
   reservas.unshift(nuevaReserva);
   await redis.set('manijas:reservas', reservas);
 
+  // Opción opcional por si también quieren cobrar con tarjeta/link MP
   if (metodoPago === 'mp_auto' && process.env.MP_ACCESS_TOKEN) {
     const preference = new Preference(mpClient);
     const result = await preference.create({
@@ -60,8 +61,13 @@ export default async function handler(req, res) {
         auto_return: 'approved'
       }
     });
-    return res.status(200).json({ codigo, init_point: result.init_point });
+    return res.status(200).json({ codigo, init_point: result.init_point, alias: process.env.MP_ALIAS || 'manijas.producciones' });
   }
 
-  return res.status(200).json({ codigo, alias: process.env.MP_ALIAS || 'manijas.producciones.mp' });
+  // Modalidad 100% gratuita (0% comisión): Transferencia al Alias de Mercado Pago
+  return res.status(200).json({
+    codigo,
+    alias: process.env.MP_ALIAS || 'manijas.producciones',
+    whatsappAdmin: process.env.ADMIN_WHATSAPP || ''
+  });
 }
