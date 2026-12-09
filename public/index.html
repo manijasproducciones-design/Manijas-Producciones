@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manijas Producciones · Teatro Independiente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #0f0e11; --card: #18161b; --accent: #9e2a2b; --accent-hover: #b83233; --text: #f3f1f5; --muted: #9e9aa6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.6; }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 20px 8%; border-bottom: 1px solid #26232b; }
+    .logo { font-weight: 700; font-size: 1.3rem; letter-spacing: 1px; color: var(--text); text-decoration: none; }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 0.95rem; }
+    nav a:hover { color: var(--text); }
+    .hero { text-align: center; padding: 90px 20px; background: radial-gradient(circle at center, #241619 0%, #0f0e11 70%); }
+    .hero h1 { font-size: 3rem; max-width: 750px; margin: 0 auto 16px; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 32px; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: 0.2s; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { background: #3a3640; color: #888; cursor: not-allowed; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 24px; margin-top: 32px; }
+    .card { background: var(--card); border: 1px solid #28242e; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-body { padding: 24px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; margin-bottom: 12px; }
+    .badge-ok { background: #1c3829; color: #4ade80; }
+    .badge-agotado { background: #451a1a; color: #f87171; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .modal-content { background: var(--card); border: 1px solid #2e2a35; border-radius: 14px; max-width: 480px; width: 100%; padding: 28px; max-height: 90vh; overflow-y: auto; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 4px; }
+    input, select { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #322d3a; background: #111014; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="logo">MANIJAS PRODUCCIONES</a>
+    <nav>
+      <a href="#eventos">Funciones</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="/admin">Admin</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Teatro independiente, cuerpo y escena viva</h1>
+    <p>Reservá tus entradas en segundos. Si venís acompañado, cargá los nombres y entrán todos juntos con un único código QR que te llega directo a tu WhatsApp.</p>
+    <a href="#eventos" class="btn">Ver próximas funciones</a>
+  </section>
+
+  <section id="eventos" class="container">
+    <h2>Próximas funciones</h2>
+    <div id="lista-eventos" class="grid">Cargando cartelera...</div>
+  </section>
+
+  <section id="nosotros" class="container" style="border-top: 1px solid #26232b;">
+    <h2>Sobre Manijas Producciones</h2>
+    <p style="color: var(--muted); margin-top: 12px; max-width: 750px;">
+      Productora teatral independiente radicada en Zárate, dedicada a la creación escénica, la investigación actoral y la producción de espectáculos propios.
+    </p>
+  </section>
+
+  <div id="modalReserva" class="modal">
+    <div class="modal-content">
+      <h3 id="modalTitulo">Reservar entradas</h3>
+      <p id="modalSubtitulo" style="color: var(--muted); font-size: 0.9rem; margin-bottom: 14px;"></p>
+
+      <label>Cantidad de entradas</label>
+      <select id="cantidad" onchange="renderAcompanantes()"></select>
+
+      <label>Tu nombre y apellido (Titular de la reserva)</label>
+      <input type="text" id="titular" placeholder="Ej: Gonzalo Gramonte" required />
+
+      <div id="contenedor-acompanantes"></div>
+
+      <label>WhatsApp (con código de país y área, ej: 5493487123456)</label>
+      <input type="tel" id="telefono" placeholder="5493487123456" required />
+
+      <label>Email</label>
+      <input type="email" id="email" placeholder="tu@email.com" required />
+
+      <label>Forma de pago</label>
+      <select id="metodoPago">
+        <option value="mp_auto">Mercado Pago Online (Envío automático de QR al instante)</option>
+        <option value="alias">Transferencia a Alias de Mercado Pago</option>
+      </select>
+
+      <div style="display:flex; gap:10px; margin-top:22px;">
+        <button class="btn" style="flex:1;" onclick="confirmarReserva()">Continuar al pago</button>
+        <button class="btn" style="background:#2c2833;" onclick="cerrarModal()">Cancelar</button>
+      </div>
+      <div id="resultado-reserva" style="margin-top:16px; font-size:0.9rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    let eventosData = [];
+    let eventoSeleccionado = null;
+
+    async function cargarEventos() {
+      const res = await fetch('/api/eventos');
+      eventosData = await res.json();
+      const cont = document.getElementById('lista-eventos');
+      if (!eventosData.length) {
+        cont.innerHTML = '<p style="color:var(--muted)">Próximamente anunciaremos nuevas funciones.</p>';
+        return;
+      }
+      cont.innerHTML = eventosData.map(ev => {
+        const disp = ev.capacidad - ev.vendidas;
+        const agotado = disp <= 0 || ev.estado !== 'Abierto';
+        return `
+          <div class="card">
+            <div class="card-body">
+              <span class="badge ${agotado ? 'badge-agotado' : 'badge-ok'}">
+                ${agotado ? 'ENTRADAS AGOTADAS' : `${disp} entradas disponibles`}
+              </span>
+              <h3>${ev.titulo}</h3>
+              <p style="color:var(--muted); font-size:0.9rem; margin:8px 0;">${ev.fecha} · ${ev.hora} hs<br>${ev.sala}</p>
+              <p style="font-size:1.2rem; font-weight:600; margin:14px 0;">$${ev.precio.toLocaleString('es-AR')}</p>
+              <button class="btn" style="width:100%" ${agotado ? 'disabled' : ''} onclick="abrirModal('${ev.id}')">
+                ${agotado ? 'ENTRADAS AGOTADAS' : 'Reservar entradas'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModal(id) {
+      eventoSeleccionado = eventosData.find(e => e.id === id);
+      const disp = eventoSeleccionado.capacidad - eventoSeleccionado.vendidas;
+      document.getElementById('modalTitulo').innerText = eventoSeleccionado.titulo;
+      document.getElementById('modalSubtitulo').innerText = `${eventoSeleccionado.fecha} · $${eventoSeleccionado.precio.toLocaleString('es-AR')} c/u`;
+      const sel = document.getElementById('cantidad');
+      sel.innerHTML = '';
+      for (let i = 1; i <= Math.min(disp, 10); i++) {
+        sel.innerHTML += `<option value="${i}">${i} ${i === 1 ? 'entrada' : 'entradas'}</option>`;
+      }
+      renderAcompanantes();
+      document.getElementById('resultado-reserva').innerHTML = '';
+      document.getElementById('modalReserva').style.display = 'flex';
+    }
+
+    function renderAcompanantes() {
+      const cant = Number(document.getElementById('cantidad').value);
+      const cont = document.getElementById('contenedor-acompanantes');
+      cont.innerHTML = '';
+      for (let i = 2; i <= cant; i++) {
+        cont.innerHTML += `
+          <label>Nombre y apellido del acompañante #${i}</label>
+          <input type="text" class="input-acomp" placeholder="Nombre completo de la persona ${i}" required />
+        `;
+      }
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalReserva').style.display = 'none';
+    }
+
+    async function confirmarReserva() {
+      const cantidad = Number(document.getElementById('cantidad').value);
+      const acompanantes = Array.from(document.querySelectorAll('.input-acomp')).map(i => i.value.trim());
+      const payload = {
+        eventoId: eventoSeleccionado.id,
+        titular: document.getElementById('titular').value.trim(),
+        telefono: document.getElementById('telefono').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        cantidad,
+        acompanantes,
+        metodoPago: document.getElementById('metodoPago').value
+      };
+
+      if (!payload.titular || !payload.telefono || acompanantes.some(a => !a)) {
+        alert('Por favor completá todos los nombres (titular y acompañantes) y tu WhatsApp.');
+        return;
+      }
+
+      const res = await fetch('/api/reservar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.init_point) {
+        window.location.href = data.init_point;
+      } else if (data.alias) {
+        document.getElementById('resultado-reserva').innerHTML = `
+          <div style="background:#1c3829; padding:14px; border-radius:8px; color:#d1fae5;">
+            <strong>¡Reserva registrada! Código: ${data.codigo}</strong><br>
+            Transferí <b>$${(eventoSeleccionado.precio * cantidad).toLocaleString('es-AR')}</b> al alias:<br>
+            <code style="font-size:1.1rem; user-select:all;">${data.alias}</code><br>
+            Apenas se acredite, te llega el QR único para las ${cantidad} personas a tu WhatsApp.
+          </div>
+        `;
+        cargarEventos();
+      }
+    }
+
+    cargarEventos();
+  </script>
+</body>
+</html>

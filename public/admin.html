@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manijas Producciones · Panel Admin</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #0f0e11; --sidebar: #141217; --card: #18161b; --accent: #9e2a2b; --text: #f3f1f5; --muted: #9e9aa6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+    h1, h2 { font-family: 'Playfair Display', serif; }
+    aside { width: 240px; background: var(--sidebar); border-right: 1px solid #242029; padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .nav-btn { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--muted); padding: 12px 16px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; margin-bottom: 6px; }
+    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+    main { flex: 1; padding: 36px 40px; overflow-y: auto; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 24px 0 36px; }
+    .stat-card { background: var(--card); border: 1px solid #26222c; padding: 20px; border-radius: 12px; }
+    .stat-card span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card h3 { font-size: 2rem; margin-top: 8px; font-family: 'Playfair Display', serif; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; margin-top: 16px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #26222c; font-size: 0.9rem; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .pill { padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+    .pill-ok { background: #1c3829; color: #4ade80; }
+    .pill-pend { background: #422c14; color: #fbbf24; }
+    input { padding: 10px; border-radius: 8px; border: 1px solid #322d3a; background: #111014; color: #fff; margin-bottom: 10px; width: 100%; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <div style="margin-bottom: 28px; padding-left: 12px;">
+        <strong>Manijas Producciones</strong><br>
+        <small style="color:var(--muted)">Panel admin</small>
+      </div>
+      <button class="nav-btn active" onclick="verTab('dashboard', this)">Dashboard</button>
+      <button class="nav-btn" onclick="verTab('eventos', this)">Eventos</button>
+      <button class="nav-btn" onclick="verTab('reservas', this)">Reservas</button>
+      <button class="nav-btn" onclick="verTab('rendiciones', this)">Rendiciones</button>
+      <button class="nav-btn" onclick="verTab('acceso', this)">Control de acceso</button>
+    </div>
+    <div style="padding-left:12px; font-size:0.85rem; color:var(--muted);">
+      Gonzalo Gramonte<br><br>
+      <a href="/" style="color:var(--text); text-decoration:none;">Ver sitio público ↗</a>
+    </div>
+  </aside>
+
+  <main>
+    <div id="tab-dashboard" class="tab active">
+      <h1>Dashboard</h1>
+      <p style="color:var(--muted)">Un vistazo general al estado de tus eventos.</p>
+      <div class="stats" id="kpi-cards"></div>
+      <h2>Próximos eventos</h2>
+      <table>
+        <thead><tr><th>Evento</th><th>Fecha</th><th>Reservadas</th><th>Disponibles</th><th>Estado</th></tr></thead>
+        <tbody id="tabla-dash-eventos"></tbody>
+      </table>
+    </div>
+
+    <div id="tab-eventos" class="tab">
+      <h1>Eventos</h1>
+      <p style="color:var(--muted); margin-bottom:20px;">Creá funciones y definí la capacidad máxima de sala.</p>
+      <div style="background:var(--card); padding:20px; border-radius:12px; max-width:500px; margin-bottom:28px;">
+        <h3 style="margin-bottom:12px;">+ Nuevo evento</h3>
+        <input id="ev-titulo" placeholder="Nombre de la obra" />
+        <input id="ev-fecha" placeholder="Fecha (Ej: Sábado 19 de diciembre de 2026)" />
+        <input id="ev-hora" placeholder="Hora (Ej: 21:30)" />
+        <input id="ev-sala" placeholder="Sala / Lugar (Ej: Sala Independiente - Zárate)" />
+        <input id="ev-precio" type="number" placeholder="Precio entrada ($)" />
+        <input id="ev-capacidad" type="number" placeholder="Cupo máximo de entradas (Ej: 40)" />
+        <button class="btn" onclick="crearEvento()">Guardar función</button>
+      </div>
+      <div id="lista-admin-eventos"></div>
+    </div>
+
+    <div id="tab-reservas" class="tab">
+      <h1>Reservas</h1>
+      <p style="color:var(--muted)">Listado de compradores, acompañantes y estado de pago.</p>
+      <table>
+        <thead><tr><th>Titular y Acompañantes</th><th>Evento</th><th>Contacto</th><th>Entradas</th><th>Código</th><th>Pago</th><th>Ingresó</th><th>Acción</th></tr></thead>
+        <tbody id="tabla-reservas"></tbody>
+      </table>
+    </div>
+
+    <div id="tab-rendiciones" class="tab">
+      <h1>Rendiciones</h1>
+      <p style="color:var(--muted)">Recaudación por evento y reparto 70% Lugar / 30% Elenco.</p>
+      <table>
+        <thead><tr><th>Evento</th><th>Total Recaudado</th><th>Lugar / Sala (70%)</th><th>Elenco (30%)</th></tr></thead>
+        <tbody id="tabla-rendiciones"></tbody>
+      </table>
+    </div>
+
+    <div id="tab-acceso" class="tab">
+      <h1>Control de acceso</h1>
+      <p style="color:var(--muted); margin-bottom:20px;">Escaneá el QR de la entrada para verificar y confirmar el ingreso grupal.</p>
+      <button class="btn" onclick="iniciarCamara()">Activar cámara</button>
+      <div id="reader" style="max-width:400px; margin-top:20px;"></div>
+      <div style="margin-top:20px; max-width:400px;">
+        <input id="codigo-manual" placeholder="O ingresá el código manualmente (Ej: 9CB7F3)" />
+        <button class="btn" onclick="verificarCodigo(document.getElementById('codigo-manual').value)">Verificar código</button>
+      </div>
+      <div id="resultado-qr" style="margin-top:20px;"></div>
+    </div>
+  </main>
+
+  <script>
+    const ADMIN_PASS = prompt('Ingresá la contraseña de administrador de Manijas Producciones:');
+    let state = { reservas: [], eventos: [] };
+
+    function verTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function cargarTodo() {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASS })
+      });
+      if (res.status === 401) { alert('Contraseña incorrecta'); return; }
+      state = await res.json();
+      renderizar();
+    }
+
+    function renderizar() {
+      const totalVendidas = state.eventos.reduce((acc, e) => acc + e.vendidas, 0);
+      const totalDisp = state.eventos.reduce((acc, e) => acc + Math.max(0, e.capacidad - e.vendidas), 0);
+      const pendientes = state.reservas.filter(r => r.pago === 'Pendiente').length;
+
+      document.getElementById('kpi-cards').innerHTML = `
+        <div class="stat-card"><span>Eventos próximos</span><h3>${state.eventos.length}</h3></div>
+        <div class="stat-card"><span>Entradas reservadas</span><h3>${totalVendidas}</h3></div>
+        <div class="stat-card"><span>Entradas disponibles</span><h3>${totalDisp}</h3></div>
+        <div class="stat-card"><span>Pendientes de pago</span><h3>${pendientes}</h3></div>
+      `;
+
+      document.getElementById('tabla-dash-eventos').innerHTML = state.eventos.map(e => {
+        const disp = Math.max(0, e.capacidad - e.vendidas);
+        return `<tr><td>${e.titulo}</td><td>${e.fecha} · ${e.hora} hs</td><td>${e.vendidas}</td><td>${disp}</td><td><span class="pill ${disp > 0 && e.estado === 'Abierto' ? 'pill-ok' : 'pill-pend'}">${disp > 0 && e.estado === 'Abierto' ? 'Abierto' : 'Agotado'}</span></td></tr>`;
+      }).join('');
+
+      document.getElementById('lista-admin-eventos').innerHTML = state.eventos.map(e => `
+        <div style="background:var(--card); padding:18px; border-radius:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>${e.titulo}</strong><br><small style="color:var(--muted)">${e.fecha} · $${e.precio} · ${e.vendidas}/${e.capacidad} entradas</small></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" style="background:#2b2733;" onclick="toggleEstado('${e.id}')">${e.estado === 'Abierto' ? 'Cerrar cupo' : 'Reabrir cupo'}</button>
+            <button class="btn" style="background:#3a1d1e;" onclick="eliminarEvento('${e.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('tabla-reservas').innerHTML = state.reservas.map(r => {
+        const acomp = r.acompanantes?.length ? `<br><small style="color:var(--muted)">+ ${r.acompanantes.join(', ')}</small>` : '';
+        return `
+          <tr>
+            <td><strong>${r.titular}</strong>${acomp}</td>
+            <td>${r.eventoTitulo}</td>
+            <td>${r.telefono}<br><small style="color:var(--muted)">${r.email}</small></td>
+            <td>${r.cantidad}</td>
+            <td><code>${r.codigo}</code></td>
+            <td><span class="pill ${r.pago === 'Pagada' ? 'pill-ok' : 'pill-pend'}">${r.pago}</span></td>
+            <td>${r.ingresados}/${r.cantidad}</td>
+            <td>${r.pago === 'Pendiente' ? `<button class="btn" onclick="aprobarPago('${r.codigo}')">Aprobar y enviar QR</button>` : '✓'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tabla-rendiciones').innerHTML = state.eventos.map(e => {
+        const total = e.vendidas * e.precio;
+        return `<tr><td>${e.titulo}</td><td>$${total.toLocaleString('es-AR')}</td><td>$${(total * 0.7).toLocaleString('es-AR')}</td><td>$${(total * 0.3).toLocaleString('es-AR')}</td></tr>`;
+      }).join('');
+    }
+
+    async function crearEvento() {
+      const evento = {
+        titulo: document.getElementById('ev-titulo').value,
+        fecha: document.getElementById('ev-fecha').value,
+        hora: document.getElementById('ev-hora').value,
+        sala: document.getElementById('ev-sala').value,
+        precio: document.getElementById('ev-precio').value,
+        capacidad: document.getElementById('ev-capacidad').value
+      };
+      await fetch('/api/eventos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASS, accion: 'crear', evento })
+      });
+      cargarTodo();
+    }
+
+    async function toggleEstado(id) {
+      await fetch('/api/eventos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASS, accion: 'cerrar_abrir', id })
+      });
+      cargarTodo();
+    }
+
+    async function eliminarEvento(id) {
+      await fetch('/api/eventos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASS, accion: 'eliminar', id })
+      });
+      cargarTodo();
+    }
+
+    async function aprobarPago(codigo) {
+      await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASS, accion: 'aprobar_pago', codigo })
+      });
+      cargarTodo();
+    }
+
+    function iniciarCamara() {
+      const scanner = new Html5Qrcode("reader");
+      scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, (decodedText) => {
+        scanner.stop();
+        verificarCodigo(decodedText);
+      });
+    }
+
+    async function verificarCodigo(codigo, confirmarIngreso = false) {
+      const res = await fetch('/api/validar-qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASS, codigo, confirmarIngreso })
+      });
+      const data = await res.json();
+      const box = document.getElementById('resultado-qr');
+      if (!data.valido) {
+        box.innerHTML = `<div style="background:#451a1a; padding:16px; border-radius:10px; color:#fecaca;"><strong>❌ ${data.mensaje}</strong></div>`;
+      } else {
+        const nombres = [data.reserva.titular, ...(data.reserva.acompanantes || [])].join(', ');
+        box.innerHTML = `
+          <div style="background:#1c3829; padding:18px; border-radius:10px; color:#d1fae5;">
+            <h3>✅ ${data.mensaje}</h3>
+            <p style="margin:8px 0;"><strong>Obra:</strong> ${data.reserva.eventoTitulo}<br>
+            <strong>Asistentes (${data.reserva.cantidad}):</strong> ${nombres}</p>
+            ${!confirmarIngreso ? `<button class="btn" onclick="verificarCodigo('${codigo}', true)">Confirmar ingreso de las ${data.reserva.cantidad} personas</button>` : ''}
+          </div>
+        `;
+      }
+    }
+
+    cargarTodo();
+  </script>
+</body>
+</html>
