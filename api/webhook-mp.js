@@ -1,31 +1,28 @@
 import { Redis } from '@upstash/redis';
-import { MercadoPagoConfig, Payment } from 'mercadopago';
 
-const redis = Redis.fromEnv();
-const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN || '' });
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+});
 
 export default async function handler(req, res) {
-  const { type, data } = req.body;
-  if (type === 'payment' && data?.id && process.env.MP_ACCESS_TOKEN) {
-    const payment = new Payment(mpClient);
-    const info = await payment.get({ id: data.id });
-
-    if (info.status === 'approved') {
-      const codigo = info.external_reference;
-      const reservas = (await redis.get('manijas:reservas')) || [];
-      const eventos = (await redis.get('manijas:eventos')) || [];
-
-      const idx = reservas.findIndex(r => r.codigo === codigo);
-      if (idx !== -1 && reservas[idx].pago !== 'Pagada') {
-        reservas[idx].pago = 'Pagada';
-        const evIdx = eventos.findIndex(e => e.id === reservas[idx].eventoId);
-        if (evIdx !== -1) {
-          eventos[evIdx].vendidas += reservas[idx].cantidad;
-        }
-        await redis.set('manijas:reservas', reservas);
-        await redis.set('manijas:eventos', eventos);
+  try {
+    const paymentId = req.body?.data?.id || req.query?.['data.id'];
+    if (paymentId && process.env.MP_ACCESS_TOKEN) {
+      const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+        headers: { Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}` },
+      });
+      const payment = await mpRes.json();
+      if (payment.status === 'approved' && payment.external_reference) {
+        const reservas = (await redis.get('manijas:reservas')) || [];
+        const actualizadas = reservas.map((r) =>
+          r.id === payment.external_reference ? { ...r, estado: 'PAGADO' } : r
+        );
+        await redis.set('manijas:reservas', actualizadas);
       }
     }
+    return res.status(200).json({ received: true });
+  } catch (err) {
+    return res.status(200).json({ received: true });
   }
-  return res.status(200).send('OK');
 }

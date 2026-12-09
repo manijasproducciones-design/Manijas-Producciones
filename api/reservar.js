@@ -1,73 +1,92 @@
 import { Redis } from '@upstash/redis';
-import { MercadoPagoConfig, Preference } from 'mercadopago';
 
-const redis = Redis.fromEnv();
-const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN || '' });
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+});
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).end();
-
-  const { eventoId, titular, telefono, email, cantidad, acompanantes, metodoPago } = req.body;
-  const eventos = (await redis.get('manijas:eventos')) || [];
-  const evento = eventos.find(e => e.id === eventoId);
-
-  if (!evento) return res.status(404).json({ error: 'Función no encontrada' });
-
-  const disponibles = evento.capacidad - evento.vendidas;
-  if (cantidad > disponibles) {
-    return res.status(400).json({ error: `Solo quedan ${disponibles} entradas disponibles.` });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Método no permitido' });
   }
 
-  const codigo = Math.random().toString(36).substring(2, 8).toUpperCase();
-  const total = evento.precio * cantidad;
+  try {
+    const { eventoId, comprador, whatsapp, cantidad, asistentes } = req.body;
+    const eventos = (await redis.get('manijas:eventos')) || [];
+    const idx = eventos.findIndex((e) => e.id === eventoId);
 
-  const nuevaReserva = {
-    codigo,
-    eventoId,
-    eventoTitulo: evento.titulo,
-    eventoFecha: `${evento.fecha} · ${evento.hora} hs`,
-    titular,
-    telefono,
-    email,
-    cantidad: Number(cantidad),
-    acompanantes: acompanantes || [],
-    total,
-    pago: 'Pendiente',
-    ingresados: 0,
-    fechaCreacion: new Date().toLocaleString('es-AR')
-  };
+    if (idx === -1) return res.status(404).json({ error: 'Función no encontrada' });
 
-  const reservas = (await redis.get('manijas:reservas')) || [];
-  reservas.unshift(nuevaReserva);
-  await redis.set('manijas:reservas', reservas);
+    const ev = eventos[idx];
+    const disponibles = ev.cupo - (ev.vendidas || 0);
+    if (cantidad > disponibles) {
+      return res.status(400).json({ error: 'No hay suficientes entradas disponibles' });
+    }
 
-  // Opción opcional por si también quieren cobrar con tarjeta/link MP
-  if (metodoPago === 'mp_auto' && process.env.MP_ACCESS_TOKEN) {
-    const preference = new Preference(mpClient);
-    const result = await preference.create({
-      body: {
-        items: [{
-          title: `${evento.titulo} (${cantidad} entradas) - Manijas Producciones`,
-          quantity: 1,
-          unit_price: total,
-          currency_id: 'ARS'
-        }],
-        external_reference: codigo,
-        notification_url: `${process.env.SITE_URL}/api/webhook-mp`,
-        back_urls: {
-          success: `${process.env.SITE_URL}/?compra=ok&codigo=${codigo}`,
-          failure: `${process.env.SITE_URL}/?compra=error`
+    const codigoQR = 'MNJ-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    const total = ev.precio * Number(cantidad);
+
+    const nuevaReserva = {
+      id: codigoQR,
+      eventoId: ev.id,
+      eventoTitulo: ev.titulo,
+      eventoFecha: `${ev.fecha} ${ev.hora}`,
+      comprador,
+      whatsapp,
+      cantidad: Number(cantidad),
+      asistentes: asistentes || [comprador],
+      total,
+      estado: total === 0 ? 'PAGADO' : 'PENDIENTE',
+      usado: false,
+      creadoEn: new Date().toISOString(),
+    };
+
+    const reservas = (await redis.get('manijas:reservas')) || [];
+    reservas.unshift(nuevaReserva);
+    await redis.set('manijas:reservas', reservas);
+
+    eventos[idx].vendidas = (ev.vendidas || 0) + Number(cantidad);
+    await redis.set('manijas:eventos', eventos);
+
+    let init_point = null;
+    if (total > 0 && process.env.MP_ACCESS_TOKEN) {
+      const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`,
+          'Content-Type': 'application/json',
         },
-        auto_return: 'approved'
-      }
-    });
-    return res.status(200).json({ codigo, init_point: result.init_point, alias: process.env.MP_ALIAS || 'manijas.producciones' });
-  }
+        body: JSON.stringify({
+          items: [
+            {
+              title: `${ev.titulo} (${cantidad} entrada/s)`,
+              quantity: 1,
+              currency_id: 'ARS',
+              unit_price: total,
+            },
+          ],
+          external_reference: codigoQR,
+          notification_url: `${process.env.SITE_URL}/api/webhook-mp`,
+          back_urls: {
+            success: `${process.env.SITE_URL}/?qr=${codigoQR}`,
+            failure: `${process.env.SITE_URL}/`,
+            pending: `${process.env.SITE_URL}/?qr=${codigoQR}`,
+          },
+          auto_return: 'approved',
+        }),
+      });
+      const mpData = await mpRes.json();
+      init_point = mpData.init_point || null;
+    }
 
-  // Modalidad 100% gratuita (0% comisión): Transferencia al Alias de Mercado Pago
-  return res.status(200).json({
-    codigo,
-    alias: process.env.MP_ALIAS || 'manijas.producciones',
-    whatsappAdmin: process.env.ADMIN_WHATSAPP || ''
-  });
+    return res.status(200).json({
+      ok: true,
+      reserva: nuevaReserva,
+      init_point,
+      alias: process.env.MP_ALIAS || '',
+      adminWhatsapp: process.env.ADMIN_WHATSAPP || '',
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 }

@@ -1,27 +1,60 @@
 import { Redis } from '@upstash/redis';
 
-const redis = Redis.fromEnv();
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+});
 
 export default async function handler(req, res) {
-  const { password, accion, codigo } = req.body;
-  if (password !== process.env.ADMIN_PASSWORD) {
+  const auth = req.headers['x-admin-password'];
+  if (!auth || auth !== process.env.ADMIN_PASSWORD) {
     return res.status(401).json({ error: 'Contraseña incorrecta' });
   }
 
-  const reservas = (await redis.get('manijas:reservas')) || [];
-  const eventos = (await redis.get('manijas:eventos')) || [];
-
-  if (accion === 'aprobar_pago') {
-    const idx = reservas.findIndex(r => r.codigo === codigo);
-    if (idx !== -1 && reservas[idx].pago !== 'Pagada') {
-      reservas[idx].pago = 'Pagada';
-      const evIdx = eventos.findIndex(e => e.id === reservas[idx].eventoId);
-      if (evIdx !== -1) eventos[evIdx].vendidas += reservas[idx].cantidad;
-
-      await redis.set('manijas:reservas', reservas);
-      await redis.set('manijas:eventos', eventos);
+  try {
+    if (req.method === 'GET') {
+      const eventos = (await redis.get('manijas:eventos')) || [];
+      const reservas = (await redis.get('manijas:reservas')) || [];
+      return res.status(200).json({ eventos, reservas });
     }
-  }
 
-  return res.status(200).json({ reservas, eventos });
+    if (req.method === 'POST') {
+      const { action, evento, id } = req.body;
+      let eventos = (await redis.get('manijas:eventos')) || [];
+
+      if (action === 'crear_evento') {
+        const nuevo = {
+          id: Date.now().toString(),
+          titulo: evento.titulo,
+          fecha: evento.fecha,
+          hora: evento.hora,
+          lugar: evento.lugar,
+          precio: Number(evento.precio),
+          cupo: Number(evento.cupo),
+          vendidas: 0,
+        };
+        eventos.push(nuevo);
+        await redis.set('manijas:eventos', eventos);
+        return res.status(200).json({ ok: true, eventos });
+      }
+
+      if (action === 'editar_cupo') {
+        eventos = eventos.map((e) =>
+          e.id === id ? { ...e, cupo: Number(evento.cupo) } : e
+        );
+        await redis.set('manijas:eventos', eventos);
+        return res.status(200).json({ ok: true, eventos });
+      }
+
+      if (action === 'eliminar_evento') {
+        eventos = eventos.filter((e) => e.id !== id);
+        await redis.set('manijas:eventos', eventos);
+        return res.status(200).json({ ok: true, eventos });
+      }
+    }
+
+    return res.status(400).json({ error: 'Acción inválida' });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 }
