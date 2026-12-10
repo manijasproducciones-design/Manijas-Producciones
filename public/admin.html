@@ -232,7 +232,7 @@
           ? r.asistentes
           : [r.nombre || ''];
         const funcionTexto = r.eventoFecha
-          ? `${r.eventoTitulo} (${r.eventoFecha}${r.eventoHora ? ' ' + r.eventoHora + 'hs' : ''})`
+          ? r.eventoTitulo + ' (' + r.eventoFecha + (r.eventoHora ? ' ' + r.eventoHora + 'hs' : '') + ')'
           : (r.eventoTitulo || '');
 
         listaPersonas.forEach(persona => {
@@ -256,7 +256,7 @@
       XLSX.utils.book_append_sheet(libro, hoja, 'Compradores');
 
       const hoy = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(libro, `Manijas_Producciones_Entradas_${hoy}.xlsx`);
+      XLSX.writeFile(libro, 'Manijas_Producciones_Entradas_' + hoy + '.xlsx');
     }
 
     function comprimirImagen(file, maxW = 800, quality = 0.78) {
@@ -289,7 +289,7 @@
         video.onloadedmetadata = () => {
           URL.revokeObjectURL(url);
           if (video.duration > 21) {
-            reject(new Error(`El video dura ${Math.round(video.duration)} segundos. Debe durar hasta 20 segundos.`));
+            reject(new Error('El video dura ' + Math.round(video.duration) + ' segundos. Debe durar hasta 20 segundos.'));
             return;
           }
           if (file.size > 7 * 1024 * 1024) {
@@ -315,4 +315,401 @@
       const evento = {
         titulo: document.getElementById('evTitulo').value.trim(),
         grupo: document.getElementById('evGrupo').value.trim(),
-        director: document.getElementById('evDirector').
+        director: document.getElementById('evDirector').value.trim(),
+        fecha: document.getElementById('evFecha').value,
+        hora: document.getElementById('evHora').value,
+        lugar: document.getElementById('evLugar').value.trim(),
+        precio: document.getElementById('evPrecio').value,
+        cupo: document.getElementById('evCupo').value,
+        sinopsis: document.getElementById('evSinopsis').value.trim(),
+        afiche
+      };
+      if (!evento.titulo || !evento.fecha || !evento.cupo) {
+        alert('Completá al menos título, fecha y cupo.');
+        return;
+      }
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'crear_evento', evento })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('statusMsg').textContent = 'Error: ' + (data.error || res.status);
+        return;
+      }
+      datosCache.eventos = data.eventos;
+      renderEventos();
+      document.getElementById('evTitulo').value = '';
+      document.getElementById('evSinopsis').value = '';
+      fileInput.value = '';
+    }
+
+    function renderEventos() {
+      const cont = document.getElementById('listaEventos');
+      if (!datosCache.eventos.length) {
+        cont.innerHTML = '<div class="card">Todavía no hay funciones publicadas.</div>';
+        return;
+      }
+      cont.innerHTML = datosCache.eventos.map(ev => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;gap:12px;align-items:center;">
+            ${ev.afiche ? `<img src="${ev.afiche}" class="thumb" />` : ''}
+            <div>
+              <strong style="font-size:17px;color:#fbbf24;">${ev.titulo}</strong> <small style="color:#aaa;">(${ev.grupo || 'Manijas'})</small><br/>
+              <span style="color:#bbb;font-size:13px;">Dir: ${ev.director || '-'} · ${ev.fecha} ${ev.hora}hs · ${ev.lugar} · $${ev.precio}</span><br/>
+              <span style="font-size:13px;color:#4ade80;">Vendidas: ${ev.vendidas || 0} / Cupo: ${ev.cupo}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="cupo-${ev.id}" value="${ev.cupo}" style="width:80px;margin:0;padding:8px;" />
+            <button class="btn-sec" onclick="editarCupo('${ev.id}')">Guardar cupo</button>
+            <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarEvento('${ev.id}')">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function editarCupo(id) {
+      const cupo = document.getElementById('cupo-' + id).value;
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'editar_cupo', id, evento: { cupo } })
+      });
+      const data = await res.json();
+      if (res.ok) { datosCache.eventos = data.eventos; renderEventos(); }
+    }
+
+    async function eliminarEvento(id) {
+      if (!confirm('¿Eliminar esta función?')) return;
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'eliminar_evento', id })
+      });
+      const data = await res.json();
+      if (res.ok) { datosCache.eventos = data.eventos; renderEventos(); }
+    }
+
+    function cargarFormPerfil() {
+      const p = datosCache.perfil || {};
+      document.getElementById('perfResena').value = p.resena || '';
+      document.getElementById('perfWa').value = p.whatsapp || '';
+      document.getElementById('perfEmail').value = p.email || '';
+      document.getElementById('perfAlias').value = p.mpAlias || '';
+      document.getElementById('perfIg').value = p.instagram || '';
+      document.getElementById('perfFb').value = p.facebook || '';
+      document.getElementById('perfYt').value = p.youtube || '';
+      if (p.logo) {
+        const prev = document.getElementById('perfLogoPreview');
+        prev.src = p.logo;
+        prev.style.display = 'block';
+      }
+    }
+
+    async function guardarPerfil() {
+      const logoFile = document.getElementById('perfLogoFile').files[0];
+      let logo = (datosCache.perfil && datosCache.perfil.logo) || '';
+      if (logoFile) {
+        logo = await comprimirImagen(logoFile, 500, 0.85);
+      }
+      const perfil = {
+        logo,
+        resena: document.getElementById('perfResena').value.trim(),
+        whatsapp: document.getElementById('perfWa').value.trim(),
+        email: document.getElementById('perfEmail').value.trim(),
+        mpAlias: document.getElementById('perfAlias').value.trim(),
+        instagram: document.getElementById('perfIg').value.trim(),
+        facebook: document.getElementById('perfFb').value.trim(),
+        youtube: document.getElementById('perfYt').value.trim()
+      };
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'guardar_perfil', perfil })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        datosCache.perfil = data.perfil;
+        cargarFormPerfil();
+        document.getElementById('perfMsg').textContent = '✅ Datos de la compañía guardados y publicados.';
+      }
+    }
+
+    async function agregarIntegrante() {
+      const nombre = document.getElementById('intNombre').value.trim();
+      if (!nombre) { alert('Ingresá el nombre del integrante.'); return; }
+      const file = document.getElementById('intFotoFile').files[0];
+      let foto = '';
+      if (file) foto = await comprimirImagen(file, 500, 0.8);
+
+      const integrante = {
+        nombre,
+        rol: document.getElementById('intRol').value.trim(),
+        cv: document.getElementById('intCv').value.trim(),
+        foto
+      };
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'agregar_integrante', integrante })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        datosCache.integrantes = data.integrantes;
+        renderIntegrantesAdmin();
+        document.getElementById('intNombre').value = '';
+        document.getElementById('intRol').value = '';
+        document.getElementById('intCv').value = '';
+        document.getElementById('intFotoFile').value = '';
+      }
+    }
+
+    function renderIntegrantesAdmin() {
+      const cont = document.getElementById('listaIntegrantesAdmin');
+      if (!datosCache.integrantes.length) {
+        cont.innerHTML = '<div class="card">No hay integrantes cargados aún.</div>';
+        return;
+      }
+      cont.innerHTML = datosCache.integrantes.map(i => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div style="display:flex;gap:12px;align-items:center;">
+            ${i.foto ? `<img src="${i.foto}" class="thumb" />` : ''}
+            <div>
+              <strong style="color:#fbbf24;">${i.nombre}</strong> · <span style="color:#ccc;font-size:13px;">${i.rol}</span><br/>
+              <small style="color:#999;">${(i.cv || '').slice(0, 120)}...</small>
+            </div>
+          </div>
+          <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarIntegrante('${i.id}')">Borrar</button>
+        </div>
+      `).join('');
+    }
+
+    async function eliminarIntegrante(id) {
+      if (!confirm('¿Quitar este integrante?')) return;
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'eliminar_integrante', id })
+      });
+      const data = await res.json();
+      if (res.ok) { datosCache.integrantes = data.integrantes; renderIntegrantesAdmin(); }
+    }
+
+    async function agregarObraArchivo() {
+      const msg = document.getElementById('archMsg');
+      msg.textContent = '';
+      const titulo = document.getElementById('archTitulo').value.trim();
+      if (!titulo) { alert('Ingresá el título de la obra.'); return; }
+
+      try {
+        msg.style.color = '#fbbf24';
+        msg.textContent = 'Procesando imágenes y video...';
+
+        const fotosFiles = Array.from(document.getElementById('archFotosFile').files || []).slice(0, 5);
+        const fotos = [];
+        for (const f of fotosFiles) {
+          fotos.push(await comprimirImagen(f, 800, 0.75));
+        }
+
+        const videoFile = document.getElementById('archVideoFile').files[0];
+        let video = '';
+        if (videoFile) {
+          video = await leerVideoCorto(videoFile);
+        }
+
+        const obra = {
+          titulo,
+          anio: document.getElementById('archAnio').value.trim(),
+          director: document.getElementById('archDirector').value.trim(),
+          sinopsis: document.getElementById('archSinopsis').value.trim(),
+          fotos,
+          video
+        };
+
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+          body: JSON.stringify({ action: 'agregar_obra_archivo', obra })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al guardar la obra');
+
+        datosCache.archivo = data.archivo;
+        renderArchivoAdmin();
+        msg.style.color = '#4ade80';
+        msg.textContent = '✅ Espectáculo publicado en el catálogo.';
+        document.getElementById('archTitulo').value = '';
+        document.getElementById('archSinopsis').value = '';
+        document.getElementById('archFotosFile').value = '';
+        document.getElementById('archVideoFile').value = '';
+      } catch (e) {
+        msg.style.color = '#f87171';
+        msg.textContent = e.message;
+      }
+    }
+
+    function renderArchivoAdmin() {
+      const cont = document.getElementById('listaArchivoAdmin');
+      if (!datosCache.archivo.length) {
+        cont.innerHTML = '<div class="card">No hay obras en el archivo todavía.</div>';
+        return;
+      }
+      cont.innerHTML = datosCache.archivo.map(o => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <strong style="color:#fbbf24;">${o.titulo}</strong> (${o.anio || '-'})<br/>
+            <small style="color:#aaa;">Dir: ${o.director || '-'} · Fotos: ${(o.fotos || []).length} · Video: ${o.video ? 'Sí' : 'No'}</small>
+          </div>
+          <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarObraArchivo('${o.id}')">Borrar</button>
+        </div>
+      `).join('');
+    }
+
+    async function eliminarObraArchivo(id) {
+      if (!confirm('¿Eliminar esta obra del catálogo?')) return;
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'eliminar_obra_archivo', id })
+      });
+      const data = await res.json();
+      if (res.ok) { datosCache.archivo = data.archivo; renderArchivoAdmin(); }
+    }
+
+    function renderReservas() {
+      const cont = document.getElementById('listaReservas');
+      if (!datosCache.reservas.length) {
+        cont.innerHTML = '<p style="color:#aaa;">No hay reservas registradas todavía.</p>';
+        return;
+      }
+      cont.innerHTML = `<table>
+        <thead><tr><th>Código</th><th>Titular / Asistentes</th><th>Función</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>${datosCache.reservas.map(r => `
+          <tr>
+            <td><strong>${r.codigo}</strong></td>
+            <td>${r.nombre} (${r.telefono})<br/><small style="color:#aaa;">${(r.asistentes || []).join(', ')}</small></td>
+            <td>${r.eventoTitulo}<br/><small style="color:#888;">${r.eventoFecha || ''}</small></td>
+            <td>$${r.total || 0}</td>
+            <td><strong style="color:${r.estado === 'Pagada' || r.estado === 'Ingresado' ? '#4ade80' : '#fbbf24'};">${r.estado}</strong></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${r.estado === 'Pendiente de pago' || r.estado === 'Paga en puerta' ? `<button class="btn-ok" style="padding:8px 12px;font-size:13px;" onclick="accionReserva('confirmar_pago','${r.id}')">Confirmar pago</button>` : ''}
+              <button class="btn-sec" style="background:#7f1d1d;" onclick="accionReserva('eliminar_reserva','${r.id}')">Anular</button>
+            </td>
+          </tr>`).join('')}
+        </tbody></table>`;
+    }
+
+    async function toggleCamara() {
+      const btn = document.getElementById('btnIniciarCam');
+      const err = document.getElementById('camError');
+      err.textContent = '';
+
+      if (camaraActiva && html5QrCode) {
+        await detenerCamara();
+        return;
+      }
+
+      try {
+        html5QrCode = new Html5Qrcode('reader');
+        camaraActiva = true;
+        btn.textContent = '⏹ Detener cámara';
+        btn.style.background = '#525252';
+
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          async (decodedText) => {
+            const limpio = decodedText.includes('entrada=')
+              ? decodedText.split('entrada=')[1].split('&')[0]
+              : decodedText.trim();
+            document.getElementById('codigoAcceso').value = limpio;
+            filtrarAcceso();
+            await detenerCamara();
+          },
+          () => {}
+        );
+      } catch (e) {
+        camaraActiva = false;
+        btn.textContent = '📷 Escanear QR con cámara';
+        btn.style.background = '#2563eb';
+        err.textContent = 'No se pudo abrir la cámara. Verificá los permisos o ingresá el código manualmente.';
+      }
+    }
+
+    async function detenerCamara() {
+      const btn = document.getElementById('btnIniciarCam');
+      if (html5QrCode && camaraActiva) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (_) {}
+      }
+      camaraActiva = false;
+      btn.textContent = '📷 Escanear QR con cámara';
+      btn.style.background = '#2563eb';
+    }
+
+    function filtrarAcceso() {
+      const q = document.getElementById('codigoAcceso').value.toLowerCase().trim();
+      const out = document.getElementById('resultadoAcceso');
+      if (!q) { out.innerHTML = ''; return; }
+      const matches = datosCache.reservas.filter(r =>
+        (r.codigo || '').toLowerCase().includes(q) ||
+        (r.nombre || '').toLowerCase().includes(q) ||
+        (r.asistentes || []).some(a => a.toLowerCase().includes(q))
+      );
+      if (!matches.length) {
+        out.innerHTML = '<p class="err">No se encontraron entradas con ese dato.</p>';
+        return;
+      }
+      out.innerHTML = matches.map(r => `
+        <div class="card" style="border-color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong style="font-size:17px;color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
+                ${r.ingresado ? '⚠️ YA INGRESÓ' : '✅ ENTRADA VÁLIDA'} · ${r.codigo}
+              </strong><br/>
+              <strong>Obra:</strong> ${r.eventoTitulo} (${r.eventoFecha || ''})<br/>
+              <strong>Asistentes (${r.cantidad}):</strong> ${(r.asistentes || [r.nombre]).join(', ')}<br/>
+              <strong>Estado de pago:</strong> ${r.estado}
+            </div>
+            ${r.ingresado ? '' : `<button class="btn-ok" onclick="accionReserva('validar_acceso','${r.id}')">Marcar ingreso</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function accionReserva(action, id) {
+      if (action === 'eliminar_reserva' && !confirm('¿Anular esta reserva y liberar los lugares?')) return;
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action, id })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        if (data.eventos) datosCache.eventos = data.eventos;
+        if (data.reservas) datosCache.reservas = data.reservas;
+        renderEventos();
+        renderReservas();
+        filtrarAcceso();
+      }
+    }
+
+    async function verTab(nombre, btn) {
+      await detenerCamara();
+      ['eventos', 'reservas', 'acceso', 'compania', 'integrantes', 'archivo'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + nombre).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function salir() {
+      sessionStorage.removeItem('manijas_pass');
+      location.reload();
+    }
+  </script>
+</body>
+</html>
