@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Acceso · Manijas Producciones</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0b0b; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; }
+    header { background: #141414; padding: 14px 18px; border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 560px; margin: 18px auto; padding: 0 14px 40px; }
+    .box { background: #161616; border: 1px solid #2b2b2b; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    input, select { width: 100%; padding: 11px; margin-top: 6px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 15px; }
+    .btn { background: #dc2626; color: #fff; border: none; padding: 11px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn-green { background: #16a34a; }
+    .btn-sec { background: #262626; border: 1px solid #444; }
+    #reader { width: 100%; max-width: 360px; margin: 12px auto; border-radius: 10px; overflow: hidden; }
+    .res-paga { background: #14532d; border: 2px solid #22c55e; color: #dcfce7; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
+    .res-debe { background: #78350f; border: 3px solid #f59e0b; color: #fef3c7; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
+    .res-err { background: #7f1d1d; border: 2px solid #ef4444; color: #fee2e2; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
+    .item { background: #1d1d1d; border: 1px solid #2e2e2e; border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .b-paga { background: #14532d; color: #86efac; border: 1px solid #22c55e; }
+    .b-debe { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; }
+    .b-in { background: #1e3a8a; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong style="color:#fbbf24;">🎟️ CONTROL DE PUERTA · MANIJAS</strong>
+    <span style="font-size:12px;color:#888;">Modo Solo Control</span>
+  </header>
+
+  <main>
+    <div id="loginBox" class="box" style="margin-top:40px;">
+      <h3 style="margin-top:0;">Acceso Control de Entradas</h3>
+      <p style="font-size:13px;color:#aaa;margin-top:0;">Ingresá la clave de puerta provista por producción.</p>
+      <input id="passInput" type="password" placeholder="Clave de control de puerta" />
+      <button class="btn" style="width:100%;" onclick="ingresar()">Ingresar al Control</button>
+      <div id="loginErr" style="color:#f87171;font-size:13px;margin-top:8px;"></div>
+    </div>
+
+    <div id="appPuerta" style="display:none;">
+      <div class="box" style="text-align:center;">
+        <h3 style="margin-top:0;">Escáner QR de Ingreso</h3>
+        <button class="btn" onclick="iniciarCamara()">📷 Activar cámara QR</button>
+        <div id="reader"></div>
+
+        <div style="margin-top:14px;text-align:left;">
+          <label style="font-size:13px;color:#bbb;">O validá ingresando el código manualmente:</label>
+          <div style="display:flex;gap:8px;">
+            <input id="codigoManual" placeholder="MNJ-XXXXXX" style="margin:0;text-transform:uppercase;" />
+            <button class="btn btn-green" onclick="validarCodigo(document.getElementById('codigoManual').value)">Validar</button>
+          </div>
+        </div>
+        <div id="resultadoScan"></div>
+      </div>
+
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:16px;">Listado de reservas en puerta</h3>
+          <button class="btn btn-sec" style="padding:6px 10px;font-size:12px;" onclick="cargarLista()">Actualizar</button>
+        </div>
+        <select id="filtroFuncion" onchange="renderLista()"></select>
+        <input id="buscadorNombre" placeholder="Buscar por nombre, apellido o código..." oninput="renderLista()" />
+        <div id="listaEntradas"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let puertaPass = sessionStorage.getItem('manijas_puerta_pass') || '';
+    let html5Qr = null;
+    let eventosList = [];
+    let reservasList = [];
+    let ultimoCodigoLeido = '';
+
+    async function apiPuerta(action, payload = {}) {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': puertaPass },
+        body: JSON.stringify({ action, payload })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    async function ingresar() {
+      puertaPass = document.getElementById('passInput').value.trim();
+      try {
+        await cargarLista();
+        sessionStorage.setItem('manijas_puerta_pass', puertaPass);
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('appPuerta').style.display = 'block';
+      } catch (e) {
+        document.getElementById('loginErr').textContent = e.message;
+      }
+    }
+
+    async function cargarLista() {
+      const data = await apiPuerta('getListaPuerta');
+      eventosList = data.eventos || [];
+      reservasList = data.reservas || [];
+
+      const sel = document.getElementById('filtroFuncion');
+      const prev = sel.value || 'todas';
+      sel.innerHTML = '<option value="todas">Todas las funciones</option>' +
+        eventosList.map(ev => `<option value="${ev.id}">${ev.titulo} · ${ev.fecha} (${ev.hora}hs)</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+
+      renderLista();
+    }
+
+    function renderLista() {
+      const evId = document.getElementById('filtroFuncion').value || 'todas';
+      const q = (document.getElementById('buscadorNombre').value || '').trim().toLowerCase();
+
+      const filtradas = reservasList.filter(r => {
+        if (evId !== 'todas' && r.eventoId !== evId) return false;
+        if (q) {
+          const texto = `${r.codigo} ${r.nombre} ${(r.asistentes || []).join(' ')}`.toLowerCase();
+          if (!texto.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('listaEntradas').innerHTML = filtradas.map(r => {
+        const paga = r.estadoPago === 'pagado';
+        return `
+          <div class="item">
+            <div>
+              <strong style="color:#fbbf24;">${r.codigo}</strong> · <strong>${r.nombre}</strong> (${r.cantidad} entr.)<br/>
+              <span style="font-size:12px;color:#bbb;">${r.eventoTitulo} (${r.eventoFecha})</span><br/>
+              <span style="font-size:12px;color:#ddd;">Asistentes: ${(r.asistentes || []).join(', ')}</span>
+              <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                ${paga
+                  ? '<span class="badge b-paga">✅ HABILITADA · PAGA</span>'
+                  : `<span class="badge b-debe">⚠️ FALTA PAGAR ($${Number(r.total || 0).toLocaleString('es-AR')})</span>`
+                }
+                ${r.ingresado ? `<span class="badge b-in">INGRESÓ ${r.horaIngreso}</span>` : ''}
+              </div>
+            </div>
+            <div>
+              ${!r.ingresado
+                ? `<button class="btn btn-green" style="padding:8px 12px;font-size:13px;" onclick="validarCodigo('${r.codigo}')">Registrar Ingreso</button>`
+                : '<span style="font-size:12px;color:#86efac;font-weight:700;">✔ Adentro</span>'
+              }
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:#888;font-size:13px;">No hay reservas para mostrar.</p>';
+    }
+
+    function iniciarCamara() {
+      if (!html5Qr) html5Qr = new Html5Qrcode('reader');
+      html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, txt => {
+        const clean = String(txt || '').trim().toUpperCase();
+        if (clean && clean !== ultimoCodigoLeido) {
+          ultimoCodigoLeido = clean;
+          validarCodigo(clean);
+          setTimeout(() => { ultimoCodigoLeido = ''; }, 3500);
+        }
+      });
+    }
+
+    async function validarCodigo(codigo) {
+      const code = String(codigo || '').trim().toUpperCase();
+      if (!code) return;
+      const box = document.getElementById('resultadoScan');
+
+      try {
+        const res = await apiPuerta('validarQR', { codigo: code });
+        if (res.ok) {
+          const r = res.reserva;
+          if (res.estaPaga) {
+            box.innerHTML = `
+              <div class="res-paga">
+                <div style="font-size:22px;font-weight:900;">✅ HABILITADA · ENTRADA PAGA</div>
+                <p style="font-size:17px;margin:8px 0 4px;"><strong>${r.nombre}</strong> (${r.cantidad} entrada/s)</p>
+                <p style="font-size:13px;margin:0;">Asistentes: ${(r.asistentes || []).join(', ')}</p>
+              </div>`;
+          } else {
+            box.innerHTML = `
+              <div class="res-debe">
+                <div style="font-size:22px;font-weight:900;">⚠️ FALTA PAGAR</div>
+                <div style="font-size:18px;font-weight:800;margin-top:4px;">Cobrar en puerta: $${Number(r.total || 0).toLocaleString('es-AR')}</div>
+                <p style="font-size:16px;margin:8px 0 4px;"><strong>${r.nombre}</strong> (${r.cantidad} entrada/s)</p>
+                <p style="font-size:13px;margin:0;">Asistentes: ${(r.asistentes || []).join(', ')}</p>
+              </div>`;
+          }
+          document.getElementById('codigoManual').value = '';
+          cargarLista();
+        } else {
+          const r = res.reserva;
+          const extraPago = r
+            ? (r.estadoPago === 'pagado' ? ' · Estado: PAGA' : ` · ⚠️ FALTA PAGAR ($${Number(r.total || 0).toLocaleString('es-AR')})`)
+            : '';
+          box.innerHTML = `
+            <div class="res-err">
+              <div style="font-size:20px;font-weight:900;">⛔ ${res.motivo}</div>
+              <p style="margin:6px 0 0;font-size:14px;">${r ? r.nombre + ' · Ingresó: ' + r.horaIngreso + extraPago : ''}</p>
+            </div>`;
+        }
+      } catch (e) {
+        box.innerHTML = `<div class="res-err"><div style="font-size:18px;font-weight:900;">⛔ ${e.message}</div></div>`;
+      }
+    }
+
+    if (puertaPass) {
+      document.getElementById('passInput').value = puertaPass;
+      ingresar();
+    }
+  </script>
+</body>
+</html>
