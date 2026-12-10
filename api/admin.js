@@ -1,6 +1,7 @@
 const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'manijas2026';
+const PUERTA_PASS = process.env.PUERTA_PASSWORD || 'puerta2026';
 
 async function redis(cmd, ...args) {
   const res = await fetch(UPSTASH_URL, {
@@ -23,12 +24,78 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const pass = req.headers['x-admin-pass'] || req.body?.password;
-  if (pass !== ADMIN_PASS) {
+  const esAdmin = pass === ADMIN_PASS;
+  const esPuerta = pass === PUERTA_PASS;
+
+  if (!esAdmin && !esPuerta) {
     return res.status(401).json({ error: 'Contraseña incorrecta' });
   }
 
   try {
     const { action, payload } = req.body || {};
+
+    // Acciones habilitadas para Control de Puerta (solo lectura y validación de ingreso)
+    if (action === 'validarQR') {
+      const codigo = String(payload.codigo || '').trim().toUpperCase();
+      const raw = await redis('GET', 'manijas:reservas');
+      const reservas = raw ? JSON.parse(raw) : [];
+      const r = reservas.find(x => x.codigo === codigo);
+
+      if (!r) {
+        return res.status(404).json({ ok: false, motivo: 'CÓDIGO INEXISTENTE' });
+      }
+      if (r.ingresado) {
+        return res.status(200).json({ ok: false, motivo: 'YA INGRESÓ ANTERIORMENTE', reserva: r });
+      }
+      r.ingresado = true;
+      r.horaIngreso = new Date().toLocaleTimeString('es-AR');
+      await redis('SET', 'manijas:reservas', JSON.stringify(reservas));
+
+      const estaPaga = r.estadoPago === 'pagado';
+      return res.status(200).json({
+        ok: true,
+        estaPaga,
+        motivo: estaPaga ? 'HABILITADA · ENTRADA PAGA' : '⚠️ FALTA PAGAR EN PUERTA',
+        reserva: r
+      });
+    }
+
+    if (action === 'getListaPuerta') {
+      const [evRaw, resRaw] = await Promise.all([
+        redis('GET', 'manijas:eventos'),
+        redis('GET', 'manijas:reservas')
+      ]);
+      const eventos = evRaw ? JSON.parse(evRaw) : [];
+      const reservas = resRaw ? JSON.parse(resRaw) : [];
+
+      const listadoSeguro = reservas.map(r => ({
+        codigo: r.codigo,
+        eventoId: r.eventoId,
+        eventoTitulo: r.eventoTitulo,
+        eventoFecha: r.eventoFecha,
+        nombre: r.nombre,
+        cantidad: r.cantidad,
+        asistentes: r.asistentes || [],
+        estadoPago: r.estadoPago,
+        total: r.total,
+        ingresado: Boolean(r.ingresado),
+        horaIngreso: r.horaIngreso || ''
+      }));
+
+      const funcionesSeguras = eventos.map(e => ({
+        id: e.id,
+        titulo: e.titulo,
+        fecha: e.fecha,
+        hora: e.hora
+      }));
+
+      return res.status(200).json({ eventos: funcionesSeguras, reservas: listadoSeguro });
+    }
+
+    // Bloqueo estricto: cualquier acción de edición, rendición o configuración exige clave de Admin
+    if (!esAdmin) {
+      return res.status(403).json({ error: 'Acceso denegado: perfil exclusivo de control de puerta.' });
+    }
 
     if (action === 'getData') {
       const [evRaw, resRaw, mpAlias, adminWa, perfilRaw, intRaw, archRaw, puertaRaw, gastosRaw] = await Promise.all([
@@ -309,8 +376,8 @@ export default async function handler(req, res) {
         id: 'gst_' + Date.now(),
         eventoId: payload.eventoId || 'general',
         eventoTitulo: payload.eventoTitulo || 'General / Compañía',
-        tipoGasto: payload.tipoGasto || 'general', // 'general' | 'institucional'
-        entidad: payload.entidad || '', // 'SADAIC', 'CAPIF', 'AADI', u otro detalle
+        tipoGasto: payload.tipoGasto || 'general',
+        entidad: payload.entidad || '',
         concepto: payload.concepto || '',
         monto: Number(payload.monto || 0),
         fecha: new Date().toLocaleDateString('es-AR')
@@ -325,24 +392,6 @@ export default async function handler(req, res) {
       const filtrada = lista.filter(x => x.id !== payload.id);
       await redis('SET', 'manijas:gastos', JSON.stringify(filtrada));
       return res.status(200).json({ ok: true, gastos: filtrada });
-    }
-
-    if (action === 'validarQR') {
-      const codigo = String(payload.codigo || '').trim().toUpperCase();
-      const raw = await redis('GET', 'manijas:reservas');
-      const reservas = raw ? JSON.parse(raw) : [];
-      const r = reservas.find(x => x.codigo === codigo);
-
-      if (!r) {
-        return res.status(404).json({ ok: false, motivo: 'CÓDIGO INEXISTENTE' });
-      }
-      if (r.ingresado) {
-        return res.status(200).json({ ok: false, motivo: 'YA INGRESÓ ANTERIORMENTE', reserva: r });
-      }
-      r.ingresado = true;
-      r.horaIngreso = new Date().toLocaleTimeString('es-AR');
-      await redis('SET', 'manijas:reservas', JSON.stringify(reservas));
-      return res.status(200).json({ ok: true, motivo: 'ACCESO PERMITIDO', reserva: r });
     }
 
     return res.status(400).json({ error: 'Acción no válida' });
