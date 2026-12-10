@@ -3,730 +3,586 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administración · Manijas Producciones</title>
+  <title>Panel Admin · Manijas Producciones</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alegreya:wght@400;700&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bitter:wght@400;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;700&family=Crimson+Text:wght@400;700&family=DM+Sans:wght@400;700&family=EB+Garamond:wght@400;700&family=Fira+Sans:wght@400;700&family=Inter:wght@400;700&family=Josefin+Sans:wght@400;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&family=Oswald:wght@500;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;700&family=Raleway:wght@400;700&family=Roboto:wght@400;700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@400;700&family=Spectral:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0d0d0d; color: #f5f5f5; margin: 0; padding: 20px; }
-    .container { max-width: 1160px; margin: 0 auto; }
-    .login-box { max-width: 400px; margin: 100px auto; background: #181818; padding: 32px; border-radius: 12px; border: 1px solid #2a2a2a; }
-    h1, h2, h3 { color: #fbbf24; margin-top: 0; }
-    input, textarea, select, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; font-size: 14px; }
-    input, textarea, select { background: #222; color: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0c0c0c; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; }
+    header { background: #141414; padding: 14px 20px; border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 6px; padding: 12px 16px; background: #111; border-bottom: 1px solid #262626; overflow-x: auto; }
+    .tab { background: #1e1e1e; color: #bbb; border: 1px solid #333; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 13px; }
+    .tab.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    main { max-width: 960px; margin: 20px auto; padding: 0 16px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .box { background: #161616; border: 1px solid #292929; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .sub-box { background: #121212; border: 1px solid #2d2d2d; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    input, select, textarea { width: 100%; padding: 10px; margin-top: 6px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 14px; font-family: inherit; }
     input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
-    input[type="range"] { padding: 0; }
-    textarea { min-height: 90px; resize: vertical; }
-    button { background: #dc2626; color: #fff; font-weight: 700; border: none; cursor: pointer; }
-    button:hover { background: #b91c1c; }
-    .btn-sec { background: #333; width: auto; padding: 8px 12px; font-size: 13px; margin-top: 0; }
-    .btn-ok { background: #15803d; width: auto; padding: 10px 16px; font-size: 14px; margin-top: 0; }
-    .btn-save { background: #2563eb; width: auto; padding: 9px 16px; font-size: 13px; margin-top: 0; }
-    .btn-save:hover { background: #1d4ed8; }
-    .btn-excel { background: #16a34a; width: auto; padding: 9px 16px; font-size: 13px; margin-top: 0; }
-    .btn-excel:hover { background: #15803d; }
-    .btn-cam { background: #2563eb; margin-top: 10px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid #2a2a2a; padding-bottom: 12px; flex-wrap: wrap; }
-    .tab { width: auto; background: #1f1f1f; color: #ccc; padding: 9px 12px; margin-top: 0; font-size: 13px; }
-    .tab.active { background: #fbbf24; color: #000; }
-    .card { background: #181818; border: 1px solid #2a2a2a; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
-    .err { color: #f87171; font-size: 14px; margin-top: 10px; }
-    .ok { color: #4ade80; font-size: 14px; margin-top: 10px; }
-    .hidden { display: none; }
-    label { display: block; margin-top: 10px; font-size: 12px; color: #bbb; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #2a2a2a; }
-    th { color: #fbbf24; }
-    #reader { width: 100%; max-width: 420px; margin: 14px auto 0; border-radius: 10px; overflow: hidden; }
-    .thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #444; }
-    .resumen-box { background: #121212; border: 1px solid #333; border-radius: 10px; padding: 16px; margin-top: 14px; }
-    .resumen-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 15px; gap: 12px; }
-    .resumen-row:last-child { border-bottom: none; }
-    .highlight-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
-    .split-card { background: #1f1f1f; border: 1px solid #fbbf24; border-radius: 10px; padding: 16px; text-align: center; }
-
-    .preview-stage { border: 2px solid #444; border-radius: 14px; overflow: hidden; margin-top: 14px; transition: all 0.2s ease; }
-    .preview-body { padding: 30px 22px; }
-    .preview-card { border-radius: 12px; padding: 18px; max-width: 440px; margin: 16px auto 0; border: 1px solid rgba(255,255,255,0.16); }
+    input[type="range"] { padding: 0; accent-color: #fbbf24; }
+    label { font-size: 13px; color: #bbb; display: block; margin-top: 4px; }
+    .btn { background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn-sec { background: #262626; border: 1px solid #444; }
+    .btn-green { background: #16a34a; }
+    .btn-blue { background: #2563eb; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } }
+    .item { background: #1e1e1e; border: 1px solid #2f2f2f; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    .tag-ok { background: #14532d; color: #86efac; }
+    .tag-pend { background: #78350f; color: #fde68a; }
+    #reader { width: 100%; max-width: 380px; margin: 12px auto; border-radius: 10px; overflow: hidden; }
+    .scan-ok { background: #14532d; border: 2px solid #22c55e; color: #dcfce7; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
+    .scan-err { background: #7f1d1d; border: 2px solid #ef4444; color: #fee2e2; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
+    .preview-img { max-height: 110px; border-radius: 8px; border: 1px solid #333; margin-bottom: 10px; display: block; }
+    .preview-sec { border-radius: 10px; padding: 16px; border: 1px solid #444; margin-top: 8px; transition: all 0.2s; }
+    .edit-banner { background: #1e293b; border: 1px solid #3b82f6; color: #bfdbfe; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; justify-content: space-between; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
-  <div id="loginView" class="login-box">
-    <h2>Acceso Administración</h2>
-    <p style="color:#aaa;font-size:14px;">Ingresá tu contraseña de administración.</p>
-    <input type="password" id="passInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') ingresar()" />
-    <div id="loginMsg" class="err"></div>
-    <button onclick="ingresar()">Ingresar</button>
+  <header>
+    <strong style="color:#fbbf24;">MANIJAS · ADMINISTRACIÓN</strong>
+    <a href="/" style="color:#aaa;text-decoration:none;font-size:13px;">← Ver web pública</a>
+  </header>
+
+  <div id="loginBox" style="max-width:380px;margin:60px auto;padding:0 16px;">
+    <div class="box">
+      <h3 style="margin-top:0;">Acceso Producción</h3>
+      <input id="passInput" type="password" placeholder="Contraseña de administrador" />
+      <button class="btn" style="width:100%;" onclick="ingresar()">Entrar</button>
+      <div id="loginErr" style="color:#f87171;font-size:13px;margin-top:8px;"></div>
+    </div>
   </div>
 
-  <div id="panelView" class="container hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-      <h1>Manijas Producciones · Admin</h1>
-      <div style="display:flex;gap:8px;">
-        <a href="/" style="color:#ccc;text-decoration:none;background:#222;padding:8px 14px;border-radius:8px;font-size:13px;">Ver web pública</a>
-        <button class="btn-sec" onclick="salir()">Salir</button>
-      </div>
-    </div>
-
+  <div id="appAdmin" style="display:none;">
     <div class="tabs">
-      <button class="tab active" onclick="verTab('eventos', this)">1. Cartelera y Cupos</button>
-      <button class="tab" onclick="verTab('reservas', this)">2. Reservas y Entradas</button>
-      <button class="tab" onclick="verTab('acceso', this)">3. Control de Acceso</button>
-      <button class="tab" onclick="verTab('compania', this)">4. Logo, Reseña y Redes</button>
-      <button class="tab" onclick="verTab('integrantes', this)">5. Integrantes y CV</button>
-      <button class="tab" onclick="verTab('archivo', this)">6. Espectáculos Producidos</button>
-      <button class="tab" onclick="verTab('rendiciones', this)">7. Rendiciones</button>
-      <button class="tab" onclick="verTab('historial', this)">8. Historial de Rendiciones</button>
-      <button class="tab" onclick="verTab('estetica', this)">9. Estética por Sección</button>
+      <button class="tab active" onclick="verTab('eventos', this)">Eventos y Cupos</button>
+      <button class="tab" onclick="verTab('reservas', this)">Reservas y Entradas</button>
+      <button class="tab" onclick="verTab('acceso', this)">Control de Acceso</button>
+      <button class="tab" onclick="verTab('compania', this)">Logo, Reseña y Redes</button>
+      <button class="tab" onclick="verTab('integrantes', this)">Integrantes y Quiénes Somos</button>
+      <button class="tab" onclick="verTab('producidos', this)">Espectáculos Producidos</button>
     </div>
 
-    <div id="statusMsg" class="err"></div>
-
-    <!-- TAB 1: EVENTOS -->
-    <div id="tab-eventos">
-      <div class="card">
-        <h3>Publicar nueva función en venta</h3>
-        <div class="grid">
-          <div><label>Título de la obra *</label><input id="evTitulo" placeholder="Ej: La danza de los olvidados" /></div>
-          <div><label>Grupo de teatro</label><input id="evGrupo" value="Manijas Producciones" /></div>
-          <div><label>Director/a</label><input id="evDirector" placeholder="Ej: Gonzalo Gramonte" /></div>
-          <div><label>Fecha *</label><input id="evFecha" type="date" /></div>
-          <div><label>Hora *</label><input id="evHora" type="time" /></div>
-          <div><label>Precio entrada ($)</label><input id="evPrecio" type="number" placeholder="5000" /></div>
-          <div><label>Cupo máximo *</label><input id="evCupo" type="number" placeholder="40" /></div>
-        </div>
-
-        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Ubicación y Sala</label>
-        <div class="grid">
-          <div><label>Sala / Espacio *</label><input id="evSala" placeholder="Ej: Teatro El Varietal" /></div>
-          <div><label>Dirección *</label><input id="evDireccion" placeholder="Ej: Av. Mitre 1234" /></div>
-          <div><label>Ciudad *</label><input id="evCiudad" placeholder="Ej: Zárate" /></div>
-          <div><label>Link a Google Maps (opcional)</label><input id="evMaps" placeholder="https://maps.app.goo.gl/... (si lo dejás vacío se genera solo)" /></div>
-        </div>
-
-        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Redes y enlaces de difusión de la obra (opcionales)</label>
-        <div class="grid">
-          <div><label>Página Web de la obra</label><input id="evWeb" placeholder="https://..." /></div>
-          <div><label>Instagram de la obra</label><input id="evIg" placeholder="https://instagram.com/... o @usuario" /></div>
-          <div><label>Facebook de la obra</label><input id="evFb" placeholder="https://facebook.com/..." /></div>
-          <div><label>Alternativa Teatral</label><input id="evAlt" placeholder="https://www.alternativateatral.com/obra..." /></div>
-        </div>
-
-        <label>Afiche / Foto del espectáculo</label>
-        <input id="evAficheFile" type="file" accept="image/*" />
-        <label>Breve sinopsis (opcional)</label>
-        <textarea id="evSinopsis" placeholder="De qué trata la obra..."></textarea>
-        <button style="margin-top:14px;" onclick="crearEvento()">+ Publicar Función</button>
-      </div>
-      <div id="listaEventos"></div>
-    </div>
-
-    <!-- TAB 2: RESERVAS -->
-    <div id="tab-reservas" class="hidden">
-      <div class="card" style="overflow-x:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-          <h3 style="margin:0;">Listado de reservas y ventas</h3>
-          <button class="btn-excel" onclick="descargarExcel()">📥 Descargar Excel (.xlsx)</button>
-        </div>
-        <div id="listaReservas">Cargando...</div>
-      </div>
-    </div>
-
-    <!-- TAB 3: CONTROL DE ACCESO -->
-    <div id="tab-acceso" class="hidden">
-      <div class="card">
-        <h3>Validación en puerta (QR o Código)</h3>
-        <button id="btnIniciarCam" class="btn-cam" onclick="toggleCamara()">📷 Escanear QR con cámara</button>
-        <div id="camError" class="err"></div>
-        <div id="reader"></div>
-        <label style="margin-top:16px;">O escribí manualmente el código o nombre:</label>
-        <input id="codigoAcceso" placeholder="Código QR (ej: MNJ-...) o nombre" oninput="filtrarAcceso()" />
-        <div id="resultadoAcceso" style="margin-top:14px;"></div>
-      </div>
-    </div>
-
-    <!-- TAB 4: PERFIL DE LA COMPAÑÍA -->
-    <div id="tab-compania" class="hidden">
-      <div class="card">
-        <h3>Identidad visual, reseña, contacto y redes</h3>
-        <label>Logo de Manijas Producciones (imagen)</label>
-        <input id="perfLogoFile" type="file" accept="image/*" />
-        <img id="perfLogoPreview" class="thumb" style="margin-top:8px;display:none;" />
-
-        <label>Reseña histórica y artística de la compañía</label>
-        <textarea id="perfResena" placeholder="Historia del grupo, estética, búsquedas escénicas..."></textarea>
-
-        <div class="grid">
-          <div><label>WhatsApp de Producción (ej: 5493487...)</label><input id="perfWa" placeholder="5493487123456" /></div>
-          <div><label>Email de contacto</label><input id="perfEmail" placeholder="manijasproducciones@gmail.com" /></div>
-          <div><label>Alias Mercado Pago</label><input id="perfAlias" placeholder="manijas.producciones" /></div>
-          <div><label>Link o usuario Instagram</label><input id="perfIg" placeholder="https://instagram.com/manijasproducciones" /></div>
-          <div><label>Link Facebook</label><input id="perfFb" placeholder="https://facebook.com/..." /></div>
-          <div><label>Link canal YouTube</label><input id="perfYt" placeholder="https://youtube.com/@..." /></div>
-        </div>
-        <div id="perfMsg" class="ok"></div>
-        <button style="margin-top:14px;" onclick="guardarPerfil()">Guardar datos de la compañía</button>
-      </div>
-    </div>
-
-    <!-- TAB 5: INTEGRANTES -->
-    <div id="tab-integrantes" class="hidden">
-      <div class="card">
-        <h3>Agregar integrante al equipo</h3>
-        <div class="grid">
-          <div><label>Nombre y apellido *</label><input id="intNombre" placeholder="Ej: Luz Milena Cazaux" /></div>
-          <div><label>Rol en la compañía</label><input id="intRol" placeholder="Ej: Escenógrafa, Vestuarista y Actriz" /></div>
-          <div><label>Foto retrato</label><input id="intFotoFile" type="file" accept="image/*" /></div>
-        </div>
-
-        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Títulos profesionales (se muestran directamente debajo del rol, sin título de sección)</label>
-        <textarea id="intTitulos" style="min-height:74px;" placeholder="Ej: Licenciado en Artes Dramáticas (UNM) · Profesor en Artes Dramáticas (UNM) · Licenciado en Educación (UFASTA)"></textarea>
-
-        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Subir CV desde Word (.docx) o PDF (.pdf)</label>
-        <input id="intCvFile" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="procesarArchivoCV(this)" />
-        <div id="intCvFileStatus" style="font-size:13px;color:#60a5fa;margin-top:6px;"></div>
-
-        <label>Texto del Currículum Vitae (se completa solo al subir Word/PDF y podés editarlo)</label>
-        <textarea id="intCv" style="min-height:130px;" placeholder="Trayectoria artística, obras realizadas, investigación, docencia..."></textarea>
-        <button style="margin-top:14px;" onclick="agregarIntegrante()">+ Agregar Integrante</button>
-      </div>
-      <div id="listaIntegrantesAdmin"></div>
-    </div>
-
-    <!-- TAB 6: ESPECTÁCULOS PRODUCIDOS -->
-    <div id="tab-archivo" class="hidden">
-      <div class="card">
-        <h3>Cargar espectáculo producido (Archivo histórico)</h3>
-        <div class="grid">
-          <div><label>Título de la obra *</label><input id="archTitulo" placeholder="Nombre del espectáculo" /></div>
-          <div><label>Año de estreno</label><input id="archAnio" placeholder="Ej: 2025" /></div>
-          <div><label>Dirección</label><input id="archDirector" placeholder="Director/a" /></div>
-        </div>
-        <label>Sinopsis y ficha artística</label>
-        <textarea id="archSinopsis" placeholder="Sinopsis, elenco, sala de estreno..."></textarea>
-        <label>Fotos de la obra (podés seleccionar varias juntas)</label>
-        <input id="archFotosFile" type="file" accept="image/*" multiple />
-        <label>Video corto (máximo 20 segundos · formato MP4/WebM)</label>
-        <input id="archVideoFile" type="file" accept="video/*" />
-        <div id="archMsg" class="err"></div>
-        <button style="margin-top:14px;" onclick="agregarObraArchivo()">+ Publicar en Espectáculos Producidos</button>
-      </div>
-      <div id="listaArchivoAdmin"></div>
-    </div>
-
-    <!-- TAB 7: RENDICIONES -->
-    <div id="tab-rendiciones" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-          <h3 style="margin:0;">Rendición de Bordereaux y Liquidación</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-save" onclick="guardarRendicionHistorial()">💾 Guardar en Historial</button>
-            <button class="btn-excel" onclick="descargarExcelRendicion(rendicionActual)">📥 Descargar Excel (.xlsx)</button>
-          </div>
-        </div>
-        <div id="rendGuardadoMsg" class="ok"></div>
-
-        <label>Seleccionar función a rendir</label>
-        <select id="rendEventoSelect" onchange="alCambiarEventoRendicion()"></select>
-
-        <div class="grid" style="margin-top:12px;">
-          <div>
-            <label>Entradas vendidas en puerta SIN reserva (cantidad)</label>
-            <input type="number" id="rendPuertaCant" value="0" min="0" oninput="recalcularRendicion()" />
-          </div>
-          <div>
-            <label>Precio unitario venta en puerta ($)</label>
-            <input type="number" id="rendPuertaPrecio" value="0" min="0" oninput="recalcularRendicion()" />
-          </div>
-        </div>
-
-        <div class="resumen-box">
-          <div class="resumen-row">
-            <span>Entradas vendidas por sistema / reserva (<strong id="rendWebCant">0</strong>):</span>
-            <strong id="rendWebMonto">$0,00</strong>
-          </div>
-          <div class="resumen-row">
-            <span>Entradas vendidas en puerta sin reserva (<strong id="rendPuertaCantLbl">0</strong>):</span>
-            <strong id="rendPuertaMonto">$0,00</strong>
-          </div>
-          <div class="resumen-row" style="color:#4ade80;font-size:17px;">
-            <span><strong>RECAUDACIÓN TOTAL POR VENTA DE ENTRADAS:</strong></span>
-            <strong id="rendRecaudacionTotal">$0,00</strong>
-          </div>
-        </div>
-
-        <h3 style="margin-top:20px;font-size:17px;">Gastos y Deducciones</h3>
-        <div class="grid">
-          <div>
-            <label>Gastos generales — Concepto / Detalle</label>
-            <input type="text" id="rendGastosConcepto" placeholder="Ej: Flete, gráfica, técnica, limpieza..." oninput="recalcularRendicion()" />
-          </div>
-          <div>
-            <label>Gastos generales — Monto ($)</label>
-            <input type="number" id="rendGastosMonto" value="0" min="0" oninput="recalcularRendicion()" />
-          </div>
-          <div>
-            <label>SADAIC ($)</label>
-            <input type="number" id="rendSadaic" value="0" min="0" oninput="recalcularRendicion()" />
-          </div>
-          <div>
-            <label>ARGENTORES ($)</label>
-            <input type="number" id="rendArgentores" value="0" min="0" oninput="recalcularRendicion()" />
-          </div>
-          <div>
-            <label>EDECAPIF ($)</label>
-            <input type="number" id="rendEdecapif" value="0" min="0" oninput="recalcularRendicion()" />
-          </div>
-        </div>
-
-        <div class="resumen-box">
-          <div class="resumen-row" style="color:#f87171;">
-            <span>Total Gastos y Derechos (Gastos generales + SADAIC + ARGENTORES + EDECAPIF):</span>
-            <strong id="rendTotalGastos">$0,00</strong>
-          </div>
-          <div class="resumen-row" style="font-size:17px;color:#fbbf24;">
-            <span><strong>RESULTADO NETO A REPARTIR:</strong></span>
-            <strong id="rendNeto">$0,00</strong>
-          </div>
-
-          <div class="highlight-box">
-            <div class="split-card">
-              <div style="font-size:13px;color:#bbb;">70% PRODUCTORA (Manijas Producciones)</div>
-              <div id="rendProductora70" style="font-size:26px;font-weight:800;color:#4ade80;margin-top:6px;">$0,00</div>
+    <main>
+      <!-- PESTAÑA 1: EVENTOS Y CUPOS -->
+      <div id="tab-eventos" class="panel active">
+        <div class="box">
+          <h3 style="margin-top:0;">Crear nueva función</h3>
+          <div class="row">
+            <div>
+              <label>Nombre de la obra</label>
+              <input id="evTitulo" placeholder="Ej: La Tempestad" />
             </div>
-            <div class="split-card" style="border-color:#60a5fa;">
-              <div style="font-size:13px;color:#bbb;">30% SALA</div>
-              <div id="rendSala30" style="font-size:26px;font-weight:800;color:#60a5fa;margin-top:6px;">$0,00</div>
+            <div>
+              <label>Nombre del grupo o compañía</label>
+              <input id="evGrupo" value="Manijas Producciones" />
             </div>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- TAB 8: HISTORIAL DE RENDICIONES -->
-    <div id="tab-historial" class="hidden">
-      <div class="card">
-        <h3>Historial de Rendiciones Guardadas</h3>
-        <label>Filtrar por espectáculo</label>
-        <select id="histFiltroObra" onchange="renderHistorialRendiciones()"></select>
-      </div>
-      <div id="listaHistorialRendiciones"></div>
-    </div>
-
-    <!-- TAB 9: EDITOR VISUAL POR SECCIÓN -->
-    <div id="tab-estetica" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <h3 style="margin:0;">Editor Visual por Sección (30 Tipografías · 30 Texturas)</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-sec" onclick="restaurarSeccionActual()">↺ Restaurar esta sección</button>
-            <button class="btn-ok" onclick="aplicarYGuardarEstetica()">✅ Aceptar y Publicar en la Web</button>
-          </div>
-        </div>
-        <div id="estMsg" class="ok"></div>
-
-        <label style="margin-top:14px;color:#fbbf24;font-weight:700;font-size:13px;">1. Elegí qué sección de la página querés editar:</label>
-        <select id="estSeccionSelect" onchange="cargarControlesDeSeccion()">
-          <option value="global">🌐 Fondo General de toda la página</option>
-          <option value="hero">🎭 Sección Portada (Frase principal y bajada)</option>
-          <option value="funciones">🎟️ Sección Cartelera (Próximas funciones)</option>
-          <option value="compania">🏛️ Sección Sobre Manijas Producciones</option>
-          <option value="integrantes">👥 Sección Quiénes Somos / Integrantes y CV</option>
-          <option value="producidos">🎬 Sección Espectáculos Producidos</option>
-          <option value="contacto">📱 Sección Contacto y Redes Sociales</option>
-        </select>
-
-        <div id="grupoTextosSeccion" class="grid" style="margin-top:12px;">
-          <div>
-            <label id="lblSecTitulo">Título de la sección</label>
-            <input type="text" id="secTituloInput" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-          <div>
-            <label id="lblSecSub">Subtítulo / Bajada de la sección</label>
-            <input type="text" id="secSubInput" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-        </div>
-
-        <div class="grid" style="margin-top:12px;">
-          <div>
-            <label>Tipografía de Títulos (30 opciones)</label>
-            <select id="secFuenteTitulos" onchange="sincronizarDraftDesdeUI()"></select>
-          </div>
-          <div>
-            <label id="lblFuenteCuerpo">Tipografía de Textos / CV (30 opciones)</label>
-            <select id="secFuenteCuerpo" onchange="sincronizarDraftDesdeUI()"></select>
-          </div>
-          <div>
-            <label>Textura de Fondo (30 opciones)</label>
-            <select id="secTextura" onchange="alCambiarTexturaSelect()"></select>
-          </div>
-          <div>
-            <label>O subir imagen de fondo propia para esta sección</label>
-            <input type="file" id="secBgFile" accept="image/*" onchange="cargarImagenSeccion(this)" />
-          </div>
-        </div>
-
-        <div class="grid" style="margin-top:12px;align-items:end;">
-          <div>
-            <label>Color de Fondo Base</label>
-            <input type="color" id="secColorFondo" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-          <div>
-            <label>Color de Tarjetas / Recuadros</label>
-            <input type="color" id="secColorCard" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-          <div>
-            <label>Color de Títulos y Acentos</label>
-            <input type="color" id="secColorAcento" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-          <div>
-            <label>Color de Texto / CV</label>
-            <input type="color" id="secColorTexto" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-          <div>
-            <label>Color de Botones</label>
-            <input type="color" id="secColorBoton" oninput="sincronizarDraftDesdeUI()" />
-          </div>
-          <div>
-            <label>Oscurecimiento fondo (<span id="secOverlayVal">70</span>%)</label>
-            <input type="range" id="secOverlay" min="0" max="95" value="70" oninput="document.getElementById('secOverlayVal').textContent=this.value; sincronizarDraftDesdeUI();" />
-          </div>
-        </div>
-
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-sec" onclick="quitarImagenSeccion()">Quitar imagen subida de esta sección</button>
-        </div>
-
-        <h3 style="margin-top:20px;font-size:17px;">Vista Previa en Vivo de la Sección Seleccionada (antes de aceptar)</h3>
-        <div id="previewStage" class="preview-stage">
-          <div class="preview-body">
-            <div style="text-align:center;max-width:620px;margin:0 auto;">
-              <div id="prevBadgeSec" style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:0.75;margin-bottom:6px;">SECCIÓN</div>
-              <h2 id="prevSecTitle" style="margin:0 0 8px;font-size:30px;">Título de sección</h2>
-              <p id="prevSecSub" style="margin:0 0 14px;font-size:15px;opacity:0.88;">Subtítulo de ejemplo</p>
-              <span id="prevSecBtn" style="display:inline-block;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;">Botón de acción</span>
+          <div class="row">
+            <div>
+              <label>Director / Dirección</label>
+              <input id="evDirector" placeholder="Ej: Gonzalo Gramonte" />
             </div>
-
-            <div id="prevCard" class="preview-card">
-              <div id="prevCardHeader" style="font-size:12px;font-weight:700;">Manijas Producciones</div>
-              <h3 id="prevCardTitle" style="margin:4px 0 6px;font-size:20px;">Muestra de Contenido / CV</h3>
-              <p id="prevCardText" style="margin:0;font-size:14px;line-height:1.5;opacity:0.9;">Así se visualizarán los textos, reseñas, fichas de obras y el Currículum Vitae de cada integrante con la tipografía y textura elegidas.</p>
+            <div>
+              <label>Afiche o foto de la obra (opcional)</label>
+              <input id="evAfiche" type="file" accept="image/*" />
             </div>
           </div>
+
+          <label>Breve sinopsis de la obra</label>
+          <textarea id="evSinopsis" rows="2" placeholder="Síntesis argumental o propuesta escénica..."></textarea>
+
+          <div class="row">
+            <div>
+              <label>Página web (opcional)</label>
+              <input id="evWeb" placeholder="https://..." />
+            </div>
+            <div>
+              <label>Instagram de la obra (opcional)</label>
+              <input id="evIg" placeholder="@obra o https://instagram.com/..." />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Facebook de la obra (opcional)</label>
+              <input id="evFb" placeholder="https://facebook.com/..." />
+            </div>
+            <div>
+              <label>Alternativa Teatral (opcional)</label>
+              <input id="evAlt" placeholder="https://alternativateatral.com/..." />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Fecha</label>
+              <input id="evFecha" type="date" />
+            </div>
+            <div>
+              <label>Hora</label>
+              <input id="evHora" type="time" />
+            </div>
+          </div>
+
+          <div class="row3">
+            <div>
+              <label>Nombre del teatro o sala</label>
+              <input id="evSala" placeholder="Ej: Teatro Coliseo" />
+            </div>
+            <div>
+              <label>Dirección (calle y número)</label>
+              <input id="evDireccion" placeholder="Ej: 19 de Marzo 314" />
+            </div>
+            <div>
+              <label>Ciudad / Localidad</label>
+              <input id="evCiudad" placeholder="Ej: Zárate, Buenos Aires" />
+            </div>
+          </div>
+          <label>Enlace directo de Google Maps (opcional; si lo dejás vacío se genera solo con la dirección)</label>
+          <input id="evMapsUrl" placeholder="https://maps.google.com/..." />
+
+          <div class="row">
+            <div>
+              <label>Precio entrada ($)</label>
+              <input id="evPrecio" type="number" placeholder="8000" />
+            </div>
+            <div>
+              <label>Cupo máximo de entradas</label>
+              <input id="evCupo" type="number" placeholder="60" />
+            </div>
+          </div>
+          <button class="btn" onclick="crearEvento()">Publicar función</button>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Configuración Mercado Pago y WhatsApp</h3>
+          <div class="row">
+            <div>
+              <label>Alias o CVU Mercado Pago</label>
+              <input id="cfgAlias" placeholder="manijas.producciones.mp" />
+            </div>
+            <div>
+              <label>WhatsApp Producción (ej: 5491155554444)</label>
+              <input id="cfgWa" placeholder="5491155554444" />
+            </div>
+          </div>
+          <button class="btn btn-sec" onclick="guardarConfig()">Guardar datos de cobro</button>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Funciones activas</h3>
+          <div id="listaEventos"></div>
         </div>
       </div>
-    </div>
+
+      <!-- PESTAÑA 2: RESERVAS -->
+      <div id="tab-reservas" class="panel">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="margin:0;">Reservas y asistentes</h3>
+            <button class="btn btn-sec" onclick="cargarDatos()">Actualizar</button>
+          </div>
+          <div id="listaReservas"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: CONTROL DE ACCESO -->
+      <div id="tab-acceso" class="panel">
+        <div class="box" style="text-align:center;">
+          <h3 style="margin-top:0;">Escáner de acceso en puerta</h3>
+          <button class="btn" onclick="iniciarCamara()">Activar cámara QR</button>
+          <div id="reader"></div>
+
+          <div style="max-width:380px;margin:16px auto 0;">
+            <label>O ingresá el código manualmente:</label>
+            <div style="display:flex;gap:8px;">
+              <input id="codigoManual" placeholder="MNJ-XXXXXX" style="margin:0;text-transform:uppercase;" />
+              <button class="btn btn-green" onclick="validarCodigo(document.getElementById('codigoManual').value)">Validar</button>
+            </div>
+          </div>
+          <div id="resultadoScan"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 4: LOGO, RESEÑA, REDES Y DISEÑO POR SECCIÓN -->
+      <div id="tab-compania" class="panel">
+        <div class="box">
+          <h3 style="margin-top:0;">Identidad y Estética General (por defecto)</h3>
+          <label>Logo de la compañía (PNG o JPG)</label>
+          <input id="compLogoFile" type="file" accept="image/*" />
+          <img id="compLogoPreview" class="preview-img" style="display:none;" />
+
+          <div class="row3">
+            <div>
+              <label>Color de fondo general</label>
+              <input id="colFondo" type="color" value="#0a0a0a" />
+            </div>
+            <div>
+              <label>Color de tarjetas general</label>
+              <input id="colCard" type="color" value="#151515" />
+            </div>
+            <div>
+              <label>Color de acentos y títulos</label>
+              <input id="colAcento" type="color" value="#fbbf24" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Color de botones</label>
+              <input id="colBoton" type="color" value="#dc2626" />
+            </div>
+            <div>
+              <label>Color de texto general</label>
+              <input id="colTexto" type="color" value="#f5f5f5" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Tipografía títulos (general)</label>
+              <select id="fontTitulos" class="font-selector"></select>
+            </div>
+            <div>
+              <label>Tipografía textos (general)</label>
+              <select id="fontCuerpo" class="font-selector"></select>
+            </div>
+          </div>
+          <div class="row3">
+            <div>
+              <label>Textura fondo general (30 opciones)</label>
+              <select id="texGlobal" class="tex-selector"></select>
+            </div>
+            <div>
+              <label>Imagen fondo general (opcional)</label>
+              <input id="bgImgGlobal" type="file" accept="image/*" />
+            </div>
+            <div>
+              <label>Oscurecimiento sobre textura/foto (%)</label>
+              <input id="ovGlobal" type="range" min="0" max="92" value="70" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-sec" style="font-size:12px;padding:6px 10px;" onclick="limpiarBgSeccion('global')">Quitar imagen de fondo general</button>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Personalización Individual de Cada Sección</h3>
+          <p style="font-size:13px;color:#aaa;margin-top:0;">Elegí la sección que querés editar: podés cambiar su título, subtítulo, paleta de colores, 30 tipografías distintas, 30 texturas de fondo o subir una foto de fondo propia.</p>
+
+          <label style="color:#fbbf24;font-weight:700;">Seleccionar sección a personalizar:</label>
+          <select id="secSelector" onchange="cambiarSeccionEditor()">
+            <option value="hero">1. Portada / Encabezado Principal (Hero)</option>
+            <option value="funciones">2. Cartelera / Próximas Funciones</option>
+            <option value="compania">3. Sobre Manijas Producciones (La Compañía)</option>
+            <option value="integrantes">4. Quiénes Integramos el Grupo (Integrantes y CV)</option>
+            <option value="producidos">5. Espectáculos Producidos (Archivo Histórico)</option>
+            <option value="contacto">6. Contacto y Redes Sociales</option>
+          </select>
+
+          <div class="sub-box">
+            <div class="row">
+              <div>
+                <label>Título de esta sección</label>
+                <input id="secTitulo" placeholder="Ej: Próximas funciones" oninput="actualizarBorradorSeccion()" />
+              </div>
+              <div>
+                <label>Subtítulo o bajada de esta sección</label>
+                <input id="secSubtitulo" placeholder="Ej: Seleccioná tu función..." oninput="actualizarBorradorSeccion()" />
+              </div>
+            </div>
+
+            <div class="row3">
+              <div>
+                <label>Color de fondo de sección</label>
+                <input id="secColFondo" type="color" value="#0a0a0a" oninput="actualizarBorradorSeccion()" />
+              </div>
+              <div>
+                <label>Color de tarjetas de sección</label>
+                <input id="secColCard" type="color" value="#151515" oninput="actualizarBorradorSeccion()" />
+              </div>
+              <div>
+                <label>Color de acento / títulos</label>
+                <input id="secColAcento" type="color" value="#fbbf24" oninput="actualizarBorradorSeccion()" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Color de texto de sección</label>
+                <input id="secColTexto" type="color" value="#f5f5f5" oninput="actualizarBorradorSeccion()" />
+              </div>
+              <div>
+                <label>Color de botones de sección</label>
+                <input id="secColBoton" type="color" value="#dc2626" oninput="actualizarBorradorSeccion()" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Tipografía para Títulos de esta sección</label>
+                <select id="secFontTit" class="font-selector" onchange="actualizarBorradorSeccion()"></select>
+              </div>
+              <div>
+                <label>Tipografía para Textos / CV / Sinopsis de esta sección</label>
+                <select id="secFontCuerpo" class="font-selector" onchange="actualizarBorradorSeccion()"></select>
+              </div>
+            </div>
+
+            <div class="row3">
+              <div>
+                <label>Textura de fondo (30 opciones)</label>
+                <select id="secTextura" class="tex-selector" onchange="actualizarBorradorSeccion()"></select>
+              </div>
+              <div>
+                <label>O subir imagen de fondo propia</label>
+                <input id="secBgFile" type="file" accept="image/*" onchange="subirBgSeccionActual(this)" />
+              </div>
+              <div>
+                <label>Velo oscuro sobre fondo (<span id="secOvVal">70</span>%)</label>
+                <input id="secOverlay" type="range" min="0" max="92" value="70" oninput="actualizarBorradorSeccion()" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button type="button" class="btn btn-sec" style="font-size:12px;padding:6px 10px;" onclick="limpiarBgSeccion(seccionActualKey)">Quitar imagen de fondo de esta sección</button>
+              <button type="button" class="btn btn-sec" style="font-size:12px;padding:6px 10px;" onclick="copiarGeneralASeccion()">Copiar colores/fuentes generales aquí</button>
+            </div>
+
+            <label style="margin-top:12px;">Vista previa en vivo de la sección seleccionada:</label>
+            <div id="secPreviewBox" class="preview-sec">
+              <div id="secPreviewTit" style="font-size:22px;font-weight:700;margin-bottom:4px;">Título de prueba</div>
+              <div id="secPreviewSub" style="font-size:13px;opacity:0.85;margin-bottom:10px;">Subtítulo de la sección</div>
+              <div id="secPreviewCard" style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);font-size:14px;">
+                Ejemplo de tarjeta, sinopsis o texto dentro de esta sección.
+              </div>
+            </div>
+          </div>
+
+          <label>Reseña / Historia de la compañía (texto de La Compañía)</label>
+          <textarea id="compResena" rows="5" placeholder="Escribí aquí la presentación, historia y búsqueda estética de Manijas Producciones..."></textarea>
+
+          <h4 style="margin:14px 0 6px;color:#fbbf24;">Contacto y Redes Sociales</h4>
+          <div class="row">
+            <div>
+              <label>Instagram</label>
+              <input id="compIg" placeholder="@manijasproducciones" />
+            </div>
+            <div>
+              <label>Facebook</label>
+              <input id="compFb" placeholder="https://facebook.com/..." />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>YouTube</label>
+              <input id="compYt" placeholder="https://youtube.com/@..." />
+            </div>
+            <div>
+              <label>WhatsApp público de contacto</label>
+              <input id="compWa" placeholder="5491155554444" />
+            </div>
+          </div>
+          <label>Email de contacto</label>
+          <input id="compEmail" placeholder="contacto@manijasproducciones.com" />
+
+          <button class="btn" onclick="guardarPerfil()">Guardar toda la identidad, secciones y redes</button>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 5: INTEGRANTES -->
+      <div id="tab-integrantes" class="panel">
+        <div class="box">
+          <h3 id="formIntTitulo" style="margin-top:0;">Agregar integrante</h3>
+
+          <div id="editIntBanner" class="edit-banner">
+            <span>✏️ Editando integrante: <strong id="editIntNombreTag"></strong></span>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="cancelarEdicionIntegrante()">Cancelar edición</button>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Nombre y apellido</label>
+              <input id="intNombre" placeholder="Ej: Gonzalo Gramonte" />
+            </div>
+            <div>
+              <label>Rol en la compañía</label>
+              <input id="intRol" placeholder="Ej: Dirección, Dramaturgia y Actuación" />
+            </div>
+          </div>
+
+          <label>Foto de perfil (opcional)</label>
+          <input id="intFoto" type="file" accept="image/*" />
+          <div id="intFotoActualBox" style="display:none;margin-bottom:10px;align-items:center;gap:10px;">
+            <img id="intFotoPreview" class="preview-img" style="margin:0;width:64px;height:64px;border-radius:50%;object-fit:cover;" />
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="quitarFotoIntegranteEdicion()">Quitar foto actual</button>
+          </div>
+
+          <label>Titulaciones / Formación académica (se muestra en cursiva debajo del rol)</label>
+          <textarea id="intTitulos" rows="2" placeholder="Ej: Licenciado en Artes Dramáticas (UNM) · Maestrando en Teatro (UNICEN)"></textarea>
+
+          <label>Currículum Vitae completo (texto que se abre al tocar "Ver Currículum Vitae")</label>
+          <textarea id="intCv" rows="6" placeholder="Trayectoria artística, obras estrenadas, docencia, investigación, premios..."></textarea>
+
+          <label>O adjuntar archivo Word/PDF del CV (opcional, máx. 1 MB)</label>
+          <input id="intCvArchivo" type="file" accept=".pdf,.doc,.docx" />
+          <div id="intArchivoActualBox" style="display:none;margin-bottom:10px;align-items:center;gap:10px;font-size:13px;color:#93c5fd;">
+            <span>📄 Archivo actual: <strong id="intArchivoNombreTag"></strong></span>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="quitarArchivoIntegranteEdicion()">Quitar archivo</button>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+            <button id="btnGuardarInt" class="btn" onclick="guardarIntegrante()">Agregar integrante</button>
+            <button id="btnCancelarInt" type="button" class="btn btn-sec" style="display:none;" onclick="cancelarEdicionIntegrante()">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Integrantes cargados</h3>
+          <div id="listaIntegrantes"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 6: ESPECTÁCULOS PRODUCIDOS -->
+      <div id="tab-producidos" class="panel">
+        <div class="box">
+          <h3 style="margin-top:0;">Agregar espectáculo producido (archivo)</h3>
+          <div class="row">
+            <div>
+              <label>Título de la obra</label>
+              <input id="arcTitulo" placeholder="Ej: La parábola de los ciegos" />
+            </div>
+            <div>
+              <label>Año de estreno</label>
+              <input id="arcAnio" placeholder="Ej: 2025" />
+            </div>
+          </div>
+          <label>Director / Dirección</label>
+          <input id="arcDirector" placeholder="Ej: Gonzalo Gramonte" />
+
+          <label>Sinopsis / Ficha artística</label>
+          <textarea id="arcSinopsis" rows="3" placeholder="Reseña de la puesta en escena, elenco y equipo técnico..."></textarea>
+
+          <label>Galería de fotos de la obra (podés seleccionar varias)</label>
+          <input id="arcFotos" type="file" accept="image/*" multiple />
+
+          <label>Video corto o fragmento (opcional, MP4/WebM máx. 2.5 MB)</label>
+          <input id="arcVideo" type="file" accept="video/mp4,video/webm" />
+
+          <button class="btn" onclick="agregarArchivo()">Publicar en Espectáculos Producidos</button>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Obras en archivo</h3>
+          <div id="listaArchivo"></div>
+        </div>
+      </div>
+    </main>
   </div>
 
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+    let adminPass = sessionStorage.getItem('manijas_pass') || '';
+    let html5Qr = null;
+    let logoActual = '';
+    let bgGlobalActual = '';
+    let seccionActualKey = 'hero';
+
+    let integrantesAdminList = [];
+    let editandoIntegranteId = null;
+    let editandoFotoActual = '';
+    let editandoArchivoNombre = '';
+    let editandoArchivoData = '';
 
     const FUENTES_30 = [
-      { label: '01. Moderna Limpia (System Sans)', val: "system-ui, -apple-system, sans-serif" },
-      { label: '02. Dramática Teatral (Playfair Display)', val: "'Playfair Display', Georgia, serif" },
-      { label: '03. Programa de Mano (Cormorant Garamond)', val: "'Cormorant Garamond', Georgia, serif" },
-      { label: '04. Afiche Condensada (Oswald)', val: "'Oswald', sans-serif" },
-      { label: '05. Literaria Clásica (Lora)', val: "'Lora', Georgia, serif" },
-      { label: '06. Contemporánea Geométrica (Montserrat)', val: "'Montserrat', sans-serif" },
-      { label: '07. Tragedia Clásica (Cinzel)', val: "'Cinzel', Georgia, serif" },
-      { label: '08. Cartelera Impacto (Anton)', val: "'Anton', sans-serif" },
-      { label: '09. Marquesina Alta (Bebas Neue)', val: "'Bebas Neue', sans-serif" },
-      { label: '10. Editorial Romana (Libre Baskerville)', val: "'Libre Baskerville', Georgia, serif" },
-      { label: '11. Libro Antiguo (EB Garamond)', val: "'EB Garamond', Georgia, serif" },
-      { label: '12. Dramaturgia Impresa (Crimson Text)', val: "'Crimson Text', Georgia, serif" },
-      { label: '13. Crónica Escénica (Merriweather)', val: "'Merriweather', Georgia, serif" },
-      { label: '14. Guion & Ensayo (PT Serif)', val: "'PT Serif', Georgia, serif" },
-      { label: '15. Poética Humanista (Alegreya)', val: "'Alegreya', Georgia, serif" },
-      { label: '16. Sutil & Refinada (Spectral)', val: "'Spectral', Georgia, serif" },
-      { label: '17. Prensa Cultural (Bitter)', val: "'Bitter', Georgia, serif" },
-      { label: '18. Afiche Vintage (Abril Fatface)', val: "'Abril Fatface', Georgia, serif" },
-      { label: '19. Titular Robusto (Archivo Black)', val: "'Archivo Black', sans-serif" },
-      { label: '20. Minimalista Pura (Inter)', val: "'Inter', sans-serif" },
-      { label: '21. Vanguardia Limpia (DM Sans)', val: "'DM Sans', sans-serif" },
-      { label: '22. Experimental Técnica (Space Grotesk)', val: "'Space Grotesk', sans-serif" },
-      { label: '23. Art Déco Escénica (Josefin Sans)', val: "'Josefin Sans', sans-serif" },
-      { label: '24. Elegante Fina (Raleway)', val: "'Raleway', sans-serif" },
-      { label: '25. Redondeada Cercana (Poppins)', val: "'Poppins', sans-serif" },
-      { label: '26. Amable & Clara (Nunito)', val: "'Nunito', sans-serif" },
-      { label: '27. Lectura Fluida (Open Sans)', val: "'Open Sans', sans-serif" },
-      { label: '28. Neutra Moderna (Lato)', val: "'Lato', sans-serif" },
-      { label: '29. Técnica Precisa (Roboto)', val: "'Roboto', sans-serif" },
-      { label: '30. Editorial Limpia (Fira Sans)', val: "'Fira Sans', sans-serif" }
+      { nombre: 'Sistema (Sans moderna)', css: 'system-ui, -apple-system, sans-serif' },
+      { nombre: 'Playfair Display (Editorial clásica)', css: "'Playfair Display', serif" },
+      { nombre: 'Cormorant Garamond (Teatral elegante)', css: "'Cormorant Garamond', serif" },
+      { nombre: 'Cinzel (Dramática / Clásica)', css: "'Cinzel', serif" },
+      { nombre: 'Libre Baskerville (Literaria)', css: "'Libre Baskerville', serif" },
+      { nombre: 'Lora (Narrativa cálida)', css: "'Lora', serif" },
+      { nombre: 'Merriweather (Lectura profunda)', css: "'Merriweather', serif" },
+      { nombre: 'EB Garamond (Académica / Humanista)', css: "'EB Garamond', serif" },
+      { nombre: 'Crimson Text (Libro antiguo)', css: "'Crimson Text', serif" },
+      { nombre: 'PT Serif (Periodística)', css: "'PT Serif', serif" },
+      { nombre: 'Bitter (Serif contemporánea)', css: "'Bitter', serif" },
+      { nombre: 'Alegreya (Poética / Escénica)', css: "'Alegreya', serif" },
+      { nombre: 'Spectral (Ensayo literario)', css: "'Spectral', serif" },
+      { nombre: 'Abril Fatface (Cartel teatral)', css: "'Abril Fatface', serif" },
+      { nombre: 'Bebas Neue (Afiche alto impacto)', css: "'Bebas Neue', sans-serif" },
+      { nombre: 'Anton (Titular contundente)', css: "'Anton', sans-serif" },
+      { nombre: 'Oswald (Afiche condensado)', css: "'Oswald', sans-serif" },
+      { nombre: 'Archivo Black (Urbana pesada)', css: "'Archivo Black', sans-serif" },
+      { nombre: 'Montserrat (Geométrica limpia)', css: "'Montserrat', sans-serif" },
+      { nombre: 'Poppins (Moderna redondeada)', css: "'Poppins', sans-serif" },
+      { nombre: 'Raleway (Fina y sofisticada)', css: "'Raleway', sans-serif" },
+      { nombre: 'Josefin Sans (Art Déco / Vintage)', css: "'Josefin Sans', sans-serif" },
+      { nombre: 'Space Grotesk (Experimental)', css: "'Space Grotesk', sans-serif" },
+      { nombre: 'DM Sans (Minimalista)', css: "'DM Sans', sans-serif" },
+      { nombre: 'Inter (UI nítida)', css: "'Inter', sans-serif" },
+      { nombre: 'Roboto (Neutra clara)', css: "'Roboto', sans-serif" },
+      { nombre: 'Open Sans (Amigable)', css: "'Open Sans', sans-serif" },
+      { nombre: 'Lato (Equilibrada)', css: "'Lato', sans-serif" },
+      { nombre: 'Nunito (Suave)', css: "'Nunito', sans-serif" },
+      { nombre: 'Fira Sans (Técnica)', css: "'Fira Sans', sans-serif" },
+      { nombre: 'Source Sans 3 (Editorial limpia)', css: "'Source Sans 3', sans-serif" }
     ];
 
     const TEXTURAS_30 = [
-      { id: 'none', label: '01. Liso (sin textura)' },
-      { id: 'terciopelo', label: '02. Telón Terciopelo Rojo' },
-      { id: 'terciopelo_azul', label: '03. Telón Terciopelo Noche' },
-      { id: 'papel', label: '04. Papel Artesanal Granulado' },
-      { id: 'papel_kraft', label: '05. Papel Kraft Escenográfico' },
-      { id: 'ladrillo', label: '06. Pared de Ladrillo Sala' },
-      { id: 'madera', label: '07. Tablas de Escenario' },
-      { id: 'parquet', label: '08. Parquet Salón Ensayo' },
-      { id: 'grilla', label: '09. Parrilla de Iluminación' },
-      { id: 'hormigon', label: '10. Hormigón Espacio Alternativo' },
-      { id: 'lienzo', label: '11. Lienzo Crudo Pintado' },
-      { id: 'arpillera', label: '12. Trama Arpillera / Telar' },
-      { id: 'marmol', label: '13. Vetas de Mármol Oscuro' },
-      { id: 'metal', label: '14. Chapa Industrial Perforada' },
-      { id: 'acustico', label: '15. Panel Acústico Piramidal' },
-      { id: 'cortina_pliegue', label: '16. Bambalina Plisada' },
-      { id: 'foco_cenital', label: '17. Haz de Luz Cenital' },
-      { id: 'foco_cruzado', label: '18. Reflectores Cruzados' },
-      { id: 'partitura', label: '19. Líneas de Partitura' },
-      { id: 'cuaderno', label: '20. Cuaderno de Dirección' },
-      { id: 'diagonales', label: '21. Trama Diagonal Sutil' },
-      { id: 'rombos', label: '22. Rombos Arlequín' },
-      { id: 'damero', label: '23. Damero Teatral' },
-      { id: 'ondas', label: '24. Ondas Sonoras / Acústica' },
-      { id: 'estrellas', label: '25. Polvo en Suspensión (Foco)' },
-      { id: 'carbonilla', label: '26. Boceto a Carbonilla' },
-      { id: 'bruma', label: '27. Humo / Máquina de Niebla' },
-      { id: 'mosaico', label: '28. Mosaico Hall Antiguo' },
-      { id: 'rayas_finas', label: '29. Sastrería Teatral (Rayas)' },
-      { id: 'marco_dorado', label: '30. Filigrana Clásica' }
+      { id: 'none', nombre: 'Sin textura (Color liso)' },
+      { id: 'terciopelo', nombre: '1. Telón de terciopelo rojo' },
+      { id: 'terciopelo_azul', nombre: '2. Telón terciopelo azul noche' },
+      { id: 'cortina_pliegue', nombre: '3. Pliegues de cortina escénica' },
+      { id: 'foco_cenital', nombre: '4. Foco cenital sobre escenario' },
+      { id: 'foco_cruzado', nombre: '5. Luces cruzadas cálida/fría' },
+      { id: 'madera', nombre: '6. Tablas de escenario de madera' },
+      { id: 'parquet', nombre: '7. Parquet de sala de ensayo' },
+      { id: 'ladrillo', nombre: '8. Pared de ladrillo visto' },
+      { id: 'hormigon', nombre: '9. Hormigón industrial' },
+      { id: 'papel', nombre: '10. Papel de programa de mano' },
+      { id: 'papel_kraft', nombre: '11. Papel kraft / cartón escénico' },
+      { id: 'lienzo', nombre: '12. Lienzo de bastidor' },
+      { id: 'arpillera', nombre: '13. Tela arpillera / yute' },
+      { id: 'marmol', nombre: '14. Mármol sutil de foyer' },
+      { id: 'metal', nombre: '15. Chapa perforada / parrilla' },
+      { id: 'acustico', nombre: '16. Panel acústico de sala' },
+      { id: 'grilla', nombre: '17. Grilla técnica de planta de luces' },
+      { id: 'partitura', nombre: '18. Pentagrama musical' },
+      { id: 'cuaderno', nombre: '19. Hoja rayada de libreto' },
+      { id: 'diagonales', nombre: '20. Trama diagonal sutil' },
+      { id: 'rombos', nombre: '21. Rombos arlequín' },
+      { id: 'damero', nombre: '22. Damero teatral' },
+      { id: 'ondas', nombre: '23. Ondas sonoras' },
+      { id: 'estrellas', nombre: '24. Cielo nocturno / estrellas' },
+      { id: 'carbonilla', nombre: '25. Boceto a carbonilla' },
+      { id: 'bruma', nombre: '26. Máquina de humo / bruma' },
+      { id: 'mosaico', nombre: '27. Mosaico clásico' },
+      { id: 'rayas_finas', nombre: '28. Rayas verticales sutiles' },
+      { id: 'marco_dorado', nombre: '29. Destellos dorados' }
     ];
 
     const SECCIONES_DEFAULT = {
-      global: {
-        titulo: '',
-        subtitulo: '',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 70
-      },
-      hero: {
-        titulo: 'Teatro independiente, cuerpo y escena viva',
-        subtitulo: 'Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 55
-      },
-      funciones: {
-        titulo: 'Próximas funciones',
-        subtitulo: 'Seleccioná tu función y reservá tus entradas online.',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 70
-      },
-      compania: {
-        titulo: 'Sobre Manijas Producciones',
-        subtitulo: 'Identidad, búsqueda escénica y trayectoria del grupo.',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 70
-      },
-      integrantes: {
-        titulo: 'Quiénes integramos el grupo',
-        subtitulo: 'Equipo artístico, dirección, actuación y producción.',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 70
-      },
-      producidos: {
-        titulo: 'Espectáculos producidos',
-        subtitulo: 'Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 70
-      },
-      contacto: {
-        titulo: 'Contacto y Redes Sociales',
-        subtitulo: 'Seguinos para enterarte de ensayos, estrenos y funciones especiales.',
-        fuenteTitulos: "system-ui, -apple-system, sans-serif",
-        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
-        colorFondo: '#0a0a0a',
-        colorCard: '#151515',
-        colorAcento: '#fbbf24',
-        colorBoton: '#dc2626',
-        colorTexto: '#f5f5f5',
-        textura: 'none',
-        bgImage: '',
-        overlay: 70
-      }
+      hero: { titulo: 'Teatro independiente, cuerpo y escena viva', subtitulo: 'Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.', colorFondo: '#0a0a0a', colorCard: '#151515', colorAcento: '#fbbf24', colorTexto: '#f5f5f5', colorBoton: '#dc2626', fuenteTitulos: 'system-ui, -apple-system, sans-serif', fuenteCuerpo: 'system-ui, -apple-system, sans-serif', textura: 'foco_cenital', bgImage: '', overlay: 65 },
+      funciones: { titulo: 'Próximas funciones', subtitulo: 'Seleccioná tu función y reservá tus entradas online.', colorFondo: '#0d0d0d', colorCard: '#161616', colorAcento: '#fbbf24', colorTexto: '#f5f5f5', colorBoton: '#dc2626', fuenteTitulos: 'system-ui, -apple-system, sans-serif', fuenteCuerpo: 'system-ui, -apple-system, sans-serif', textura: 'none', bgImage: '', overlay: 75 },
+      compania: { titulo: 'Sobre Manijas Producciones', subtitulo: 'Identidad, búsqueda escénica y trayectoria del grupo.', colorFondo: '#110c0c', colorCard: '#1a1414', colorAcento: '#fbbf24', colorTexto: '#f5f5f5', colorBoton: '#dc2626', fuenteTitulos: "'Playfair Display', serif", fuenteCuerpo: "'Lora', serif", textura: 'terciopelo', bgImage: '', overlay: 78 },
+      integrantes: { titulo: 'Quiénes integramos el grupo', subtitulo: 'Equipo artístico, dirección, actuación y producción.', colorFondo: '#0c0e12', colorCard: '#151921', colorAcento: '#fbbf24', colorTexto: '#f5f5f5', colorBoton: '#dc2626', fuenteTitulos: 'system-ui, -apple-system, sans-serif', fuenteCuerpo: 'system-ui, -apple-system, sans-serif', textura: 'papel', bgImage: '', overlay: 80 },
+      producidos: { titulo: 'Espectáculos producidos', subtitulo: 'Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.', colorFondo: '#0f0d0b', colorCard: '#1a1714', colorAcento: '#fbbf24', colorTexto: '#f5f5f5', colorBoton: '#dc2626', fuenteTitulos: "'Cormorant Garamond', serif", fuenteCuerpo: 'system-ui, -apple-system, sans-serif', textura: 'madera', bgImage: '', overlay: 78 },
+      contacto: { titulo: 'Contacto y Redes Sociales', subtitulo: 'Seguinos para enterarte de ensayos, estrenos y funciones especiales.', colorFondo: '#0a0a0a', colorCard: '#151515', colorAcento: '#fbbf24', colorTexto: '#f5f5f5', colorBoton: '#dc2626', fuenteTitulos: 'system-ui, -apple-system, sans-serif', fuenteCuerpo: 'system-ui, -apple-system, sans-serif', textura: 'none', bgImage: '', overlay: 75 }
     };
 
-    let ADMIN_PASS = sessionStorage.getItem('manijas_pass') || '';
-    let datosCache = { eventos: [], reservas: [], perfil: {}, integrantes: [], archivo: [], rendiciones: [] };
-    let html5QrCode = null;
-    let camaraActiva = false;
-    let rendicionActual = {};
     let seccionesDraft = JSON.parse(JSON.stringify(SECCIONES_DEFAULT));
-    let cvArchivoTemporal = { nombre: '', data: '' };
 
-    function poblarSelectsEstetica() {
-      const optsFuentes = FUENTES_30.map(f => `<option value="${f.val}">${f.label}</option>`).join('');
-      document.getElementById('secFuenteTitulos').innerHTML = optsFuentes;
-      document.getElementById('secFuenteCuerpo').innerHTML = optsFuentes;
-      document.getElementById('secTextura').innerHTML = TEXTURAS_30.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+    function poblarSelectoresDiseno() {
+      document.querySelectorAll('.font-selector').forEach(sel => {
+        sel.innerHTML = FUENTES_30.map(f => `<option value="${f.css}">${f.nombre}</option>`).join('');
+      });
+      document.querySelectorAll('.tex-selector').forEach(sel => {
+        sel.innerHTML = TEXTURAS_30.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
+      });
     }
-    poblarSelectsEstetica();
+    poblarSelectoresDiseno();
 
-    if (ADMIN_PASS) cargarPanel();
-
-    async function ingresar() {
-      const val = document.getElementById('passInput').value.trim();
-      if (val !== 'manijas2026') {
-        document.getElementById('loginMsg').textContent = 'La contraseña es manijas2026.';
-        return;
-      }
-      ADMIN_PASS = val;
-      sessionStorage.setItem('manijas_pass', val);
-      await cargarPanel();
-    }
-
-    async function cargarPanel() {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('panelView').classList.remove('hidden');
-      const status = document.getElementById('statusMsg');
-
-      try {
-        const res = await fetch('/api/admin', { headers: { 'x-admin-password': ADMIN_PASS } });
-        const data = await res.json();
-        if (!res.ok) {
-          status.textContent = 'Aviso del servidor: ' + (data.error || res.status);
-          return;
-        }
-        status.textContent = '';
-        datosCache = data;
-        if (!datosCache.rendiciones) datosCache.rendiciones = [];
-        renderEventos();
-        renderReservas();
-        cargarFormPerfil();
-        renderIntegrantesAdmin();
-        renderArchivoAdmin();
-        inicializarRendiciones();
-        inicializarHistorialFiltro();
-        inicializarEditorSecciones();
-      } catch (e) {
-        status.textContent = 'Error de conexión: ' + e.message;
-      }
-    }
-
-    function extraerTitulacionesDeTexto(texto) {
-      if (!texto) return '';
-      const regexTitulos = /\b(licenciad[oa]s?|profesor(?:a|ado)?s?|doctor(?:a|ado)?s?|mag[ií]ster(?:es)?|maestr[ií]as?|especialistas?|especializaci[oó]n|t[eé]cnic[oa]s?|diplomad[oa]s?|diplomaturas?|posdoctorad[oa]s?|bachiller(?:es)?|ingenier[oa]s?|arquitect[oa]s?|abogad[oa]s?|m[eé]dic[oa]s?)\b/i;
-      const lineas = texto
-        .split(/\r?\n|\s*[•·▪]\s*|\.\s+(?=[A-ZÁÉÍÓÚÑ])/)
-        .map(l => l.replace(/^[-–—•·▪*\s]+/, '').trim())
-        .filter(l => l.length >= 8 && l.length <= 180 && regexTitulos.test(l));
-      const unicas = Array.from(new Set(lineas));
-      return unicas.slice(0, 6).join(' · ');
-    }
-
-    // --- LECTURA DE CV EN WORD (.DOCX) O PDF (.PDF) ---
-    async function procesarArchivoCV(input) {
-      const status = document.getElementById('intCvFileStatus');
-      const file = input.files && input.files[0];
-      cvArchivoTemporal = { nombre: '', data: '' };
-      if (!file) { status.textContent = ''; return; }
-
-      if (file.size > 4 * 1024 * 1024) {
-        status.style.color = '#f87171';
-        status.textContent = 'El archivo supera los 4 MB. Subí un Word o PDF más liviano.';
-        input.value = '';
-        return;
-      }
-
-      status.style.color = '#fbbf24';
-      status.textContent = 'Leyendo documento ' + file.name + '...';
-
-      try {
-        const arrayBuffer = await file.arrayBuffer();
-        const dataUrl = await new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = e => resolve(e.target.result);
-          r.onerror = reject;
-          r.readAsDataURL(file);
-        });
-
-        let textoExtraido = '';
-        const lower = file.name.toLowerCase();
-
-        if (lower.endsWith('.docx')) {
-          const result = await mammoth.extractRawText({ arrayBuffer });
-          textoExtraido = (result.value || '').trim();
-        } else if (lower.endsWith('.pdf')) {
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          const paginas = [];
-          for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const content = await page.getTextContent();
-            paginas.push(content.items.map(item => item.str).join(' '));
-          }
-          textoExtraido = paginas.join('\n\n').trim();
-        } else {
-          throw new Error('Formato no soportado. Subí un archivo .docx (Word) o .pdf.');
-        }
-
-        cvArchivoTemporal = { nombre: file.name, data: dataUrl };
-        if (textoExtraido) {
-          document.getElementById('intCv').value = textoExtraido;
-          const campoTitulos = document.getElementById('intTitulos');
-          if (!campoTitulos.value.trim()) {
-            const titulosDetectados = extraerTitulacionesDeTexto(textoExtraido);
-            if (titulosDetectados) campoTitulos.value = titulosDetectados;
-          }
-        }
-        status.style.color = '#4ade80';
-        status.textContent = '✅ Archivo "' + file.name + '" cargado y texto extraído listo para publicar.';
-      } catch (e) {
-        status.style.color = '#f87171';
-        status.textContent = 'No se pudo leer el archivo: ' + e.message;
-      }
-    }
-
-    // --- MOTOR DE 30 TEXTURAS CSS ---
     function hexToRgb(hex) {
       const clean = String(hex || '#0a0a0a').replace('#', '');
       const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
@@ -789,460 +645,128 @@
       };
     }
 
-    function inicializarEditorSecciones() {
-      const savedSecciones = (datosCache.perfil && datosCache.perfil.secciones) || {};
-      seccionesDraft = JSON.parse(JSON.stringify(SECCIONES_DEFAULT));
-      Object.keys(SECCIONES_DEFAULT).forEach(k => {
-        if (savedSecciones[k]) {
-          seccionesDraft[k] = { ...SECCIONES_DEFAULT[k], ...savedSecciones[k] };
-        }
-      });
-      cargarControlesDeSeccion();
-    }
-
-    function cargarControlesDeSeccion() {
-      const secKey = document.getElementById('estSeccionSelect').value;
-      const cfg = seccionesDraft[secKey] || SECCIONES_DEFAULT[secKey];
-
-      const grupoTextos = document.getElementById('grupoTextosSeccion');
-      grupoTextos.style.display = secKey === 'global' ? 'none' : 'grid';
-
-      document.getElementById('lblSecTitulo').textContent = secKey === 'hero'
-        ? 'Frase / Título principal de portada'
-        : 'Título de la sección';
-      document.getElementById('lblSecSub').textContent = secKey === 'hero'
-        ? 'Bajada / Subtítulo de portada'
-        : 'Subtítulo de la sección';
-      document.getElementById('lblFuenteCuerpo').textContent = secKey === 'integrantes'
-        ? 'Tipografía de Textos y Currículum Vitae (CV) (30 opciones)'
-        : 'Tipografía de Textos y Lectura (30 opciones)';
-
-      document.getElementById('secTituloInput').value = cfg.titulo || '';
-      document.getElementById('secSubInput').value = cfg.subtitulo || '';
-      document.getElementById('secFuenteTitulos').value = cfg.fuenteTitulos;
-      document.getElementById('secFuenteCuerpo').value = cfg.fuenteCuerpo;
+    function cambiarSeccionEditor() {
+      seccionActualKey = document.getElementById('secSelector').value;
+      const cfg = seccionesDraft[seccionActualKey] || SECCIONES_DEFAULT[seccionActualKey];
+      document.getElementById('secTitulo').value = cfg.titulo || '';
+      document.getElementById('secSubtitulo').value = cfg.subtitulo || '';
+      document.getElementById('secColFondo').value = cfg.colorFondo || '#0a0a0a';
+      document.getElementById('secColCard').value = cfg.colorCard || '#151515';
+      document.getElementById('secColAcento').value = cfg.colorAcento || '#fbbf24';
+      document.getElementById('secColTexto').value = cfg.colorTexto || '#f5f5f5';
+      document.getElementById('secColBoton').value = cfg.colorBoton || '#dc2626';
+      document.getElementById('secFontTit').value = cfg.fuenteTitulos || 'system-ui, -apple-system, sans-serif';
+      document.getElementById('secFontCuerpo').value = cfg.fuenteCuerpo || 'system-ui, -apple-system, sans-serif';
       document.getElementById('secTextura').value = cfg.textura || 'none';
-      document.getElementById('secColorFondo').value = cfg.colorFondo;
-      document.getElementById('secColorCard').value = cfg.colorCard;
-      document.getElementById('secColorAcento').value = cfg.colorAcento;
-      document.getElementById('secColorTexto').value = cfg.colorTexto;
-      document.getElementById('secColorBoton').value = cfg.colorBoton;
       document.getElementById('secOverlay').value = cfg.overlay ?? 70;
-      document.getElementById('secOverlayVal').textContent = cfg.overlay ?? 70;
+      document.getElementById('secOvVal').textContent = cfg.overlay ?? 70;
       document.getElementById('secBgFile').value = '';
-
-      actualizarVistaPreviaSeccion();
+      renderVistaPreviaSeccion();
     }
 
-    function alCambiarTexturaSelect() {
-      const secKey = document.getElementById('estSeccionSelect').value;
-      seccionesDraft[secKey].bgImage = '';
-      document.getElementById('secBgFile').value = '';
-      sincronizarDraftDesdeUI();
+    function actualizarBorradorSeccion() {
+      const prev = seccionesDraft[seccionActualKey] || {};
+      const ov = Number(document.getElementById('secOverlay').value);
+      document.getElementById('secOvVal').textContent = ov;
+
+      seccionesDraft[seccionActualKey] = {
+        ...prev,
+        titulo: document.getElementById('secTitulo').value,
+        subtitulo: document.getElementById('secSubtitulo').value,
+        colorFondo: document.getElementById('secColFondo').value,
+        colorCard: document.getElementById('secColCard').value,
+        colorAcento: document.getElementById('secColAcento').value,
+        colorTexto: document.getElementById('secColTexto').value,
+        colorBoton: document.getElementById('secColBoton').value,
+        fuenteTitulos: document.getElementById('secFontTit').value,
+        fuenteCuerpo: document.getElementById('secFontCuerpo').value,
+        textura: document.getElementById('secTextura').value,
+        overlay: ov
+      };
+      renderVistaPreviaSeccion();
     }
 
-    async function cargarImagenSeccion(input) {
+    async function subirBgSeccionActual(input) {
       if (!input.files || !input.files[0]) return;
-      const secKey = document.getElementById('estSeccionSelect').value;
-      seccionesDraft[secKey].bgImage = await comprimirImagen(input.files[0], 1280, 0.78);
-      seccionesDraft[secKey].textura = 'none';
-      document.getElementById('secTextura').value = 'none';
-      actualizarVistaPreviaSeccion();
+      const b64 = await comprimirImagen(input.files[0], 1100, 0.72);
+      seccionesDraft[seccionActualKey].bgImage = b64;
+      renderVistaPreviaSeccion();
     }
 
-    function quitarImagenSeccion() {
-      const secKey = document.getElementById('estSeccionSelect').value;
-      seccionesDraft[secKey].bgImage = '';
-      document.getElementById('secBgFile').value = '';
-      actualizarVistaPreviaSeccion();
+    function limpiarBgSeccion(key) {
+      if (key === 'global') {
+        bgGlobalActual = '';
+        document.getElementById('bgImgGlobal').value = '';
+        alert('Imagen de fondo general quitada. Tocá "Guardar toda la identidad" para confirmar.');
+        return;
+      }
+      if (seccionesDraft[key]) {
+        seccionesDraft[key].bgImage = '';
+        document.getElementById('secBgFile').value = '';
+        renderVistaPreviaSeccion();
+      }
     }
 
-    function sincronizarDraftDesdeUI() {
-      const secKey = document.getElementById('estSeccionSelect').value;
-      const cfg = seccionesDraft[secKey];
-      cfg.titulo = document.getElementById('secTituloInput').value;
-      cfg.subtitulo = document.getElementById('secSubInput').value;
-      cfg.fuenteTitulos = document.getElementById('secFuenteTitulos').value;
-      cfg.fuenteCuerpo = document.getElementById('secFuenteCuerpo').value;
-      cfg.textura = document.getElementById('secTextura').value;
-      cfg.colorFondo = document.getElementById('secColorFondo').value;
-      cfg.colorCard = document.getElementById('secColorCard').value;
-      cfg.colorAcento = document.getElementById('secColorAcento').value;
-      cfg.colorTexto = document.getElementById('secColorTexto').value;
-      cfg.colorBoton = document.getElementById('secColorBoton').value;
-      cfg.overlay = Number(document.getElementById('secOverlay').value);
-      actualizarVistaPreviaSeccion();
+    function copiarGeneralASeccion() {
+      document.getElementById('secColFondo').value = document.getElementById('colFondo').value;
+      document.getElementById('secColCard').value = document.getElementById('colCard').value;
+      document.getElementById('secColAcento').value = document.getElementById('colAcento').value;
+      document.getElementById('secColTexto').value = document.getElementById('colTexto').value;
+      document.getElementById('secColBoton').value = document.getElementById('colBoton').value;
+      document.getElementById('secFontTit').value = document.getElementById('fontTitulos').value;
+      document.getElementById('secFontCuerpo').value = document.getElementById('fontCuerpo').value;
+      document.getElementById('secTextura').value = document.getElementById('texGlobal').value;
+      document.getElementById('secOverlay').value = document.getElementById('ovGlobal').value;
+      actualizarBorradorSeccion();
     }
 
-    function actualizarVistaPreviaSeccion() {
-      const secKey = document.getElementById('estSeccionSelect').value;
-      const cfg = seccionesDraft[secKey];
-      const stage = document.getElementById('previewStage');
-      const bgStyle = obtenerEstiloFondoCSS(cfg);
+    function renderVistaPreviaSeccion() {
+      const cfg = seccionesDraft[seccionActualKey];
+      const box = document.getElementById('secPreviewBox');
+      const bg = obtenerEstiloFondoCSS(cfg);
+      box.style.backgroundColor = bg.backgroundColor;
+      box.style.backgroundImage = bg.backgroundImage;
+      box.style.backgroundSize = bg.backgroundSize;
+      box.style.backgroundPosition = bg.backgroundPosition;
+      box.style.color = cfg.colorTexto;
 
-      stage.style.backgroundColor = bgStyle.backgroundColor;
-      stage.style.backgroundImage = bgStyle.backgroundImage;
-      stage.style.backgroundSize = bgStyle.backgroundSize;
-      stage.style.backgroundPosition = bgStyle.backgroundPosition;
-      stage.style.color = cfg.colorTexto;
-      stage.style.fontFamily = cfg.fuenteCuerpo;
+      const tit = document.getElementById('secPreviewTit');
+      tit.textContent = cfg.titulo || '(Sin título)';
+      tit.style.fontFamily = cfg.fuenteTitulos;
+      tit.style.color = cfg.colorAcento;
 
-      const sel = document.getElementById('estSeccionSelect');
-      document.getElementById('prevBadgeSec').textContent = 'VISTA PREVIA · ' + (sel.options[sel.selectedIndex]?.text || '');
+      const sub = document.getElementById('secPreviewSub');
+      sub.textContent = cfg.subtitulo || '';
+      sub.style.fontFamily = cfg.fuenteCuerpo;
 
-      const tEl = document.getElementById('prevSecTitle');
-      tEl.textContent = secKey === 'global' ? 'Manijas Producciones · Fondo General' : (cfg.titulo || SECCIONES_DEFAULT[secKey].titulo);
-      tEl.style.color = secKey === 'hero' ? cfg.colorTexto : cfg.colorAcento;
-      tEl.style.fontFamily = cfg.fuenteTitulos;
-
-      const sEl = document.getElementById('prevSecSub');
-      sEl.textContent = secKey === 'global' ? 'Este fondo y paleta se aplican como base en toda la web.' : (cfg.subtitulo || '');
-      sEl.style.fontFamily = cfg.fuenteCuerpo;
-
-      const btn = document.getElementById('prevSecBtn');
-      btn.style.background = cfg.colorBoton;
-      btn.style.display = (secKey === 'hero' || secKey === 'funciones') ? 'inline-block' : 'none';
-
-      const card = document.getElementById('prevCard');
-      card.style.background = cfg.colorCard;
-
-      document.getElementById('prevCardHeader').style.color = cfg.colorAcento;
-      const cardTitle = document.getElementById('prevCardTitle');
-      cardTitle.style.color = cfg.colorAcento;
-      cardTitle.style.fontFamily = cfg.fuenteTitulos;
-      cardTitle.textContent = secKey === 'integrantes' ? 'Integrante · Rol artístico' : 'Muestra de Tarjeta de la Sección';
-
-      const cardText = document.getElementById('prevCardText');
-      cardText.style.fontFamily = cfg.fuenteCuerpo;
-      cardText.textContent = secKey === 'integrantes'
-        ? 'Licenciado en Artes Dramáticas · Profesor de Teatro — Currículum Vitae y trayectoria artística.'
-        : 'Así se verá la combinación de tipografía, textura y colores en esta sección antes de publicar.';
+      const card = document.getElementById('secPreviewCard');
+      card.style.backgroundColor = cfg.colorCard;
+      card.style.fontFamily = cfg.fuenteCuerpo;
+      card.style.color = cfg.colorTexto;
     }
 
-    function restaurarSeccionActual() {
-      const secKey = document.getElementById('estSeccionSelect').value;
-      seccionesDraft[secKey] = JSON.parse(JSON.stringify(SECCIONES_DEFAULT[secKey]));
-      cargarControlesDeSeccion();
-    }
-
-    async function aplicarYGuardarEstetica() {
-      sincronizarDraftDesdeUI();
-      const msg = document.getElementById('estMsg');
-      msg.textContent = 'Publicando cambios...';
-
-      const perfilActualizado = {
-        ...(datosCache.perfil || {}),
-        secciones: seccionesDraft
-      };
-
+    async function apiAdmin(action, payload = {}) {
       const res = await fetch('/api/admin', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'guardar_perfil', perfil: perfilActualizado })
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+        body: JSON.stringify({ action, payload })
       });
       const data = await res.json();
-      if (!res.ok) {
-        alert('Error al guardar: ' + (data.error || res.status));
-        return;
-      }
-      datosCache.perfil = data.perfil;
-      msg.textContent = '✅ Cambios publicados en la web.';
-      setTimeout(() => { msg.textContent = ''; }, 4500);
-    }
-
-    function formatoPesos(n) {
-      return '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function limpiarCamposRendicion() {
-      document.getElementById('rendPuertaCant').value = 0;
-      document.getElementById('rendPuertaPrecio').value = 0;
-      document.getElementById('rendGastosConcepto').value = '';
-      document.getElementById('rendGastosMonto').value = 0;
-      document.getElementById('rendSadaic').value = 0;
-      document.getElementById('rendArgentores').value = 0;
-      document.getElementById('rendEdecapif').value = 0;
-    }
-
-    // --- RENDICIONES ---
-    function inicializarRendiciones() {
-      const sel = document.getElementById('rendEventoSelect');
-      const evs = datosCache.eventos || [];
-      let opts = '<option value="TODOS">Todas las funciones activas en cartelera</option>';
-      evs.forEach(ev => {
-        const ubic = [ev.sala || ev.lugar, ev.ciudad].filter(Boolean).join(', ');
-        opts += `<option value="${ev.id}">${ev.titulo} — ${ev.fecha} (${ev.hora}hs) · ${ubic}</option>`;
-      });
-      sel.innerHTML = opts;
-      sel.value = evs.length > 0 ? evs[0].id : 'TODOS';
-      alCambiarEventoRendicion();
-    }
-
-    function alCambiarEventoRendicion() {
-      limpiarCamposRendicion();
-      const id = document.getElementById('rendEventoSelect').value;
-      const ev = (datosCache.eventos || []).find(e => e.id === id);
-      if (ev) {
-        document.getElementById('rendPuertaPrecio').value = Number(ev.precio || 0);
-      }
-      recalcularRendicion();
-    }
-
-    function recalcularRendicion() {
-      const id = document.getElementById('rendEventoSelect').value;
-      const evs = datosCache.eventos || [];
-      const activeIds = new Set(evs.map(e => e.id));
-      const reservas = datosCache.reservas || [];
-
-      const filtradas = id === 'TODOS'
-        ? reservas.filter(r => activeIds.has(r.eventoId))
-        : reservas.filter(r => r.eventoId === id);
-
-      let webCant = 0;
-      let webMonto = 0;
-      filtradas.forEach(r => {
-        const c = Number(r.cantidad || (r.asistentes ? r.asistentes.length : 1));
-        webCant += c;
-        webMonto += Number(r.total || 0);
-      });
-
-      const puertaCant = Math.max(0, Number(document.getElementById('rendPuertaCant').value || 0));
-      const puertaPrecio = Math.max(0, Number(document.getElementById('rendPuertaPrecio').value || 0));
-      const puertaMonto = puertaCant * puertaPrecio;
-      const recaudacionTotal = webMonto + puertaMonto;
-
-      const gastosConcepto = document.getElementById('rendGastosConcepto').value.trim();
-      const gastosMonto = Math.max(0, Number(document.getElementById('rendGastosMonto').value || 0));
-      const sadaic = Math.max(0, Number(document.getElementById('rendSadaic').value || 0));
-      const argentores = Math.max(0, Number(document.getElementById('rendArgentores').value || 0));
-      const edecapif = Math.max(0, Number(document.getElementById('rendEdecapif').value || 0));
-
-      const totalGastos = gastosMonto + sadaic + argentores + edecapif;
-      const neto = recaudacionTotal - totalGastos;
-      const productora70 = neto * 0.70;
-      const sala30 = neto * 0.30;
-
-      document.getElementById('rendWebCant').textContent = webCant;
-      document.getElementById('rendWebMonto').textContent = formatoPesos(webMonto);
-      document.getElementById('rendPuertaCantLbl').textContent = puertaCant;
-      document.getElementById('rendPuertaMonto').textContent = formatoPesos(puertaMonto);
-      document.getElementById('rendRecaudacionTotal').textContent = formatoPesos(recaudacionTotal);
-      document.getElementById('rendTotalGastos').textContent = formatoPesos(totalGastos);
-      document.getElementById('rendNeto').textContent = formatoPesos(neto);
-      document.getElementById('rendProductora70').textContent = formatoPesos(productora70);
-      document.getElementById('rendSala30').textContent = formatoPesos(sala30);
-
-      const sel = document.getElementById('rendEventoSelect');
-      const evObj = evs.find(e => e.id === id);
-      const obraTitulo = evObj ? evObj.titulo : 'Todas las funciones';
-      const funcionNombre = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Todas las funciones';
-
-      rendicionActual = {
-        obraTitulo,
-        funcionNombre,
-        webCant,
-        webMonto,
-        puertaCant,
-        puertaPrecio,
-        puertaMonto,
-        totalEntradas: webCant + puertaCant,
-        recaudacionTotal,
-        gastosConcepto: gastosConcepto || 'Sin detalle',
-        gastosMonto,
-        sadaic,
-        argentores,
-        edecapif,
-        totalGastos,
-        neto,
-        productora70,
-        sala30
-      };
-    }
-
-    async function guardarRendicionHistorial() {
-      recalcularRendicion();
-      const msg = document.getElementById('rendGuardadoMsg');
-      msg.textContent = '';
-
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'guardar_rendicion', rendicion: rendicionActual })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert('Error al guardar: ' + (data.error || res.status));
-        return;
-      }
-      datosCache.rendiciones = data.rendiciones || [];
-      inicializarHistorialFiltro();
-      msg.textContent = '✅ Rendición guardada en la solapa 8. Historial de Rendiciones.';
-      setTimeout(() => { msg.textContent = ''; }, 4500);
-    }
-
-    function descargarExcelRendicion(r) {
-      if (!r || !r.funcionNombre) {
-        recalcularRendicion();
-        r = rendicionActual;
-      }
-      const rows = [
-        ['RENDICIÓN DE BORDEREAUX — MANIJAS PRODUCCIONES', ''],
-        ['Espectáculo:', r.obraTitulo || r.funcionNombre],
-        ['Función:', r.funcionNombre],
-        ['Fecha de emisión:', r.fechaGuardado || new Date().toLocaleDateString('es-AR')],
-        ['', ''],
-        ['1. INGRESOS POR VENTA DE ENTRADAS', 'MONTO ($)'],
-        ['Entradas vendidas por sistema / reserva (' + r.webCant + ' entradas)', r.webMonto],
-        ['Entradas vendidas en puerta sin reserva (' + r.puertaCant + ' x $' + r.puertaPrecio + ')', r.puertaMonto],
-        ['RECAUDACIÓN TOTAL POR VENTA DE ENTRADAS (' + r.totalEntradas + ' entradas)', r.recaudacionTotal],
-        ['', ''],
-        ['2. GASTOS Y DERECHOS', 'MONTO ($)'],
-        ['Gastos generales (' + r.gastosConcepto + ')', r.gastosMonto],
-        ['SADAIC', r.sadaic],
-        ['ARGENTORES', r.argentores],
-        ['EDECAPIF', r.edecapif],
-        ['TOTAL GASTOS Y DEDUCCIONES', r.totalGastos],
-        ['', ''],
-        ['3. LIQUIDACIÓN Y REPARTO', 'MONTO ($)'],
-        ['RESULTADO NETO (Recaudación Total - Total Gastos)', r.neto],
-        ['70% PRODUCTORA (Manijas Producciones)', r.productora70],
-        ['30% SALA', r.sala30]
-      ];
-
-      const hoja = XLSX.utils.aoa_to_sheet(rows);
-      hoja['!cols'] = [{ wch: 58 }, { wch: 22 }];
-      const libro = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(libro, hoja, 'Rendicion');
-
-      const hoy = new Date().toISOString().slice(0, 10);
-      const nombreLimpio = (r.obraTitulo || 'Manijas').replace(/[^a-zA-Z0-9_-]/g, '_');
-      XLSX.writeFile(libro, 'Rendicion_' + nombreLimpio + '_' + hoy + '.xlsx');
-    }
-
-    function inicializarHistorialFiltro() {
-      const sel = document.getElementById('histFiltroObra');
-      const lista = datosCache.rendiciones || [];
-      const obrasUnicas = Array.from(new Set(lista.map(r => r.obraTitulo).filter(Boolean)));
-      let opts = '<option value="TODAS">Todos los espectáculos (' + lista.length + ')</option>';
-      obrasUnicas.forEach(titulo => {
-        opts += `<option value="${titulo}">${titulo}</option>`;
-      });
-      sel.innerHTML = opts;
-      renderHistorialRendiciones();
-    }
-
-    function renderHistorialRendiciones() {
-      const cont = document.getElementById('listaHistorialRendiciones');
-      const filtro = document.getElementById('histFiltroObra').value;
-      const lista = (datosCache.rendiciones || []).filter(r =>
-        filtro === 'TODAS' || r.obraTitulo === filtro
-      );
-
-      if (!lista.length) {
-        cont.innerHTML = '<div class="card" style="color:#aaa;">No hay rendiciones guardadas para este espectáculo todavía.</div>';
-        return;
-      }
-
-      cont.innerHTML = lista.map((r) => `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2a2a2a;padding-bottom:12px;">
-            <div>
-              <strong style="font-size:18px;color:#fbbf24;">${r.obraTitulo || 'Espectáculo'}</strong><br/>
-              <span style="color:#bbb;font-size:13px;">${r.funcionNombre} · Guardada el ${r.fechaGuardado || '-'}</span>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-excel" onclick="descargarExcelHistorial('${r.id}')">📥 Descargar Excel (.xlsx)</button>
-              <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarRendicionHistorial('${r.id}')">Borrar</button>
-            </div>
-          </div>
-
-          <div class="resumen-box" style="margin-top:12px;">
-            <div class="resumen-row">
-              <span>Entradas sistema (${r.webCant}) + Puerta (${r.puertaCant}) = <strong>${r.totalEntradas} entradas</strong></span>
-              <strong style="color:#4ade80;">Recaudación Total: ${formatoPesos(r.recaudacionTotal)}</strong>
-            </div>
-            <div class="resumen-row" style="font-size:13px;color:#ccc;">
-              <span>Gastos grales (${r.gastosConcepto}): ${formatoPesos(r.gastosMonto)} · SADAIC: ${formatoPesos(r.sadaic)} · ARGENTORES: ${formatoPesos(r.argentores)} · EDECAPIF: ${formatoPesos(r.edecapif)}</span>
-              <strong style="color:#f87171;">Total Gastos: ${formatoPesos(r.totalGastos)}</strong>
-            </div>
-            <div class="resumen-row" style="font-size:15px;">
-              <span>Resultado Neto: <strong style="color:#fbbf24;">${formatoPesos(r.neto)}</strong></span>
-              <span>
-                <strong style="color:#4ade80;">70% Productora: ${formatoPesos(r.productora70)}</strong> ·
-                <strong style="color:#60a5fa;">30% Sala: ${formatoPesos(r.sala30)}</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function descargarExcelHistorial(id) {
-      const r = (datosCache.rendiciones || []).find(x => x.id === id);
-      if (r) descargarExcelRendicion(r);
-    }
-
-    async function eliminarRendicionHistorial(id) {
-      if (!confirm('¿Eliminar esta rendición del historial?')) return;
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'eliminar_rendicion', id })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        datosCache.rendiciones = data.rendiciones || [];
-        inicializarHistorialFiltro();
-      }
-    }
-
-    function descargarExcel() {
-      const reservas = datosCache.reservas || [];
-      if (!reservas.length) {
-        alert('Todavía no hay reservas para exportar.');
-        return;
-      }
-
-      const filas = [];
-      reservas.forEach(r => {
-        const listaPersonas = (Array.isArray(r.asistentes) && r.asistentes.length)
-          ? r.asistentes
-          : [r.nombre || ''];
-        const funcionTexto = r.eventoFecha
-          ? r.eventoTitulo + ' (' + r.eventoFecha + (r.eventoHora ? ' ' + r.eventoHora + 'hs' : '') + ')'
-          : (r.eventoTitulo || '');
-
-        listaPersonas.forEach(persona => {
-          filas.push({
-            'Nombre y Apellido': persona,
-            'Código de Entrada': r.codigo || '',
-            'Función': funcionTexto,
-            'Estado': r.estado || ''
-          });
-        });
-      });
-
-      const hoja = XLSX.utils.json_to_sheet(filas);
-      hoja['!cols'] = [{ wch: 30 }, { wch: 18 }, { wch: 42 }, { wch: 22 }];
-      const libro = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(libro, hoja, 'Compradores');
-
-      const hoy = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(libro, 'Manijas_Producciones_Entradas_' + hoy + '.xlsx');
+      if (!res.ok) throw new Error(data.error || 'Error');
+      return data;
     }
 
     function comprimirImagen(file, maxW = 800, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = e => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
             const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxW / img.width);
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = reject;
@@ -1253,482 +777,444 @@
       });
     }
 
-    function leerVideoCorto(file) {
+    function leerArchivoBase64(file) {
       return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const video = document.createElement('video');
-        video.preload = 'metadata';
-        video.onloadedmetadata = () => {
-          URL.revokeObjectURL(url);
-          if (video.duration > 21) {
-            reject(new Error('El video dura ' + Math.round(video.duration) + ' segundos. Debe durar hasta 20 segundos.'));
-            return;
-          }
-          if (file.size > 7 * 1024 * 1024) {
-            reject(new Error('El archivo de video supera los 7 MB. Subí uno más liviano o recortado a 20s.'));
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = (e) => resolve(e.target.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        };
-        video.onerror = () => reject(new Error('No se pudo leer el formato del video.'));
-        video.src = url;
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
-    async function crearEvento() {
-      const fileInput = document.getElementById('evAficheFile');
-      let afiche = '';
-      if (fileInput.files[0]) {
-        afiche = await comprimirImagen(fileInput.files[0], 800, 0.8);
+    async function ingresar() {
+      adminPass = document.getElementById('passInput').value.trim();
+      try {
+        await cargarDatos();
+        sessionStorage.setItem('manijas_pass', adminPass);
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('appAdmin').style.display = 'block';
+      } catch (e) {
+        document.getElementById('loginErr').textContent = e.message;
       }
-      const sala = document.getElementById('evSala').value.trim();
-      const direccion = document.getElementById('evDireccion').value.trim();
-      const ciudad = document.getElementById('evCiudad').value.trim();
-
-      const evento = {
-        titulo: document.getElementById('evTitulo').value.trim(),
-        grupo: document.getElementById('evGrupo').value.trim(),
-        director: document.getElementById('evDirector').value.trim(),
-        fecha: document.getElementById('evFecha').value,
-        hora: document.getElementById('evHora').value,
-        sala,
-        direccion,
-        ciudad,
-        mapsUrl: document.getElementById('evMaps').value.trim(),
-        lugar: [sala, direccion, ciudad].filter(Boolean).join(' · '),
-        precio: document.getElementById('evPrecio').value,
-        cupo: document.getElementById('evCupo').value,
-        web: document.getElementById('evWeb').value.trim(),
-        instagram: document.getElementById('evIg').value.trim(),
-        facebook: document.getElementById('evFb').value.trim(),
-        alternativa: document.getElementById('evAlt').value.trim(),
-        sinopsis: document.getElementById('evSinopsis').value.trim(),
-        afiche
-      };
-      if (!evento.titulo || !evento.fecha || !evento.cupo || !sala) {
-        alert('Completá al menos título, fecha, sala y cupo.');
-        return;
-      }
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'crear_evento', evento })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        document.getElementById('statusMsg').textContent = 'Error: ' + (data.error || res.status);
-        return;
-      }
-      datosCache.eventos = data.eventos;
-      renderEventos();
-      inicializarRendiciones();
-      document.getElementById('evTitulo').value = '';
-      document.getElementById('evSala').value = '';
-      document.getElementById('evDireccion').value = '';
-      document.getElementById('evCiudad').value = '';
-      document.getElementById('evMaps').value = '';
-      document.getElementById('evWeb').value = '';
-      document.getElementById('evIg').value = '';
-      document.getElementById('evFb').value = '';
-      document.getElementById('evAlt').value = '';
-      document.getElementById('evSinopsis').value = '';
-      fileInput.value = '';
     }
 
-    function renderEventos() {
-      const cont = document.getElementById('listaEventos');
-      if (!datosCache.eventos.length) {
-        cont.innerHTML = '<div class="card">Todavía no hay funciones publicadas.</div>';
-        return;
+    function verTab(nombre, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + nombre).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function cargarDatos() {
+      const data = await apiAdmin('getData');
+      document.getElementById('cfgAlias').value = data.mpAlias || '';
+      document.getElementById('cfgWa').value = data.adminWa || '';
+
+      const p = data.perfil || {};
+      logoActual = p.logo || '';
+      if (logoActual) {
+        const imgPrev = document.getElementById('compLogoPreview');
+        imgPrev.src = logoActual;
+        imgPrev.style.display = 'block';
       }
-      cont.innerHTML = datosCache.eventos.map(ev => {
-        const redesCount = [ev.web, ev.instagram, ev.facebook, ev.alternativa].filter(Boolean).length;
-        const ubicTexto = ev.sala
-          ? `${ev.sala}${ev.direccion ? ' (' + ev.direccion + ')' : ''}${ev.ciudad ? ' · ' + ev.ciudad : ''}`
-          : (ev.lugar || '-');
-        return `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-          <div style="display:flex;gap:12px;align-items:center;">
-            ${ev.afiche ? `<img src="${ev.afiche}" class="thumb" />` : ''}
+
+      const secSalvas = p.secciones || {};
+      const g = secSalvas.global || {};
+      bgGlobalActual = g.bgImage || '';
+      document.getElementById('colFondo').value = g.colorFondo || '#0a0a0a';
+      document.getElementById('colCard').value = g.colorCard || '#151515';
+      document.getElementById('colAcento').value = g.colorAcento || '#fbbf24';
+      document.getElementById('colBoton').value = g.colorBoton || '#dc2626';
+      document.getElementById('colTexto').value = g.colorTexto || '#f5f5f5';
+      document.getElementById('fontTitulos').value = g.fuenteTitulos || 'system-ui, -apple-system, sans-serif';
+      document.getElementById('fontCuerpo').value = g.fuenteCuerpo || 'system-ui, -apple-system, sans-serif';
+      document.getElementById('texGlobal').value = g.textura || 'none';
+      document.getElementById('ovGlobal').value = g.overlay ?? 70;
+
+      for (const k of Object.keys(SECCIONES_DEFAULT)) {
+        seccionesDraft[k] = { ...SECCIONES_DEFAULT[k], ...(secSalvas[k] || {}) };
+      }
+      cambiarSeccionEditor();
+
+      document.getElementById('compResena').value = p.resena || '';
+      document.getElementById('compIg').value = p.instagram || '';
+      document.getElementById('compFb').value = p.facebook || '';
+      document.getElementById('compYt').value = p.youtube || '';
+      document.getElementById('compWa').value = p.whatsapp || '';
+      document.getElementById('compEmail').value = p.email || '';
+
+      document.getElementById('listaEventos').innerHTML = data.eventos.map(ev => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <strong style="font-size:17px;color:#fbbf24;">${ev.titulo}</strong> <small style="color:#aaa;">(${ev.grupo || 'Manijas'})</small><br/>
-              <span style="color:#bbb;font-size:13px;">Dir: ${ev.director || '-'} · ${ev.fecha} ${ev.hora}hs · $${ev.precio}</span><br/>
-              <span style="color:#ddd;font-size:13px;">📍 ${ubicTexto}</span><br/>
-              <span style="font-size:13px;color:#4ade80;">Vendidas: ${ev.vendidas || 0} / Cupo: ${ev.cupo}</span>
-              ${redesCount ? `<span style="font-size:12px;color:#60a5fa;margin-left:8px;">· ${redesCount} enlace(s) de obra</span>` : ''}
+              <strong style="font-size:16px;">${ev.titulo}</strong> <span style="color:#fbbf24;font-size:13px;">(${ev.grupo || 'Manijas'})</span><br/>
+              <span style="color:#aaa;font-size:13px;">${ev.fecha} ${ev.hora}hs · ${ev.sala || ev.lugar} ${ev.direccion ? '(' + ev.direccion + ')' : ''} · $${ev.precio}</span>
+            </div>
+            <div>
+              Vendidas: <strong>${ev.vendidas || 0}</strong> /
+              <input type="number" value="${ev.cupo}" style="width:70px;display:inline-block;margin:0;" onchange="cambiarCupo('${ev.id}', this.value)" />
+              <button class="btn btn-sec" style="padding:6px 10px;margin-left:6px;" onclick="borrarEvento('${ev.id}')">Borrar</button>
             </div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input type="number" id="cupo-${ev.id}" value="${ev.cupo}" style="width:80px;margin:0;padding:8px;" />
-            <button class="btn-sec" onclick="editarCupo('${ev.id}')">Guardar cupo</button>
-            <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarEvento('${ev.id}')">Borrar</button>
+        </div>
+      `).join('') || '<p style="color:#888;">No hay funciones creadas.</p>';
+
+      document.getElementById('listaReservas').innerHTML = data.reservas.map(r => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="color:#fbbf24;">${r.codigo}</strong> · <strong>${r.nombre}</strong> (${r.telefono})<br/>
+              <span style="font-size:13px;color:#bbb;">${r.eventoTitulo} (${r.eventoFecha}) · ${r.cantidad} entrada(s) · $${r.total}</span><br/>
+              <span style="font-size:13px;color:#ddd;">Asistentes: ${r.asistentes.join(', ')}</span>
+            </div>
+            <div style="text-align:right;">
+              <span class="tag ${r.estadoPago === 'pagado' ? 'tag-ok' : 'tag-pend'}">
+                ${r.estadoPago === 'pagado' ? 'PAGADO' : (r.metodoPago === 'puerta' ? 'PAGA EN PUERTA' : 'PENDIENTE MP')}
+              </span>
+              <span class="tag ${r.ingresado ? 'tag-ok' : 'tag-pend'}">
+                ${r.ingresado ? 'INGRESÓ ' + r.horaIngreso : 'NO INGRESÓ'}
+              </span><br/>
+              ${r.estadoPago !== 'pagado' ? `<button class="btn btn-green" style="padding:5px 10px;font-size:12px;margin-top:6px;" onclick="marcarPagado('${r.codigo}')">Marcar Pagado</button>` : ''}
+            </div>
           </div>
-        </div>`;
-      }).join('');
+        </div>
+      `).join('') || '<p style="color:#888;">Todavía no hay reservas.</p>';
+
+      integrantesAdminList = data.integrantes || [];
+      renderListaIntegrantesAdmin();
+
+      document.getElementById('listaArchivo').innerHTML = (data.archivo || []).map(o => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <strong>${o.titulo}</strong> ${o.anio ? '(' + o.anio + ')' : ''}<br/>
+              <span style="color:#aaa;font-size:13px;">Dir: ${o.director || '-'} · ${(o.fotos || []).length} foto(s) ${o.video ? '· Con video' : ''}</span>
+            </div>
+            <button class="btn btn-sec" onclick="borrarArchivo('${o.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
     }
 
-    async function editarCupo(id) {
-      const cupo = document.getElementById('cupo-' + id).value;
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'editar_cupo', id, evento: { cupo } })
-      });
-      const data = await res.json();
-      if (res.ok) { datosCache.eventos = data.eventos; renderEventos(); }
+    function renderListaIntegrantesAdmin() {
+      document.getElementById('listaIntegrantes').innerHTML = integrantesAdminList.map(i => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${i.foto ? `<img src="${i.foto}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #fbbf24;" />` : ''}
+              <div>
+                <strong>${i.nombre}</strong> · <span style="color:#fbbf24;font-size:13px;">${i.rol}</span><br/>
+                <span style="color:#aaa;font-size:12px;">${i.titulos ? 'Con titulaciones · ' : ''}${i.cv ? 'Con CV en texto ' : ''}${i.cvArchivoNombre ? '· Archivo: ' + i.cvArchivoNombre : ''}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-blue" style="padding:7px 12px;font-size:13px;" onclick="editarIntegrante('${i.id}')">✏️ Editar</button>
+              <button class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarIntegrante('${i.id}')">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#888;">No hay integrantes cargados.</p>';
     }
 
-    async function eliminarEvento(id) {
-      if (!confirm('¿Eliminar esta función de cartelera? Se reiniciará su rendición actual a $0.')) return;
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'eliminar_evento', id })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        datosCache.eventos = data.eventos || [];
-        if (data.reservas) datosCache.reservas = data.reservas;
-        renderEventos();
-        renderReservas();
-        inicializarRendiciones();
+    function editarIntegrante(id) {
+      const persona = integrantesAdminList.find(x => x.id === id);
+      if (!persona) return;
+
+      editandoIntegranteId = persona.id;
+      editandoFotoActual = persona.foto || '';
+      editandoArchivoNombre = persona.cvArchivoNombre || '';
+      editandoArchivoData = persona.cvArchivoData || '';
+
+      document.getElementById('formIntTitulo').textContent = 'Editar integrante';
+      document.getElementById('editIntNombreTag').textContent = persona.nombre;
+      document.getElementById('editIntBanner').style.display = 'flex';
+      document.getElementById('btnGuardarInt').textContent = 'Guardar cambios';
+      document.getElementById('btnCancelarInt').style.display = 'inline-block';
+
+      document.getElementById('intNombre').value = persona.nombre || '';
+      document.getElementById('intRol').value = persona.rol || '';
+      document.getElementById('intTitulos').value = persona.titulos || '';
+      document.getElementById('intCv').value = persona.cv || '';
+      document.getElementById('intFoto').value = '';
+      document.getElementById('intCvArchivo').value = '';
+
+      const fotoBox = document.getElementById('intFotoActualBox');
+      if (editandoFotoActual) {
+        document.getElementById('intFotoPreview').src = editandoFotoActual;
+        fotoBox.style.display = 'flex';
+      } else {
+        fotoBox.style.display = 'none';
       }
+
+      const arcBox = document.getElementById('intArchivoActualBox');
+      if (editandoArchivoNombre) {
+        document.getElementById('intArchivoNombreTag').textContent = editandoArchivoNombre;
+        arcBox.style.display = 'flex';
+      } else {
+        arcBox.style.display = 'none';
+      }
+
+      document.getElementById('tab-integrantes').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function cargarFormPerfil() {
-      const p = datosCache.perfil || {};
-      document.getElementById('perfResena').value = p.resena || '';
-      document.getElementById('perfWa').value = p.whatsapp || '';
-      document.getElementById('perfEmail').value = p.email || '';
-      document.getElementById('perfAlias').value = p.mpAlias || '';
-      document.getElementById('perfIg').value = p.instagram || '';
-      document.getElementById('perfFb').value = p.facebook || '';
-      document.getElementById('perfYt').value = p.youtube || '';
-      if (p.logo) {
-        const prev = document.getElementById('perfLogoPreview');
-        prev.src = p.logo;
-        prev.style.display = 'block';
-      }
+    function quitarFotoIntegranteEdicion() {
+      editandoFotoActual = '';
+      document.getElementById('intFoto').value = '';
+      document.getElementById('intFotoActualBox').style.display = 'none';
     }
 
-    async function guardarPerfil() {
-      const logoFile = document.getElementById('perfLogoFile').files[0];
-      let logo = (datosCache.perfil && datosCache.perfil.logo) || '';
-      if (logoFile) {
-        logo = await comprimirImagen(logoFile, 500, 0.85);
-      }
-      const perfil = {
-        ...(datosCache.perfil || {}),
-        logo,
-        resena: document.getElementById('perfResena').value.trim(),
-        whatsapp: document.getElementById('perfWa').value.trim(),
-        email: document.getElementById('perfEmail').value.trim(),
-        mpAlias: document.getElementById('perfAlias').value.trim(),
-        instagram: document.getElementById('perfIg').value.trim(),
-        facebook: document.getElementById('perfFb').value.trim(),
-        youtube: document.getElementById('perfYt').value.trim()
-      };
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'guardar_perfil', perfil })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        datosCache.perfil = data.perfil;
-        cargarFormPerfil();
-        document.getElementById('perfMsg').textContent = '✅ Datos de la compañía guardados y publicados.';
-      }
+    function quitarArchivoIntegranteEdicion() {
+      editandoArchivoNombre = '';
+      editandoArchivoData = '';
+      document.getElementById('intCvArchivo').value = '';
+      document.getElementById('intArchivoActualBox').style.display = 'none';
     }
 
-    async function agregarIntegrante() {
+    function cancelarEdicionIntegrante() {
+      editandoIntegranteId = null;
+      editandoFotoActual = '';
+      editandoArchivoNombre = '';
+      editandoArchivoData = '';
+
+      document.getElementById('formIntTitulo').textContent = 'Agregar integrante';
+      document.getElementById('editIntBanner').style.display = 'none';
+      document.getElementById('btnGuardarInt').textContent = 'Agregar integrante';
+      document.getElementById('btnCancelarInt').style.display = 'none';
+
+      document.getElementById('intNombre').value = '';
+      document.getElementById('intRol').value = '';
+      document.getElementById('intTitulos').value = '';
+      document.getElementById('intCv').value = '';
+      document.getElementById('intFoto').value = '';
+      document.getElementById('intCvArchivo').value = '';
+      document.getElementById('intFotoActualBox').style.display = 'none';
+      document.getElementById('intArchivoActualBox').style.display = 'none';
+    }
+
+    async function guardarIntegrante() {
       const nombre = document.getElementById('intNombre').value.trim();
-      if (!nombre) { alert('Ingresá el nombre del integrante.'); return; }
-      const file = document.getElementById('intFotoFile').files[0];
-      let foto = '';
-      if (file) foto = await comprimirImagen(file, 500, 0.8);
+      if (!nombre) return alert('Completá el nombre del integrante');
 
-      const integrante = {
+      const fotoInput = document.getElementById('intFoto');
+      let foto = editandoIntegranteId ? editandoFotoActual : '';
+      if (fotoInput.files && fotoInput.files[0]) {
+        foto = await comprimirImagen(fotoInput.files[0], 500, 0.8);
+      }
+
+      const cvFileInput = document.getElementById('intCvArchivo');
+      let cvArchivoNombre = editandoIntegranteId ? editandoArchivoNombre : '';
+      let cvArchivoData = editandoIntegranteId ? editandoArchivoData : '';
+      if (cvFileInput.files && cvFileInput.files[0]) {
+        if (cvFileInput.files[0].size > 1200000) {
+          return alert('El archivo del CV pesa más de 1.2 MB. Subí uno más liviano o pegá el texto.');
+        }
+        cvArchivoNombre = cvFileInput.files[0].name;
+        cvArchivoData = await leerArchivoBase64(cvFileInput.files[0]);
+      }
+
+      const payload = {
         nombre,
         rol: document.getElementById('intRol').value.trim(),
         titulos: document.getElementById('intTitulos').value.trim(),
         cv: document.getElementById('intCv').value.trim(),
-        cvArchivoNombre: cvArchivoTemporal.nombre,
-        cvArchivoData: cvArchivoTemporal.data,
-        foto
+        foto,
+        cvArchivoNombre,
+        cvArchivoData
       };
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'agregar_integrante', integrante })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        datosCache.integrantes = data.integrantes;
-        renderIntegrantesAdmin();
-        document.getElementById('intNombre').value = '';
-        document.getElementById('intRol').value = '';
-        document.getElementById('intTitulos').value = '';
-        document.getElementById('intCv').value = '';
-        document.getElementById('intFotoFile').value = '';
-        document.getElementById('intCvFile').value = '';
-        document.getElementById('intCvFileStatus').textContent = '';
-        cvArchivoTemporal = { nombre: '', data: '' };
+
+      if (editandoIntegranteId) {
+        payload.id = editandoIntegranteId;
+        await apiAdmin('updateIntegrante', payload);
+        cancelarEdicionIntegrante();
+        alert('Datos del integrante actualizados');
+      } else {
+        await apiAdmin('addIntegrante', payload);
+        cancelarEdicionIntegrante();
+        alert('Integrante agregado');
       }
+
+      cargarDatos();
     }
 
-    function renderIntegrantesAdmin() {
-      const cont = document.getElementById('listaIntegrantesAdmin');
-      if (!datosCache.integrantes.length) {
-        cont.innerHTML = '<div class="card">No hay integrantes cargados aún.</div>';
-        return;
+    async function borrarIntegrante(id) {
+      if (!confirm('¿Eliminar este integrante?')) return;
+      if (editandoIntegranteId === id) cancelarEdicionIntegrante();
+      await apiAdmin('deleteIntegrante', { id });
+      cargarDatos();
+    }
+
+    async function guardarPerfil() {
+      actualizarBorradorSeccion();
+      const fileInput = document.getElementById('compLogoFile');
+      let logo = logoActual;
+      if (fileInput.files && fileInput.files[0]) {
+        logo = await comprimirImagen(fileInput.files[0], 500, 0.85);
       }
-      cont.innerHTML = datosCache.integrantes.map(i => `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-          <div style="display:flex;gap:12px;align-items:center;">
-            ${i.foto ? `<img src="${i.foto}" class="thumb" />` : ''}
-            <div>
-              <strong style="color:#fbbf24;">${i.nombre}</strong> · <span style="color:#ccc;font-size:13px;">${i.rol}</span>
-              ${i.cvArchivoNombre ? `<span style="font-size:12px;color:#60a5fa;margin-left:8px;">📄 ${i.cvArchivoNombre}</span>` : ''}<br/>
-              ${i.titulos ? `<div style="color:#e5e5e5;font-size:13px;margin-top:3px;">${i.titulos}</div>` : ''}
-              <small style="color:#999;">${(i.cv || '').slice(0, 120)}${(i.cv || '').length > 120 ? '...' : ''}</small>
-            </div>
-          </div>
-          <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarIntegrante('${i.id}')">Borrar</button>
-        </div>
-      `).join('');
-    }
+      const bgGlobalFile = document.getElementById('bgImgGlobal');
+      if (bgGlobalFile.files && bgGlobalFile.files[0]) {
+        bgGlobalActual = await comprimirImagen(bgGlobalFile.files[0], 1100, 0.72);
+      }
 
-    async function eliminarIntegrante(id) {
-      if (!confirm('¿Quitar este integrante?')) return;
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'eliminar_integrante', id })
-      });
-      const data = await res.json();
-      if (res.ok) { datosCache.integrantes = data.integrantes; renderIntegrantesAdmin(); }
-    }
-
-    async function agregarObraArchivo() {
-      const msg = document.getElementById('archMsg');
-      msg.textContent = '';
-      const titulo = document.getElementById('archTitulo').value.trim();
-      if (!titulo) { alert('Ingresá el título de la obra.'); return; }
-
-      try {
-        msg.style.color = '#fbbf24';
-        msg.textContent = 'Procesando imágenes y video...';
-
-        const fotosFiles = Array.from(document.getElementById('archFotosFile').files || []).slice(0, 5);
-        const fotos = [];
-        for (const f of fotosFiles) {
-          fotos.push(await comprimirImagen(f, 800, 0.75));
+      const secciones = {
+        ...seccionesDraft,
+        global: {
+          colorFondo: document.getElementById('colFondo').value,
+          colorCard: document.getElementById('colCard').value,
+          colorAcento: document.getElementById('colAcento').value,
+          colorBoton: document.getElementById('colBoton').value,
+          colorTexto: document.getElementById('colTexto').value,
+          fuenteTitulos: document.getElementById('fontTitulos').value,
+          fuenteCuerpo: document.getElementById('fontCuerpo').value,
+          textura: document.getElementById('texGlobal').value,
+          bgImage: bgGlobalActual,
+          overlay: Number(document.getElementById('ovGlobal').value)
         }
+      };
 
-        const videoFile = document.getElementById('archVideoFile').files[0];
-        let video = '';
-        if (videoFile) {
-          video = await leerVideoCorto(videoFile);
+      await apiAdmin('savePerfil', {
+        logo,
+        secciones,
+        resena: document.getElementById('compResena').value,
+        instagram: document.getElementById('compIg').value.trim(),
+        facebook: document.getElementById('compFb').value.trim(),
+        youtube: document.getElementById('compYt').value.trim(),
+        whatsapp: document.getElementById('compWa').value.trim(),
+        email: document.getElementById('compEmail').value.trim()
+      });
+      alert('Identidad, diseño de cada sección y redes guardados correctamente');
+      cargarDatos();
+    }
+
+    async function crearEvento() {
+      const titulo = document.getElementById('evTitulo').value.trim();
+      const fecha = document.getElementById('evFecha').value;
+      const hora = document.getElementById('evHora').value;
+      const precio = document.getElementById('evPrecio').value;
+      const cupo = document.getElementById('evCupo').value;
+      if (!titulo || !fecha || !hora || !precio || !cupo) return alert('Completá título, fecha, hora, precio y cupo');
+
+      const aficheInput = document.getElementById('evAfiche');
+      let afiche = '';
+      if (aficheInput.files && aficheInput.files[0]) {
+        afiche = await comprimirImagen(aficheInput.files[0], 800, 0.78);
+      }
+
+      await apiAdmin('createEvento', {
+        titulo,
+        grupo: document.getElementById('evGrupo').value.trim() || 'Manijas Producciones',
+        director: document.getElementById('evDirector').value.trim(),
+        sinopsis: document.getElementById('evSinopsis').value.trim(),
+        web: document.getElementById('evWeb').value.trim(),
+        instagram: document.getElementById('evIg').value.trim(),
+        facebook: document.getElementById('evFb').value.trim(),
+        alternativa: document.getElementById('evAlt').value.trim(),
+        fecha,
+        hora,
+        sala: document.getElementById('evSala').value.trim(),
+        direccion: document.getElementById('evDireccion').value.trim(),
+        ciudad: document.getElementById('evCiudad').value.trim(),
+        mapsUrl: document.getElementById('evMapsUrl').value.trim(),
+        precio,
+        cupo,
+        afiche
+      });
+
+      ['evTitulo', 'evDirector', 'evSinopsis', 'evWeb', 'evIg', 'evFb', 'evAlt', 'evSala', 'evDireccion', 'evCiudad', 'evMapsUrl', 'evAfiche'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      cargarDatos();
+    }
+
+    async function agregarArchivo() {
+      const titulo = document.getElementById('arcTitulo').value.trim();
+      if (!titulo) return alert('Completá el título de la obra');
+
+      const fotosInput = document.getElementById('arcFotos');
+      const fotos = [];
+      if (fotosInput.files && fotosInput.files.length) {
+        const maxFotos = Math.min(fotosInput.files.length, 6);
+        for (let i = 0; i < maxFotos; i++) {
+          fotos.push(await comprimirImagen(fotosInput.files[i], 800, 0.75));
         }
-
-        const obra = {
-          titulo,
-          anio: document.getElementById('archAnio').value.trim(),
-          director: document.getElementById('archDirector').value.trim(),
-          sinopsis: document.getElementById('archSinopsis').value.trim(),
-          fotos,
-          video
-        };
-
-        const res = await fetch('/api/admin', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-          body: JSON.stringify({ action: 'agregar_obra_archivo', obra })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al guardar la obra');
-
-        datosCache.archivo = data.archivo;
-        renderArchivoAdmin();
-        msg.style.color = '#4ade80';
-        msg.textContent = '✅ Espectáculo publicado en el catálogo.';
-        document.getElementById('archTitulo').value = '';
-        document.getElementById('archSinopsis').value = '';
-        document.getElementById('archFotosFile').value = '';
-        document.getElementById('archVideoFile').value = '';
-      } catch (e) {
-        msg.style.color = '#f87171';
-        msg.textContent = e.message;
       }
-    }
 
-    function renderArchivoAdmin() {
-      const cont = document.getElementById('listaArchivoAdmin');
-      if (!datosCache.archivo.length) {
-        cont.innerHTML = '<div class="card">No hay obras en el archivo todavía.</div>';
-        return;
+      const videoInput = document.getElementById('arcVideo');
+      let video = '';
+      if (videoInput.files && videoInput.files[0]) {
+        if (videoInput.files[0].size > 2600000) {
+          return alert('El video supera 2.5 MB. Subí un clip corto más liviano.');
+        }
+        video = await leerArchivoBase64(videoInput.files[0]);
       }
-      cont.innerHTML = datosCache.archivo.map(o => `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-          <div>
-            <strong style="color:#fbbf24;">${o.titulo}</strong> (${o.anio || '-'})<br/>
-            <small style="color:#aaa;">Dir: ${o.director || '-'} · Fotos: ${(o.fotos || []).length} · Video: ${o.video ? 'Sí' : 'No'}</small>
-          </div>
-          <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarObraArchivo('${o.id}')">Borrar</button>
-        </div>
-      `).join('');
-    }
 
-    async function eliminarObraArchivo(id) {
-      if (!confirm('¿Eliminar esta obra del catálogo?')) return;
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action: 'eliminar_obra_archivo', id })
+      await apiAdmin('addArchivo', {
+        titulo,
+        anio: document.getElementById('arcAnio').value.trim(),
+        director: document.getElementById('arcDirector').value.trim(),
+        sinopsis: document.getElementById('arcSinopsis').value.trim(),
+        fotos,
+        video
       });
-      const data = await res.json();
-      if (res.ok) { datosCache.archivo = data.archivo; renderArchivoAdmin(); }
+      ['arcTitulo', 'arcAnio', 'arcDirector', 'arcSinopsis', 'arcFotos', 'arcVideo'].forEach(id => document.getElementById(id).value = '');
+      alert('Espectáculo publicado en el archivo');
+      cargarDatos();
     }
 
-    function renderReservas() {
-      const cont = document.getElementById('listaReservas');
-      if (!datosCache.reservas.length) {
-        cont.innerHTML = '<p style="color:#aaa;">No hay reservas registradas todavía.</p>';
-        return;
-      }
-      cont.innerHTML = `<table>
-        <thead><tr><th>Código</th><th>Titular / Asistentes</th><th>Función</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
-        <tbody>${datosCache.reservas.map(r => `
-          <tr>
-            <td><strong>${r.codigo}</strong></td>
-            <td>${r.nombre} (${r.telefono})<br/><small style="color:#aaa;">${(r.asistentes || []).join(', ')}</small></td>
-            <td>${r.eventoTitulo}<br/><small style="color:#888;">${r.eventoFecha || ''}</small></td>
-            <td>$${r.total || 0}</td>
-            <td><strong style="color:${r.estado === 'Pagada' || r.estado === 'Ingresado' ? '#4ade80' : '#fbbf24'};">${r.estado}</strong></td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${r.estado === 'Pendiente de pago' || r.estado === 'Paga en puerta' ? `<button class="btn-ok" style="padding:8px 12px;font-size:13px;" onclick="accionReserva('confirmar_pago','${r.id}')">Confirmar pago</button>` : ''}
-              <button class="btn-sec" style="background:#7f1d1d;" onclick="accionReserva('eliminar_reserva','${r.id}')">Anular</button>
-            </td>
-          </tr>`).join('')}
-        </tbody></table>`;
+    async function borrarArchivo(id) {
+      if (!confirm('¿Eliminar esta obra del archivo?')) return;
+      await apiAdmin('deleteArchivo', { id });
+      cargarDatos();
     }
 
-    async function toggleCamara() {
-      const btn = document.getElementById('btnIniciarCam');
-      const err = document.getElementById('camError');
-      err.textContent = '';
+    async function cambiarCupo(id, cupo) {
+      await apiAdmin('updateCupo', { id, cupo });
+      cargarDatos();
+    }
 
-      if (camaraActiva && html5QrCode) {
-        await detenerCamara();
-        return;
-      }
+    async function borrarEvento(id) {
+      if (!confirm('¿Eliminar esta función?')) return;
+      await apiAdmin('deleteEvento', { id });
+      cargarDatos();
+    }
 
+    async function guardarConfig() {
+      await apiAdmin('saveConfig', {
+        mpAlias: document.getElementById('cfgAlias').value.trim(),
+        adminWa: document.getElementById('cfgWa').value.trim()
+      });
+      alert('Configuración guardada');
+    }
+
+    async function marcarPagado(codigo) {
+      await apiAdmin('marcarPagado', { codigo });
+      cargarDatos();
+    }
+
+    function iniciarCamara() {
+      if (!html5Qr) html5Qr = new Html5Qrcode('reader');
+      html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, txt => {
+        validarCodigo(txt);
+      });
+    }
+
+    async function validarCodigo(codigo) {
+      if (!codigo) return;
+      const box = document.getElementById('resultadoScan');
       try {
-        html5QrCode = new Html5Qrcode('reader');
-        camaraActiva = true;
-        btn.textContent = '⏹ Detener cámara';
-        btn.style.background = '#525252';
-
-        await html5QrCode.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 240 } },
-          async (decodedText) => {
-            const limpio = decodedText.includes('entrada=')
-              ? decodedText.split('entrada=')[1].split('&')[0]
-              : decodedText.trim();
-            document.getElementById('codigoAcceso').value = limpio;
-            filtrarAcceso();
-            await detenerCamara();
-          },
-          () => {}
-        );
+        const res = await apiAdmin('validarQR', { codigo });
+        if (res.ok) {
+          box.innerHTML = `<div class="scan-ok"><h2 style="margin:0;">✅ ${res.motivo}</h2><p style="font-size:18px;margin:8px 0;">${res.reserva.nombre} (${res.reserva.cantidad} entradas)</p><p style="margin:0;">Asistentes: ${res.reserva.asistentes.join(', ')}</p></div>`;
+        } else {
+          box.innerHTML = `<div class="scan-err"><h2 style="margin:0;">⛔ ${res.motivo}</h2><p style="margin:6px 0 0;">${res.reserva ? res.reserva.nombre + ' · Ingresó: ' + res.reserva.horaIngreso : ''}</p></div>`;
+        }
       } catch (e) {
-        camaraActiva = false;
-        btn.textContent = '📷 Escanear QR con cámara';
-        btn.style.background = '#2563eb';
-        err.textContent = 'No se pudo abrir la cámara. Verificá los permisos o ingresá el código manualmente.';
+        box.innerHTML = `<div class="scan-err"><h2 style="margin:0;">⛔ ${e.message}</h2></div>`;
       }
     }
 
-    async function detenerCamara() {
-      const btn = document.getElementById('btnIniciarCam');
-      if (html5QrCode && camaraActiva) {
-        try {
-          await html5QrCode.stop();
-          html5QrCode.clear();
-        } catch (_) {}
-      }
-      camaraActiva = false;
-      btn.textContent = '📷 Escanear QR con cámara';
-      btn.style.background = '#2563eb';
-    }
-
-    function filtrarAcceso() {
-      const q = document.getElementById('codigoAcceso').value.toLowerCase().trim();
-      const out = document.getElementById('resultadoAcceso');
-      if (!q) { out.innerHTML = ''; return; }
-      const matches = datosCache.reservas.filter(r =>
-        (r.codigo || '').toLowerCase().includes(q) ||
-        (r.nombre || '').toLowerCase().includes(q) ||
-        (r.asistentes || []).some(a => a.toLowerCase().includes(q))
-      );
-      if (!matches.length) {
-        out.innerHTML = '<p class="err">No se encontraron entradas con ese dato.</p>';
-        return;
-      }
-      out.innerHTML = matches.map(r => `
-        <div class="card" style="border-color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-              <strong style="font-size:17px;color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
-                ${r.ingresado ? '⚠️ YA INGRESÓ' : '✅ ENTRADA VÁLIDA'} · ${r.codigo}
-              </strong><br/>
-              <strong>Obra:</strong> ${r.eventoTitulo} (${r.eventoFecha || ''})<br/>
-              <strong>Asistentes (${r.cantidad}):</strong> ${(r.asistentes || [r.nombre]).join(', ')}<br/>
-              <strong>Estado de pago:</strong> ${r.estado}
-            </div>
-            ${r.ingresado ? '' : `<button class="btn-ok" onclick="accionReserva('validar_acceso','${r.id}')">Marcar ingreso</button>`}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function accionReserva(action, id) {
-      if (action === 'eliminar_reserva' && !confirm('¿Anular esta reserva y liberar los lugares?')) return;
-      const res = await fetch('/api/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
-        body: JSON.stringify({ action, id })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        if (data.eventos) datosCache.eventos = data.eventos;
-        if (data.reservas) datosCache.reservas = data.reservas;
-        renderEventos();
-        renderReservas();
-        filtrarAcceso();
-        recalcularRendicion();
-      }
-    }
-
-    async function verTab(nombre, btn) {
-      await detenerCamara();
-      ['eventos', 'reservas', 'acceso', 'compania', 'integrantes', 'archivo', 'rendiciones', 'historial', 'estetica'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-      document.getElementById('tab-' + nombre).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (nombre === 'rendiciones') recalcularRendicion();
-      if (nombre === 'historial') renderHistorialRendiciones();
-      if (nombre === 'estetica') actualizarVistaPreviaSeccion();
-    }
-
-    function salir() {
-      sessionStorage.removeItem('manijas_pass');
-      location.reload();
+    if (adminPass) {
+      document.getElementById('passInput').value = adminPass;
+      ingresar();
     }
   </script>
 </body>
