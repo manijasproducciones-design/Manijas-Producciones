@@ -47,15 +47,14 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Acción no válida' });
     }
 
-    const [evRaw, perfilRaw, intRaw, archRaw, auspRaw, comRaw, adminWa, mpAlias] = await Promise.all([
+    const [evRaw, perfilRaw, intRaw, archRaw, auspRaw, comRaw, adminWa] = await Promise.all([
       redis('GET', 'manijas:eventos'),
       redis('GET', 'manijas:perfil'),
       redis('GET', 'manijas:integrantes'),
       redis('GET', 'manijas:archivo'),
       redis('GET', 'manijas:auspiciantes'),
       redis('GET', 'manijas:comentarios'),
-      redis('GET', 'manijas:admin_wa'),
-      redis('GET', 'manijas:mp_alias')
+      redis('GET', 'manijas:admin_wa')
     ]);
 
     return res.status(200).json({
@@ -65,8 +64,7 @@ export default async function handler(req, res) {
       archivo: archRaw ? JSON.parse(archRaw) : [],
       auspiciantes: auspRaw ? JSON.parse(auspRaw) : [],
       comentarios: comRaw ? JSON.parse(comRaw) : [],
-      adminWa: adminWa || '',
-      mpAlias: mpAlias || ''
+      adminWa: adminWa || ''
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
