@@ -43,6 +43,8 @@
     .obra-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
     .obra-link-pill { background: #222; border: 1px solid #383838; color: #e5e5e5; font-size: 12px; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
     .obra-link-pill:hover { border-color: #fbbf24; color: #fbbf24; }
+    .maps-btn { display: inline-flex; align-items: center; gap: 6px; background: #1e293b; border: 1px solid #3b82f6; color: #93c5fd; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; text-decoration: none; margin-top: 6px; width: fit-content; }
+    .maps-btn:hover { background: #1d4ed8; color: #fff; }
 
     .resena-box { background: #151515; border: 1px solid #282828; border-radius: 14px; padding: 28px; line-height: 1.7; color: #ddd; font-size: 16px; white-space: pre-line; }
 
@@ -242,6 +244,14 @@
       return 'https://' + v;
     }
 
+    function obtenerLinkMaps(ev) {
+      if (ev.mapsUrl && ev.mapsUrl.trim()) {
+        return formatUrl(ev.mapsUrl, '');
+      }
+      const query = [ev.sala || ev.lugar, ev.direccion, ev.ciudad, 'Argentina'].filter(Boolean).join(', ');
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+    }
+
     function renderCartelera() {
       const cont = document.getElementById('cartelera');
       if (!eventosList.length) {
@@ -259,6 +269,11 @@
         if (ev.facebook) linksObra += '<a href="' + formatUrl(ev.facebook, 'https://facebook.com/') + '" target="_blank" class="obra-link-pill">📘 Facebook</a>';
         if (ev.alternativa) linksObra += '<a href="' + formatUrl(ev.alternativa, '') + '" target="_blank" class="obra-link-pill">🎭 Alternativa Teatral</a>';
 
+        const salaTexto = ev.sala || ev.lugar || '';
+        const dirTexto = ev.direccion || '';
+        const ciudadTexto = ev.ciudad || '';
+        const linkMaps = obtenerLinkMaps(ev);
+
         return `
           <div class="card">
             ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
@@ -273,7 +288,10 @@
               ${linksObra ? `<div class="obra-links">${linksObra}</div>` : ''}
               <div style="margin-top:auto;">
                 <p style="color:#ccc;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
-                <p style="color:#ccc;margin:4px 0;font-size:14px;">📍 ${ev.lugar}</p>
+                ${salaTexto ? `<p style="color:#ccc;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${salaTexto}</strong></p>` : ''}
+                ${dirTexto ? `<p style="color:#ccc;margin:4px 0;font-size:14px;">📍 Dirección: ${dirTexto}</p>` : ''}
+                ${ciudadTexto ? `<p style="color:#ccc;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${ciudadTexto}</p>` : ''}
+                ${(salaTexto || dirTexto || ciudadTexto || ev.mapsUrl) ? `<a href="${linkMaps}" target="_blank" class="maps-btn">🗺️ Ver ubicación en Google Maps</a>` : ''}
                 <p style="color:#fbbf24;font-weight:700;font-size:19px;margin:12px 0;">$${ev.precio}</p>
                 ${agotado
                   ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
@@ -322,9 +340,10 @@
       eventoActual = eventosList.find(e => e.id === id);
       if (!eventoActual) return;
       const disp = Math.min(10, Number(eventoActual.cupo) - Number(eventoActual.vendidas || 0));
+      const ubicResumen = [eventoActual.sala || eventoActual.lugar, eventoActual.direccion, eventoActual.ciudad].filter(Boolean).join(' · ');
 
       document.getElementById('modalTitulo').textContent = eventoActual.titulo;
-      document.getElementById('modalSub').textContent = `${eventoActual.fecha} · ${eventoActual.hora} hs · ${eventoActual.lugar} ($${eventoActual.precio} c/u)`;
+      document.getElementById('modalSub').textContent = `${eventoActual.fecha} · ${eventoActual.hora} hs · ${ubicResumen} ($${eventoActual.precio} c/u)`;
       document.getElementById('formPaso1').style.display = 'block';
       document.getElementById('formPaso2').style.display = 'none';
       document.getElementById('resError').textContent = '';
