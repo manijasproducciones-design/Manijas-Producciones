@@ -78,6 +78,11 @@
     .social-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
     .social-pill { background: var(--card-color); border: 1px solid rgba(255,255,255,0.2); color: inherit; padding: 10px 18px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
 
+    .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px; }
+    .sponsor-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 22px; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s, border-color 0.2s; }
+    .sponsor-item:hover { transform: translateY(-2px); border-color: var(--accent-color); }
+    .sponsor-item img { max-height: 68px; max-width: 165px; object-fit: contain; display: block; }
+
     footer { text-align: center; padding: 32px 20px; opacity: 0.65; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
@@ -165,6 +170,15 @@
       <p id="contactoSub" class="sec-sub">Seguinos para enterarte de ensayos, estrenos y funciones especiales.</p>
       <div id="contactoInfo" style="font-size:15px;margin-bottom:12px;"></div>
       <div id="redesLinks" class="social-bar"></div>
+    </section>
+  </div>
+
+  <!-- AUSPICIANTES -->
+  <div id="auspiciantes-section" class="sec-band" style="display:none;">
+    <section class="sec-inner" style="text-align:center;">
+      <h2 class="sec-title" style="font-size:22px;margin-bottom:6px;">Acompañan este proyecto</h2>
+      <p class="sec-sub" style="margin-bottom:24px;">Auspiciantes y espacios que apoyan la producción teatral independiente.</p>
+      <div id="sponsors-grid" class="sponsors-grid"></div>
     </section>
   </div>
 
@@ -379,6 +393,30 @@
         renderArchivo(data.archivo || []);
       } catch (e) {
         cont.innerHTML = '<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ' + e.message + '</div></div>';
+      }
+      cargarAuspiciantes();
+    }
+
+    async function cargarAuspiciantes() {
+      const sec = document.getElementById('auspiciantes-section');
+      const grid = document.getElementById('sponsors-grid');
+      if (!sec || !grid) return;
+      try {
+        const res = await fetch('/api/sponsors');
+        const sponsors = await res.json();
+        if (!Array.isArray(sponsors) || !sponsors.length) {
+          sec.style.display = 'none';
+          return;
+        }
+        sec.style.display = 'block';
+        grid.innerHTML = sponsors.map(s => {
+          const inner = `<div class="sponsor-item"><img src="${s.logoUrl}" alt="${s.nombre}" title="${s.nombre}" /></div>`;
+          return s.link
+            ? `<a href="${formatUrl(s.link, '')}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${inner}</a>`
+            : inner;
+        }).join('');
+      } catch (e) {
+        sec.style.display = 'none';
       }
     }
 
@@ -675,34 +713,5 @@
 
     cargarTodo();
   </script>
-  <section id="auspiciantes-section" style="padding: 40px 20px; text-align: center; border-top: 1px solid #333; margin-top: 40px;">
-  <h3 style="margin-bottom: 24px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px;">Acompañan este proyecto</h3>
-  <div id="sponsors-grid" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px; max-width: 900px; margin: 0 auto;">
-    <!-- Acá se cargan los logos -->
-  </div>
-</section>
-
-<script>
-  async function cargarAuspiciantes() {
-    try {
-      const res = await fetch('/api/sponsors');
-      const sponsors = await res.json();
-      const grid = document.getElementById('sponsors-grid');
-      if (!sponsors.length) {
-        document.getElementById('auspiciantes-section').style.display = 'none';
-        return;
-      }
-      grid.innerHTML = sponsors.map(s => {
-        const img = `<img src="${s.logoUrl}" alt="${s.nombre}" title="${s.nombre}" style="max-height: 70px; max-width: 160px; object-fit: contain; filter: grayscale(20%); transition: transform 0.2s;">`;
-        return s.link 
-          ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">${img}</a>` 
-          : img;
-      }).join('');
-    } catch (e) {
-      console.error('Error cargando auspiciantes', e);
-    }
-  }
-  cargarAuspiciantes();
-</script>
 </body>
 </html>
