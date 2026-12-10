@@ -35,17 +35,82 @@
     .sec-inner { max-width: 1040px; margin: 0 auto; padding: 44px 20px; }
 
     .hero-band { width: 100%; }
-    .hero { text-align: center; padding: 68px 20px 52px; max-width: 920px; margin: 0 auto; }
+    .hero { text-align: center; padding: 68px 20px 52px; max-width: 960px; margin: 0 auto; }
     .hero-logo { max-height: 110px; max-width: 240px; object-fit: contain; margin: 0 auto 18px; display: none; border-radius: 12px; }
     .hero h1 { font-size: 42px; margin: 0 0 14px; line-height: 1.15; }
     .hero p { opacity: 0.85; font-size: 17px; margin: 0 0 26px; line-height: 1.5; }
 
     .hero-sponsors { margin-top: 42px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.14); }
     .hero-sponsors-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--accent-color); opacity: 0.9; margin-bottom: 16px; font-weight: 700; }
-    .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; }
+    .sponsors-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; }
+    .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; }
     .sponsor-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 20px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
     .sponsor-item:hover { transform: translateY(-2px); border-color: var(--accent-color); background: rgba(255,255,255,0.09); }
     .sponsor-item img { max-height: 68px; max-width: 165px; object-fit: contain; display: block; }
+
+    /* CARTEL ANIMADO SUMATE A APOYAR */
+    @keyframes cartelPulso {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35);
+      }
+      50% {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 8px 24px -4px rgba(251, 191, 36, 0.45);
+      }
+    }
+    @keyframes brilloDeslizante {
+      0% { left: -120%; }
+      45%, 100% { left: 140%; }
+    }
+    .sumate-cartel {
+      position: relative;
+      overflow: hidden;
+      min-height: 94px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      border: 2px dashed var(--accent-color);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(220, 38, 38, 0.18));
+      color: var(--text-color);
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      animation: cartelPulso 2.6s ease-in-out infinite;
+      transition: border-style 0.2s, background 0.2s;
+    }
+    .sumate-cartel::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+      transform: skewX(-22deg);
+      animation: brilloDeslizante 3.4s ease-in-out infinite;
+    }
+    .sumate-cartel:hover {
+      border-style: solid;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(220, 38, 38, 0.28));
+    }
+    .sumate-cartel-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-color);
+    }
+    .sumate-cartel-texto {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      max-width: 185px;
+    }
 
     .btn { background: var(--btn-color); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; transition: filter 0.15s; }
     .btn:hover { filter: brightness(0.88); }
@@ -97,6 +162,8 @@
 
     .sp-modal-logo { max-height: 90px; max-width: 210px; object-fit: contain; background: #fff; padding: 10px 16px; border-radius: 10px; margin: 12px auto 16px; display: block; }
     .sp-info-row { background: #222; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-align: left; font-size: 14px; }
+    .manijas-link-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px 16px; border-radius: 10px; background: #222; border: 1px solid #3a3a3a; color: #f5f5f5; text-decoration: none; font-weight: 700; font-size: 15px; margin-bottom: 10px; transition: border-color 0.2s, background 0.2s; }
+    .manijas-link-btn:hover { border-color: var(--accent-color); background: #2a2a2a; }
   </style>
 </head>
 <body>
@@ -122,10 +189,16 @@
       <p id="heroSub">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
       <a id="heroBtn" href="#funciones" class="btn">Ver próximas funciones</a>
 
-      <!-- AUSPICIANTES EN PORTADA PRINCIPAL -->
-      <div id="auspiciantes-section" class="hero-sponsors" style="display:none;">
+      <!-- AUSPICIANTES + CARTEL ANIMADO EN PORTADA PRINCIPAL -->
+      <div id="auspiciantes-section" class="hero-sponsors">
         <div class="hero-sponsors-label">Acompañan este proyecto</div>
-        <div id="sponsors-grid" class="sponsors-grid"></div>
+        <div class="sponsors-row">
+          <div id="sponsors-grid" class="sponsors-grid"></div>
+          <button type="button" class="sumate-cartel" onclick="abrirModalManijasLinks()">
+            <span class="sumate-cartel-badge">✨ Auspiciá · Colaborá</span>
+            <span class="sumate-cartel-texto">Sumate a apoyar nuestros proyectos</span>
+          </button>
+        </div>
       </div>
     </section>
   </div>
@@ -201,6 +274,20 @@
     </div>
   </div>
 
+  <!-- MODAL DE LINKS DE MANIJAS PRODUCCIONES (AL HACER CLIC EN CARTEL ANIMADO) -->
+  <div id="modalManijasLinks" class="modal-bg" onclick="if(event.target===this) cerrarModalManijasLinks()">
+    <div class="modal" style="max-width:440px;text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aaa;">Sumate al proyecto</span>
+        <button onclick="cerrarModalManijasLinks()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+      </div>
+      <img id="manijasModalLogo" style="max-height:76px;max-width:160px;object-fit:contain;margin:10px auto;display:none;border-radius:10px;" alt="Manijas Producciones" />
+      <h3 style="margin:8px 0 6px;color:var(--accent-color);font-size:22px;">Manijas Producciones</h3>
+      <p style="font-size:14px;color:#ccc;margin:0 0 18px;line-height:1.45;">Contactanos para auspiciar nuestras obras, colaborar con la compañía o seguirnos en nuestras redes oficiales:</p>
+      <div id="manijasLinksLista"></div>
+    </div>
+  </div>
+
   <!-- MODAL DE RESERVA -->
   <div id="modalReserva" class="modal-bg">
     <div class="modal">
@@ -263,6 +350,8 @@
     let eventosList = [];
     let integrantesList = [];
     let sponsorsList = [];
+    let perfilGlobal = {};
+    let adminWaFallback = '';
     let eventoActual = null;
     let seccionesCfg = {};
 
@@ -403,7 +492,9 @@
 
         eventosList = data.eventos || [];
         integrantesList = data.integrantes || [];
-        renderPerfil(data.perfil || {});
+        perfilGlobal = data.perfil || {};
+        adminWaFallback = data.adminWa || '';
+        renderPerfil(perfilGlobal);
         renderCartelera();
         renderIntegrantes(integrantesList);
         renderArchivo(data.archivo || []);
@@ -414,25 +505,23 @@
     }
 
     async function cargarAuspiciantes() {
-      const sec = document.getElementById('auspiciantes-section');
       const grid = document.getElementById('sponsors-grid');
-      if (!sec || !grid) return;
+      if (!grid) return;
       try {
         const res = await fetch('/api/sponsors');
         const data = await res.json();
         sponsorsList = Array.isArray(data) ? data : [];
         if (!sponsorsList.length) {
-          sec.style.display = 'none';
+          grid.innerHTML = '';
           return;
         }
-        sec.style.display = 'block';
         grid.innerHTML = sponsorsList.map((s, idx) => `
           <button type="button" class="sponsor-item" onclick="abrirModalSponsor(${idx})" title="Ver contacto de ${s.nombre}">
             <img src="${s.logoUrl}" alt="${s.nombre}" />
           </button>
         `).join('');
       } catch (e) {
-        sec.style.display = 'none';
+        grid.innerHTML = '';
       }
     }
 
@@ -486,6 +575,51 @@
 
     function cerrarModalSponsor() {
       document.getElementById('modalSponsor').style.display = 'none';
+    }
+
+    function abrirModalManijasLinks() {
+      const p = perfilGlobal || {};
+      const logoEl = document.getElementById('manijasModalLogo');
+      if (p.logo) {
+        logoEl.src = p.logo;
+        logoEl.style.display = 'block';
+      } else {
+        logoEl.style.display = 'none';
+      }
+
+      const waNum = soloDigitos(p.whatsapp || adminWaFallback);
+      let html = '';
+
+      if (waNum) {
+        const msg = encodeURIComponent('Hola Manijas Producciones! Me gustaría sumarme a apoyar sus proyectos.');
+        html += `<a href="https://wa.me/${waNum}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:0;margin-bottom:10px;">💬 Escribirnos por WhatsApp</a>`;
+      }
+      if (p.instagram) {
+        html += `<a href="${formatUrl(p.instagram, 'https://instagram.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">📸 Instagram de Manijas Producciones</a>`;
+      }
+      if (p.facebook) {
+        html += `<a href="${formatUrl(p.facebook, 'https://facebook.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">📘 Facebook de Manijas Producciones</a>`;
+      }
+      if (p.youtube) {
+        html += `<a href="${formatUrl(p.youtube, 'https://youtube.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">▶️ Canal de YouTube</a>`;
+      }
+      if (p.email) {
+        html += `<a href="mailto:${p.email}?subject=${encodeURIComponent('Apoyo a Manijas Producciones')}" class="manijas-link-btn">📧 ${p.email}</a>`;
+      }
+
+      if (!html) {
+        html = `
+          <p style="color:#aaa;font-size:14px;margin-bottom:12px;">Seguinos y escribinos desde nuestra sección de contacto.</p>
+          <a href="#contacto" onclick="cerrarModalManijasLinks()" class="btn" style="width:100%;">Ir a Contacto y Redes</a>
+        `;
+      }
+
+      document.getElementById('manijasLinksLista').innerHTML = html;
+      document.getElementById('modalManijasLinks').style.display = 'flex';
+    }
+
+    function cerrarModalManijasLinks() {
+      document.getElementById('modalManijasLinks').style.display = 'none';
     }
 
     function renderPerfil(p) {
