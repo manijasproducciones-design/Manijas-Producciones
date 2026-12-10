@@ -183,6 +183,10 @@
     let eventosList = [];
     let eventoActual = null;
 
+    function soloDigitos(txt) {
+      return String(txt || '').replace(/[^0-9]/g, '');
+    }
+
     async function cargarTodo() {
       const cont = document.getElementById('cartelera');
       try {
@@ -196,7 +200,7 @@
         renderIntegrantes(data.integrantes || []);
         renderArchivo(data.archivo || []);
       } catch (e) {
-        cont.innerHTML = `<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ${e.message}</div></div>`;
+        cont.innerHTML = '<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ' + e.message + '</div></div>';
       }
     }
 
@@ -214,17 +218,17 @@
       }
       const contactoDiv = document.getElementById('contactoInfo');
       let cHtml = '';
-      if (p.email) cHtml += `<div>📧 Email: <a href="mailto:${p.email}" style="color:#fbbf24;">${p.email}</a></div>`;
-      if (p.whatsapp) cHtml += `<div style="margin-top:4px;">📱 WhatsApp Producción: <strong>+${p.whatsapp.replace(/\D/g, '')}</strong></div>`;
+      if (p.email) cHtml += '<div>📧 Email: <a href="mailto:' + p.email + '" style="color:#fbbf24;">' + p.email + '</a></div>';
+      if (p.whatsapp) cHtml += '<div style="margin-top:4px;">📱 WhatsApp Producción: <strong>+' + soloDigitos(p.whatsapp) + '</strong></div>';
       contactoDiv.innerHTML = cHtml;
 
       const redes = document.getElementById('redesLinks');
       let rHtml = '';
-      if (p.instagram) rHtml += `<a href="${formatUrl(p.instagram, 'https://instagram.com/')}" target="_blank" class="social-pill">📸 Instagram</a>`;
-      if (p.facebook) rHtml += `<a href="${formatUrl(p.facebook, 'https://facebook.com/')}" target="_blank" class="social-pill">📘 Facebook</a>`;
-      if (p.youtube) rHtml += `<a href="${formatUrl(p.youtube, 'https://youtube.com/')}" target="_blank" class="social-pill">▶️ YouTube</a>`;
-      if (p.whatsapp) rHtml += `<a href="https://wa.me/${p.whatsapp.replace(/\D/g, '')}" target="_blank" class="social-pill">💬 WhatsApp</a>`;
-      redes.innerHTML = rHtml || '<span style="color:#888;font-size:14px;">Configurá los enlaces desde el panel Admin -> Compañía y Redes.</span>';
+      if (p.instagram) rHtml += '<a href="' + formatUrl(p.instagram, 'https://instagram.com/') + '" target="_blank" class="social-pill">📸 Instagram</a>';
+      if (p.facebook) rHtml += '<a href="' + formatUrl(p.facebook, 'https://facebook.com/') + '" target="_blank" class="social-pill">📘 Facebook</a>';
+      if (p.youtube) rHtml += '<a href="' + formatUrl(p.youtube, 'https://youtube.com/') + '" target="_blank" class="social-pill">▶️ YouTube</a>';
+      if (p.whatsapp) rHtml += '<a href="https://wa.me/' + soloDigitos(p.whatsapp) + '" target="_blank" class="social-pill">💬 WhatsApp</a>';
+      redes.innerHTML = rHtml || '<span style="color:#888;font-size:14px;">Configurá los enlaces desde el panel Admin -> Logo, Reseña y Redes.</span>';
     }
 
     function formatUrl(val, prefix) {
@@ -245,7 +249,10 @@
         const agotado = disp <= 0;
         return `
           <div class="card">
-            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''} <div class="card-body"> <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}"> ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
+            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
+            <div class="card-body">
+              <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}">
+                ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
               </span>
               <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
               <h3 style="margin:6px 0 6px;font-size:22px;">${ev.titulo}</h3>
@@ -350,4 +357,53 @@
       err.textContent = 'Procesando reserva...';
 
       try {
-        const res = await fetch('/api/
+        const res = await fetch('/api/reservar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eventoId: eventoActual.id, nombre, telefono, asistentes, metodoPago })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al reservar');
+
+        document.getElementById('formPaso1').style.display = 'none';
+        document.getElementById('formPaso2').style.display = 'block';
+        document.getElementById('outCodigo').textContent = data.reserva.codigo;
+
+        const qrBox = document.getElementById('qrcode');
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, { text: data.reserva.codigo, width: 160, height: 160 });
+
+        const esPuerta = metodoPago === 'puerta';
+        const detallePago = esPuerta
+          ? '<br/>Modalidad: <strong style="color:#fbbf24;">Pago en puerta al ingresar</strong>'
+          : (data.mpAlias ? '<br/>Alias Mercado Pago: <strong>' + data.mpAlias + '</strong>' : '');
+
+        document.getElementById('outPagoInfo').innerHTML =
+          '<strong>Total a abonar:</strong> $' + data.reserva.total + detallePago + '<br/>' +
+          '<strong>Asistentes (' + asistentes.length + '):</strong> ' + asistentes.join(', ');
+
+        const textoPagoWa = esPuerta ? 'Modalidad: *Pago en puerta*' : 'Modalidad: *Transferencia Mercado Pago*';
+        const lineasWa = [
+          'Hola Manijas Producciones! Reservé ' + asistentes.length + ' entrada(s) para *' + eventoActual.titulo + '* (' + eventoActual.fecha + ' ' + eventoActual.hora + 'hs).',
+          'Código QR: *' + data.reserva.codigo + '*',
+          textoPagoWa,
+          'Asistentes: ' + asistentes.join(', '),
+          'Total: $' + data.reserva.total,
+          '',
+          '⏰ La función comienza puntual, una vez comenzada no se podrá ingresar.',
+          '📱 Guarde el presente QR para presentar en la entrada.'
+        ];
+        const textoWa = encodeURIComponent(lineasWa.join('\r\n'));
+        const waDest = data.adminWa ? 'https://wa.me/' + data.adminWa + '?text=' + textoWa : 'https://wa.me/?text=' + textoWa;
+        document.getElementById('btnWhatsapp').href = waDest;
+
+        cargarTodo();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
+
+    cargarTodo();
+  </script>
+</body>
+</html>
