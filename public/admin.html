@@ -9,11 +9,11 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0d0d0d; color: #f5f5f5; margin: 0; padding: 20px; }
-    .container { max-width: 1050px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
     .login-box { max-width: 400px; margin: 100px auto; background: #181818; padding: 32px; border-radius: 12px; border: 1px solid #2a2a2a; }
     h1, h2, h3 { color: #fbbf24; margin-top: 0; }
-    input, textarea, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; font-size: 14px; }
-    input, textarea { background: #222; color: #fff; }
+    input, textarea, select, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; font-size: 14px; }
+    input, textarea, select { background: #222; color: #fff; }
     textarea { min-height: 90px; resize: vertical; }
     button { background: #dc2626; color: #fff; font-weight: 700; border: none; cursor: pointer; }
     button:hover { background: #b91c1c; }
@@ -22,8 +22,8 @@
     .btn-excel { background: #16a34a; width: auto; padding: 9px 16px; font-size: 13px; margin-top: 0; }
     .btn-excel:hover { background: #15803d; }
     .btn-cam { background: #2563eb; margin-top: 10px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #2a2a2a; padding-bottom: 12px; flex-wrap: wrap; }
-    .tab { width: auto; background: #1f1f1f; color: #ccc; padding: 10px 14px; margin-top: 0; font-size: 13px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid #2a2a2a; padding-bottom: 12px; flex-wrap: wrap; }
+    .tab { width: auto; background: #1f1f1f; color: #ccc; padding: 9px 13px; margin-top: 0; font-size: 13px; }
     .tab.active { background: #fbbf24; color: #000; }
     .card { background: #181818; border: 1px solid #2a2a2a; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
@@ -36,6 +36,11 @@
     th { color: #fbbf24; }
     #reader { width: 100%; max-width: 420px; margin: 14px auto 0; border-radius: 10px; overflow: hidden; }
     .thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #444; }
+    .resumen-box { background: #121212; border: 1px solid #333; border-radius: 10px; padding: 16px; margin-top: 14px; }
+    .resumen-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 15px; }
+    .resumen-row:last-child { border-bottom: none; }
+    .highlight-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .split-card { background: #1f1f1f; border: 1px solid #fbbf24; border-radius: 10px; padding: 16px; text-align: center; }
   </style>
 </head>
 <body>
@@ -63,6 +68,7 @@
       <button class="tab" onclick="verTab('compania', this)">4. Logo, Reseña y Redes</button>
       <button class="tab" onclick="verTab('integrantes', this)">5. Integrantes y CV</button>
       <button class="tab" onclick="verTab('archivo', this)">6. Espectáculos Producidos</button>
+      <button class="tab" onclick="verTab('rendiciones', this)">7. Rendiciones</button>
     </div>
 
     <div id="statusMsg" class="err"></div>
@@ -174,6 +180,91 @@
       </div>
       <div id="listaArchivoAdmin"></div>
     </div>
+
+    <!-- TAB 7: RENDICIONES -->
+    <div id="tab-rendiciones" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;">Rendición de Bordereaux y Liquidación</h3>
+          <button class="btn-excel" onclick="descargarExcelRendicion()">📥 Descargar Rendición en Excel (.xlsx)</button>
+        </div>
+
+        <label>Seleccionar función a rendir</label>
+        <select id="rendEventoSelect" onchange="alCambiarEventoRendicion()"></select>
+
+        <div class="grid" style="margin-top:12px;">
+          <div>
+            <label>Entradas vendidas en puerta SIN reserva (cantidad)</label>
+            <input type="number" id="rendPuertaCant" value="0" min="0" oninput="recalcularRendicion()" />
+          </div>
+          <div>
+            <label>Precio unitario venta en puerta ($)</label>
+            <input type="number" id="rendPuertaPrecio" value="0" min="0" oninput="recalcularRendicion()" />
+          </div>
+        </div>
+
+        <div class="resumen-box">
+          <div class="resumen-row">
+            <span>Entradas vendidas por sistema / reserva (<strong id="rendWebCant">0</strong>):</span>
+            <strong id="rendWebMonto">$0</strong>
+          </div>
+          <div class="resumen-row">
+            <span>Entradas vendidas en puerta sin reserva (<strong id="rendPuertaCantLbl">0</strong>):</span>
+            <strong id="rendPuertaMonto">$0</strong>
+          </div>
+          <div class="resumen-row" style="color:#4ade80;font-size:17px;">
+            <span><strong>RECAUDACIÓN TOTAL POR VENTA DE ENTRADAS:</strong></span>
+            <strong id="rendRecaudacionTotal">$0</strong>
+          </div>
+        </div>
+
+        <h3 style="margin-top:20px;font-size:17px;">Gastos y Deducciones</h3>
+        <div class="grid">
+          <div>
+            <label>Gastos generales — Concepto / Detalle</label>
+            <input type="text" id="rendGastosConcepto" placeholder="Ej: Flete, gráfica, técnica, limpieza..." oninput="recalcularRendicion()" />
+          </div>
+          <div>
+            <label>Gastos generales — Monto ($)</label>
+            <input type="number" id="rendGastosMonto" value="0" min="0" oninput="recalcularRendicion()" />
+          </div>
+          <div>
+            <label>SADAIC ($)</label>
+            <input type="number" id="rendSadaic" value="0" min="0" oninput="recalcularRendicion()" />
+          </div>
+          <div>
+            <label>ARGENTORES ($)</label>
+            <input type="number" id="rendArgentores" value="0" min="0" oninput="recalcularRendicion()" />
+          </div>
+          <div>
+            <label>EDECAPIF ($)</label>
+            <input type="number" id="rendEdecapif" value="0" min="0" oninput="recalcularRendicion()" />
+          </div>
+        </div>
+
+        <div class="resumen-box">
+          <div class="resumen-row" style="color:#f87171;">
+            <span>Total Gastos y Derechos (Gastos generales + SADAIC + ARGENTORES + EDECAPIF):</span>
+            <strong id="rendTotalGastos">$0</strong>
+          </div>
+          <div class="resumen-row" style="font-size:17px;color:#fbbf24;">
+            <span><strong>RESULTADO NETO A REPARTIR:</strong></span>
+            <strong id="rendNeto">$0</strong>
+          </div>
+
+          <div class="highlight-box">
+            <div class="split-card">
+              <div style="font-size:13px;color:#bbb;">70% PRODUCTORA (Manijas Producciones)</div>
+              <div id="rendProductora70" style="font-size:26px;font-weight:800;color:#4ade80;margin-top:6px;">$0</div>
+            </div>
+            <div class="split-card" style="border-color:#60a5fa;">
+              <div style="font-size:13px;color:#bbb;">30% SALA</div>
+              <div id="rendSala30" style="font-size:26px;font-weight:800;color:#60a5fa;margin-top:6px;">$0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -181,6 +272,7 @@
     let datosCache = { eventos: [], reservas: [], perfil: {}, integrantes: [], archivo: [] };
     let html5QrCode = null;
     let camaraActiva = false;
+    let rendicionActual = {};
 
     if (ADMIN_PASS) cargarPanel();
 
@@ -214,11 +306,141 @@
         cargarFormPerfil();
         renderIntegrantesAdmin();
         renderArchivoAdmin();
+        inicializarRendiciones();
       } catch (e) {
         status.textContent = 'Error de conexión: ' + e.message;
       }
     }
 
+    function formatoPesos(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // --- RENDICIONES ---
+    function inicializarRendiciones() {
+      const sel = document.getElementById('rendEventoSelect');
+      const evs = datosCache.eventos || [];
+      let opts = '<option value="TODOS">Todas las funciones acumuladas</option>';
+      evs.forEach(ev => {
+        opts += `<option value="${ev.id}">${ev.titulo} — ${ev.fecha} (${ev.hora}hs) · ${ev.lugar}</option>`;
+      });
+      sel.innerHTML = opts;
+      if (evs.length > 0) {
+        sel.value = evs[0].id;
+      }
+      alCambiarEventoRendicion();
+    }
+
+    function alCambiarEventoRendicion() {
+      const id = document.getElementById('rendEventoSelect').value;
+      const ev = (datosCache.eventos || []).find(e => e.id === id);
+      if (ev) {
+        document.getElementById('rendPuertaPrecio').value = Number(ev.precio || 0);
+      }
+      recalcularRendicion();
+    }
+
+    function recalcularRendicion() {
+      const id = document.getElementById('rendEventoSelect').value;
+      const reservas = datosCache.reservas || [];
+      const filtradas = id === 'TODOS' ? reservas : reservas.filter(r => r.eventoId === id);
+
+      let webCant = 0;
+      let webMonto = 0;
+      filtradas.forEach(r => {
+        const c = Number(r.cantidad || (r.asistentes ? r.asistentes.length : 1));
+        webCant += c;
+        webMonto += Number(r.total || 0);
+      });
+
+      const puertaCant = Math.max(0, Number(document.getElementById('rendPuertaCant').value || 0));
+      const puertaPrecio = Math.max(0, Number(document.getElementById('rendPuertaPrecio').value || 0));
+      const puertaMonto = puertaCant * puertaPrecio;
+
+      const recaudacionTotal = webMonto + puertaMonto;
+
+      const gastosConcepto = document.getElementById('rendGastosConcepto').value.trim();
+      const gastosMonto = Math.max(0, Number(document.getElementById('rendGastosMonto').value || 0));
+      const sadaic = Math.max(0, Number(document.getElementById('rendSadaic').value || 0));
+      const argentores = Math.max(0, Number(document.getElementById('rendArgentores').value || 0));
+      const edecapif = Math.max(0, Number(document.getElementById('rendEdecapif').value || 0));
+
+      const totalGastos = gastosMonto + sadaic + argentores + edecapif;
+      const neto = recaudacionTotal - totalGastos;
+      const productora70 = neto * 0.70;
+      const sala30 = neto * 0.30;
+
+      document.getElementById('rendWebCant').textContent = webCant;
+      document.getElementById('rendWebMonto').textContent = formatoPesos(webMonto);
+      document.getElementById('rendPuertaCantLbl').textContent = puertaCant;
+      document.getElementById('rendPuertaMonto').textContent = formatoPesos(puertaMonto);
+      document.getElementById('rendRecaudacionTotal').textContent = formatoPesos(recaudacionTotal);
+
+      document.getElementById('rendTotalGastos').textContent = formatoPesos(totalGastos);
+      document.getElementById('rendNeto').textContent = formatoPesos(neto);
+      document.getElementById('rendProductora70').textContent = formatoPesos(productora70);
+      document.getElementById('rendSala30').textContent = formatoPesos(sala30);
+
+      const sel = document.getElementById('rendEventoSelect');
+      const funcionNombre = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Todas';
+
+      rendicionActual = {
+        funcionNombre,
+        webCant,
+        webMonto,
+        puertaCant,
+        puertaPrecio,
+        puertaMonto,
+        totalEntradas: webCant + puertaCant,
+        recaudacionTotal,
+        gastosConcepto: gastosConcepto || 'Sin detalle',
+        gastosMonto,
+        sadaic,
+        argentores,
+        edecapif,
+        totalGastos,
+        neto,
+        productora70,
+        sala30
+      };
+    }
+
+    function descargarExcelRendicion() {
+      recalcularRendicion();
+      const r = rendicionActual;
+      const rows = [
+        ['RENDICIÓN DE BORDEREAUX — MANIJAS PRODUCCIONES', ''],
+        ['Función:', r.funcionNombre],
+        ['Fecha de emisión:', new Date().toLocaleDateString('es-AR')],
+        ['', ''],
+        ['1. INGRESOS POR VENTA DE ENTRADAS', 'MONTO ($)'],
+        ['Entradas vendidas por sistema / reserva (' + r.webCant + ' entradas)', r.webMonto],
+        ['Entradas vendidas en puerta sin reserva (' + r.puertaCant + ' x $' + r.puertaPrecio + ')', r.puertaMonto],
+        ['RECAUDACIÓN TOTAL POR VENTA DE ENTRADAS (' + r.totalEntradas + ' entradas)', r.recaudacionTotal],
+        ['', ''],
+        ['2. GASTOS Y DERECHOS', 'MONTO ($)'],
+        ['Gastos generales (' + r.gastosConcepto + ')', r.gastosMonto],
+        ['SADAIC', r.sadaic],
+        ['ARGENTORES', r.argentores],
+        ['EDECAPIF', r.edecapif],
+        ['TOTAL GASTOS Y DEDUCCIONES', r.totalGastos],
+        ['', ''],
+        ['3. LIQUIDACIÓN Y REPARTO', 'MONTO ($)'],
+        ['RESULTADO NETO (Recaudación Total - Total Gastos)', r.neto],
+        ['70% PRODUCTORA (Manijas Producciones)', r.productora70],
+        ['30% SALA', r.sala30]
+      ];
+
+      const hoja = XLSX.utils.aoa_to_sheet(rows);
+      hoja['!cols'] = [{ wch: 58 }, { wch: 22 }];
+      const libro = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(libro, hoja, 'Rendicion');
+
+      const hoy = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(libro, 'Rendicion_Manijas_Producciones_' + hoy + '.xlsx');
+    }
+
+    // --- EXCEL COMPRADORES ---
     function descargarExcel() {
       const reservas = datosCache.reservas || [];
       if (!reservas.length) {
@@ -340,6 +562,7 @@
       }
       datosCache.eventos = data.eventos;
       renderEventos();
+      inicializarRendiciones();
       document.getElementById('evTitulo').value = '';
       document.getElementById('evSinopsis').value = '';
       fileInput.value = '';
@@ -389,7 +612,7 @@
         body: JSON.stringify({ action: 'eliminar_evento', id })
       });
       const data = await res.json();
-      if (res.ok) { datosCache.eventos = data.eventos; renderEventos(); }
+      if (res.ok) { datosCache.eventos = data.eventos; renderEventos(); inicializarRendiciones(); }
     }
 
     function cargarFormPerfil() {
@@ -695,15 +918,17 @@
         renderEventos();
         renderReservas();
         filtrarAcceso();
+        recalcularRendicion();
       }
     }
 
     async function verTab(nombre, btn) {
       await detenerCamara();
-      ['eventos', 'reservas', 'acceso', 'compania', 'integrantes', 'archivo'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      ['eventos', 'reservas', 'acceso', 'compania', 'integrantes', 'archivo', 'rendiciones'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
       document.getElementById('tab-' + nombre).classList.remove('hidden');
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (nombre === 'rendiciones') recalcularRendicion();
     }
 
     function salir() {
