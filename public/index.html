@@ -64,6 +64,7 @@
 
     .int-card { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 22px; text-align: center; display: flex; flex-direction: column; }
     .int-foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); margin: 0 auto 12px; display: block; background: #222; }
+    .int-titulos { opacity: 0.92; font-size: 13px; font-style: italic; line-height: 1.5; margin-top: 6px; white-space: pre-line; }
     .cv-text { opacity: 0.9; font-size: 14px; line-height: 1.6; text-align: left; margin-top: 12px; white-space: pre-line; }
     .cv-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; }
     .cv-download-btn:hover { border-color: #fbbf24; }
@@ -475,6 +476,7 @@
           ${i.foto ? `<img src="${i.foto}" class="int-foto" alt="${i.nombre}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
           <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${i.nombre}</h3>
           ${i.rol ? `<div style="opacity:0.9;font-size:13px;font-weight:600;margin-top:4px;">${i.rol}</div>` : ''}
+          ${i.titulos ? `<div class="int-titulos" style="font-family:${fCv};">${i.titulos}</div>` : ''}
           ${i.cv ? `<div class="cv-text" style="font-family:${fCv};">${i.cv}</div>` : ''}
           ${i.cvArchivoData ? `<a href="${i.cvArchivoData}" download="${i.cvArchivoNombre || 'CV_' + i.nombre}" class="cv-download-btn">📄 Descargar CV (${i.cvArchivoNombre || 'Archivo'})</a>` : ''}
         </div>
