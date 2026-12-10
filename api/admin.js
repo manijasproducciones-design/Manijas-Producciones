@@ -108,6 +108,7 @@ export default async function handler(req, res) {
           id: Date.now().toString(),
           nombre: integrante.nombre,
           rol: integrante.rol || '',
+          titulos: integrante.titulos || '',
           foto: integrante.foto || '',
           cv: integrante.cv || '',
           cvArchivoNombre: integrante.cvArchivoNombre || '',
