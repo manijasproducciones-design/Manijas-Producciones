@@ -204,6 +204,7 @@ export default async function handler(req, res) {
         video: ''
       });
 
+      // Migra los comentarios que tenía la función al espectáculo producido
       comentarios.forEach(c => {
         if (c.obraId === ev.id) c.obraId = nuevoId;
       });
@@ -245,7 +246,9 @@ export default async function handler(req, res) {
         rol: payload.rol || '',
         titulos: payload.titulos || '',
         cv: payload.cv || '',
-        foto: payload.foto || ''
+        foto: payload.foto || '',
+        cvArchivoNombre: payload.cvArchivoNombre || '',
+        cvArchivoData: payload.cvArchivoData || ''
       });
       await redis('SET', 'manijas:integrantes', JSON.stringify(lista));
       return res.status(200).json({ ok: true, integrantes: lista });
@@ -263,7 +266,9 @@ export default async function handler(req, res) {
         rol: payload.rol !== undefined ? payload.rol : lista[idx].rol,
         titulos: payload.titulos !== undefined ? payload.titulos : lista[idx].titulos,
         cv: payload.cv !== undefined ? payload.cv : lista[idx].cv,
-        foto: payload.foto !== undefined ? payload.foto : lista[idx].foto
+        foto: payload.foto !== undefined ? payload.foto : lista[idx].foto,
+        cvArchivoNombre: payload.cvArchivoNombre !== undefined ? payload.cvArchivoNombre : lista[idx].cvArchivoNombre,
+        cvArchivoData: payload.cvArchivoData !== undefined ? payload.cvArchivoData : lista[idx].cvArchivoData
       };
       await redis('SET', 'manijas:integrantes', JSON.stringify(lista));
       return res.status(200).json({ ok: true, integrantes: lista });
@@ -312,6 +317,10 @@ export default async function handler(req, res) {
         titulo: payload.titulo,
         director: payload.director || '',
         sinopsis: payload.sinopsis || '',
+        web: payload.web || '',
+        instagram: payload.instagram || '',
+        facebook: payload.facebook || '',
+        alternativa: payload.alternativa || '',
         fecha: payload.fecha,
         hora: payload.hora,
         sala: payload.sala || payload.lugar || '',
@@ -341,6 +350,10 @@ export default async function handler(req, res) {
         titulo: payload.titulo || eventos[idx].titulo,
         director: payload.director !== undefined ? payload.director : eventos[idx].director,
         sinopsis: payload.sinopsis !== undefined ? payload.sinopsis : eventos[idx].sinopsis,
+        web: payload.web !== undefined ? payload.web : eventos[idx].web,
+        instagram: payload.instagram !== undefined ? payload.instagram : eventos[idx].instagram,
+        facebook: payload.facebook !== undefined ? payload.facebook : eventos[idx].facebook,
+        alternativa: payload.alternativa !== undefined ? payload.alternativa : eventos[idx].alternativa,
         fecha: payload.fecha || eventos[idx].fecha,
         hora: payload.hora || eventos[idx].hora,
         sala: payload.sala !== undefined ? payload.sala : eventos[idx].sala,
@@ -353,6 +366,15 @@ export default async function handler(req, res) {
         afiche: payload.afiche !== undefined ? payload.afiche : eventos[idx].afiche,
         avisoVencidaIgnorado: false
       };
+      await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+      return res.status(200).json({ ok: true, eventos });
+    }
+
+    if (action === 'updateCupo') {
+      const raw = await redis('GET', 'manijas:eventos');
+      const eventos = raw ? JSON.parse(raw) : [];
+      const ev = eventos.find(e => e.id === payload.id);
+      if (ev) ev.cupo = Number(payload.cupo);
       await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
       return res.status(200).json({ ok: true, eventos });
     }
@@ -424,11 +446,11 @@ export default async function handler(req, res) {
       };
       lista.unshift(nueva);
 
-      ev.vendidas = Number(ev.vendidas || 0) + cantidad;
-      await Promise.all([
-        redis('SET', 'manijas:eventos', JSON.stringify(eventos)),
-        redis('SET', 'manijas:ventas_puerta', JSON.stringify(lista))
-      ]);
+      if (payload.descontarCupo !== false) {
+        ev.vendidas = Number(ev.vendidas || 0) + cantidad;
+        await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+      }
+      await redis('SET', 'manijas:ventas_puerta', JSON.stringify(lista));
       return res.status(200).json({ ok: true, ventasPuerta: lista });
     }
 
