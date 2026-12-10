@@ -87,6 +87,15 @@
           <div><label>Precio entrada ($)</label><input id="evPrecio" type="number" placeholder="5000" /></div>
           <div><label>Cupo máximo *</label><input id="evCupo" type="number" placeholder="40" /></div>
         </div>
+
+        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Redes y enlaces de difusión de la obra (opcionales)</label>
+        <div class="grid">
+          <div><label>Página Web de la obra</label><input id="evWeb" placeholder="https://..." /></div>
+          <div><label>Instagram de la obra</label><input id="evIg" placeholder="https://instagram.com/... o @usuario" /></div>
+          <div><label>Facebook de la obra</label><input id="evFb" placeholder="https://facebook.com/..." /></div>
+          <div><label>Alternativa Teatral</label><input id="evAlt" placeholder="https://www.alternativateatral.com/obra..." /></div>
+        </div>
+
         <label>Afiche / Foto del espectáculo</label>
         <input id="evAficheFile" type="file" accept="image/*" />
         <label>Breve sinopsis (opcional)</label>
@@ -543,6 +552,10 @@
         lugar: document.getElementById('evLugar').value.trim(),
         precio: document.getElementById('evPrecio').value,
         cupo: document.getElementById('evCupo').value,
+        web: document.getElementById('evWeb').value.trim(),
+        instagram: document.getElementById('evIg').value.trim(),
+        facebook: document.getElementById('evFb').value.trim(),
+        alternativa: document.getElementById('evAlt').value.trim(),
         sinopsis: document.getElementById('evSinopsis').value.trim(),
         afiche
       };
@@ -564,6 +577,10 @@
       renderEventos();
       inicializarRendiciones();
       document.getElementById('evTitulo').value = '';
+      document.getElementById('evWeb').value = '';
+      document.getElementById('evIg').value = '';
+      document.getElementById('evFb').value = '';
+      document.getElementById('evAlt').value = '';
       document.getElementById('evSinopsis').value = '';
       fileInput.value = '';
     }
@@ -574,7 +591,9 @@
         cont.innerHTML = '<div class="card">Todavía no hay funciones publicadas.</div>';
         return;
       }
-      cont.innerHTML = datosCache.eventos.map(ev => `
+      cont.innerHTML = datosCache.eventos.map(ev => {
+        const redesCount = [ev.web, ev.instagram, ev.facebook, ev.alternativa].filter(Boolean).length;
+        return `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div style="display:flex;gap:12px;align-items:center;">
             ${ev.afiche ? `<img src="${ev.afiche}" class="thumb" />` : ''}
@@ -582,6 +601,7 @@
               <strong style="font-size:17px;color:#fbbf24;">${ev.titulo}</strong> <small style="color:#aaa;">(${ev.grupo || 'Manijas'})</small><br/>
               <span style="color:#bbb;font-size:13px;">Dir: ${ev.director || '-'} · ${ev.fecha} ${ev.hora}hs · ${ev.lugar} · $${ev.precio}</span><br/>
               <span style="font-size:13px;color:#4ade80;">Vendidas: ${ev.vendidas || 0} / Cupo: ${ev.cupo}</span>
+              ${redesCount ? `<span style="font-size:12px;color:#60a5fa;margin-left:8px;">· ${redesCount} enlace(s) de obra</span>` : ''}
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
@@ -589,8 +609,8 @@
             <button class="btn-sec" onclick="editarCupo('${ev.id}')">Guardar cupo</button>
             <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarEvento('${ev.id}')">Borrar</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     async function editarCupo(id) {
