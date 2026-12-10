@@ -1917,5 +1917,80 @@
       ingresar();
     }
   </script>
+  <div style="margin-top: 30px; padding: 20px; border: 1px solid #444; border-radius: 8px;">
+  <h3>Gestionar Auspiciantes</h3>
+  <form id="form-sponsor" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+    <input type="text" id="sp-nombre" placeholder="Nombre del comercio o auspiciante" required style="padding: 8px;">
+    <input type="url" id="sp-link" placeholder="Link a Instagram o web (opcional)" style="padding: 8px;">
+    <label style="font-size: 0.9rem;">Logo (PNG o JPG liviano):</label>
+    <input type="file" id="sp-file" accept="image/*" required>
+    <button type="submit" style="padding: 10px; cursor: pointer;">Agregar Auspiciante</button>
+  </form>
+
+  <ul id="lista-sponsors" style="margin-top: 20px; list-style: none; padding: 0;"></ul>
+</div>
+
+<script>
+  // Asegurate de usar la misma variable donde guardás la contraseña del admin en tu admin.html
+  const getAdminPass = () => localStorage.getItem('adminPass') || prompt('Contraseña de admin:');
+
+  async function listarSponsorsAdmin() {
+    const res = await fetch('/api/sponsors');
+    const data = await res.json();
+    const ul = document.getElementById('lista-sponsors');
+    ul.innerHTML = data.map(s => `
+      <li style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333;">
+        <span><img src="${s.logoUrl}" style="height: 30px; vertical-align: middle; margin-right: 10px;"> ${s.nombre}</span>
+        <button onclick="borrarSponsor('${s.id}')" style="background: #c0392b; color: white; border: none; padding: 5px 10px; cursor: pointer;">Eliminar</button>
+      </li>
+    `).join('');
+  }
+
+  document.getElementById('form-sponsor').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nombre = document.getElementById('sp-nombre').value;
+    const link = document.getElementById('sp-link').value;
+    const file = document.getElementById('sp-file').files[0];
+
+    // Redimensionar imagen antes de guardar para no saturar Redis
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 300;
+        const scale = maxW / img.width;
+        canvas.width = maxW;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const logoUrl = canvas.toDataURL('image/png', 0.8);
+
+        await fetch('/api/sponsors', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getAdminPass()}`
+          },
+          body: JSON.stringify({ nombre, logoUrl, link })
+        });
+        e.target.reset();
+        listarSponsorsAdmin();
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  async function borrarSponsor(id) {
+    await fetch(`/api/sponsors?id=${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${getAdminPass()}` }
+    });
+    listarSponsorsAdmin();
+  }
+
+  listarSponsorsAdmin();
+</script>
 </body>
 </html>
