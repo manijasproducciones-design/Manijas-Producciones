@@ -4,66 +4,79 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manijas Producciones · Teatro Independiente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Lora:wght@400;600;700&family=Montserrat:wght@400;600;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg-color: #0a0a0a;
+      --card-color: #151515;
+      --accent-color: #fbbf24;
+      --btn-color: #dc2626;
+      --text-color: #f5f5f5;
+      --font-title: system-ui, -apple-system, sans-serif;
+      --font-body: system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; font-family: var(--font-body); }
     html { scroll-behavior: smooth; }
-    body { margin: 0; background: #0a0a0a; color: #f5f5f5; }
-    header { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid #222; background: rgba(15,15,15,0.95); backdrop-filter: blur(8px); flex-wrap: wrap; gap: 12px; }
+    body { margin: 0; background-color: var(--bg-color); color: var(--text-color); min-height: 100vh; }
+    h1, h2, h3, .brand { font-family: var(--font-title); }
+
+    header { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.12); background: rgba(12,12,12,0.88); backdrop-filter: blur(8px); flex-wrap: wrap; gap: 12px; }
     .brand-wrap { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-    .brand-logo { height: 42px; width: 42px; object-fit: cover; border-radius: 8px; border: 1px solid #333; display: none; }
-    .brand { font-weight: 800; letter-spacing: 1.2px; color: #fbbf24; font-size: 18px; }
+    .brand-logo { height: 42px; width: 42px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); display: none; }
+    .brand { font-weight: 800; letter-spacing: 1.2px; color: var(--accent-color); font-size: 18px; }
     nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    nav a { color: #d4d4d4; text-decoration: none; font-size: 14px; font-weight: 500; }
-    nav a:hover { color: #fbbf24; }
-    .admin-link { color: #aaa; text-decoration: none; font-size: 13px; border: 1px solid #333; padding: 6px 12px; border-radius: 6px; }
+    nav a { color: var(--text-color); opacity: 0.85; text-decoration: none; font-size: 14px; font-weight: 500; }
+    nav a:hover { color: var(--accent-color); opacity: 1; }
+    .admin-link { color: var(--text-color); opacity: 0.75; text-decoration: none; font-size: 13px; border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; border-radius: 6px; }
 
     .hero { text-align: center; padding: 64px 20px 44px; max-width: 820px; margin: 0 auto; }
     .hero-logo { max-height: 110px; max-width: 240px; object-fit: contain; margin: 0 auto 18px; display: none; border-radius: 12px; }
     .hero h1 { font-size: 40px; margin: 0 0 14px; line-height: 1.15; }
-    .hero p { color: #bdbdbd; font-size: 17px; margin: 0 0 26px; line-height: 1.5; }
+    .hero p { opacity: 0.82; font-size: 17px; margin: 0 0 26px; line-height: 1.5; }
 
-    .btn { background: #dc2626; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn:hover { background: #b91c1c; }
+    .btn { background: var(--btn-color); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; filter: brightness(1); transition: filter 0.15s; }
+    .btn:hover { filter: brightness(0.88); }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
-    .btn-wa:hover { background: #15803d; }
 
-    .section { max-width: 1040px; margin: 0 auto; padding: 36px 20px; border-top: 1px solid #1b1b1b; }
-    .sec-title { color: #fbbf24; font-size: 26px; margin: 0 0 8px; }
-    .sec-sub { color: #999; font-size: 15px; margin: 0 0 24px; }
+    .section { max-width: 1040px; margin: 0 auto; padding: 36px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .sec-title { color: var(--accent-color); font-size: 26px; margin: 0 0 8px; }
+    .sec-sub { opacity: 0.7; font-size: 15px; margin: 0 0 24px; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-    .card { background: #151515; border: 1px solid #282828; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .card { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
-    .afiche-img { width: 100%; height: 280px; object-fit: cover; background: #1f1f1f; border-bottom: 1px solid #282828; }
+    .afiche-img { width: 100%; height: 280px; object-fit: cover; background: #1f1f1f; border-bottom: 1px solid rgba(255,255,255,0.1); }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; width: fit-content; }
     .badge-ok { background: #14532d; color: #86efac; }
     .badge-out { background: #7f1d1d; color: #fca5a5; }
-    .meta-tag { font-size: 13px; color: #fbbf24; font-weight: 600; margin-top: 6px; }
+    .meta-tag { font-size: 13px; color: var(--accent-color); font-weight: 600; margin-top: 6px; }
     .obra-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
-    .obra-link-pill { background: #222; border: 1px solid #383838; color: #e5e5e5; font-size: 12px; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-    .obra-link-pill:hover { border-color: #fbbf24; color: #fbbf24; }
+    .obra-link-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: var(--text-color); font-size: 12px; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .obra-link-pill:hover { border-color: var(--accent-color); color: var(--accent-color); }
     .maps-btn { display: inline-flex; align-items: center; gap: 6px; background: #1e293b; border: 1px solid #3b82f6; color: #93c5fd; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; text-decoration: none; margin-top: 6px; width: fit-content; }
     .maps-btn:hover { background: #1d4ed8; color: #fff; }
 
-    .resena-box { background: #151515; border: 1px solid #282828; border-radius: 14px; padding: 28px; line-height: 1.7; color: #ddd; font-size: 16px; white-space: pre-line; }
+    .resena-box { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px; line-height: 1.7; opacity: 0.92; font-size: 16px; white-space: pre-line; }
 
-    .int-card { background: #151515; border: 1px solid #282828; border-radius: 14px; padding: 20px; text-align: center; }
-    .int-foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; margin: 0 auto 12px; display: block; background: #222; }
-    .cv-text { color: #bbb; font-size: 14px; line-height: 1.5; text-align: left; margin-top: 10px; white-space: pre-line; }
+    .int-card { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 20px; text-align: center; }
+    .int-foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); margin: 0 auto 12px; display: block; background: #222; }
+    .cv-text { opacity: 0.85; font-size: 14px; line-height: 1.5; text-align: left; margin-top: 10px; white-space: pre-line; }
 
     .obra-galeria { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-top: 12px; }
-    .obra-galeria img { height: 130px; width: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333; flex-shrink: 0; }
+    .obra-galeria img { height: 130px; width: 180px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
     .obra-video { width: 100%; max-height: 260px; border-radius: 8px; margin-top: 12px; background: #000; }
 
     .social-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-    .social-pill { background: #1c1c1c; border: 1px solid #333; color: #fff; padding: 10px 18px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-    .social-pill:hover { border-color: #fbbf24; color: #fbbf24; }
+    .social-pill { background: var(--card-color); border: 1px solid rgba(255,255,255,0.2); color: var(--text-color); padding: 10px 18px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+    .social-pill:hover { border-color: var(--accent-color); color: var(--accent-color); }
 
-    footer { text-align: center; padding: 32px 20px; color: #777; font-size: 13px; border-top: 1px solid #1b1b1b; margin-top: 40px; }
+    footer { text-align: center; padding: 32px 20px; opacity: 0.65; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 40px; }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal { background: #181818; border: 1px solid #333; border-radius: 14px; max-width: 480px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #181818; border: 1px solid #333; border-radius: 14px; max-width: 480px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto; color: #f5f5f5; }
     input, select { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 15px; }
     label { display: block; margin-top: 12px; font-size: 13px; color: #ccc; }
     #qrcode { background: #fff; padding: 12px; display: inline-block; border-radius: 8px; margin: 12px 0; }
@@ -89,7 +102,7 @@
 
   <section class="hero">
     <img id="heroLogo" class="hero-logo" alt="Manijas Producciones" />
-    <h1>Teatro independiente, cuerpo y escena viva</h1>
+    <h1 id="heroTitle">Teatro independiente, cuerpo y escena viva</h1>
     <p id="heroSub">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
     <a href="#funciones" class="btn">Ver próximas funciones</a>
   </section>
@@ -117,7 +130,7 @@
     <h2 class="sec-title">Quiénes integramos el grupo</h2>
     <p class="sec-sub">Equipo artístico, dirección, actuación y producción.</p>
     <div id="listaIntegrantesPublica" class="grid">
-      <div class="card"><div class="card-body" style="color:#999;">Próximamente ficha y currículum de cada integrante.</div></div>
+      <div class="card"><div class="card-body" style="opacity:0.7;">Próximamente ficha y currículum de cada integrante.</div></div>
     </div>
   </section>
 
@@ -126,7 +139,7 @@
     <h2 class="sec-title">Espectáculos producidos</h2>
     <p class="sec-sub">Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.</p>
     <div id="listaArchivoPublica" class="grid">
-      <div class="card"><div class="card-body" style="color:#999;">Próximamente catálogo de obras producidas.</div></div>
+      <div class="card"><div class="card-body" style="opacity:0.7;">Próximamente catálogo de obras producidas.</div></div>
     </div>
   </section>
 
@@ -134,7 +147,7 @@
   <section id="contacto" class="section">
     <h2 class="sec-title">Contacto y Redes Sociales</h2>
     <p class="sec-sub">Seguinos para enterarte de ensayos, estrenos y funciones especiales.</p>
-    <div id="contactoInfo" style="color:#ccc;font-size:15px;margin-bottom:12px;"></div>
+    <div id="contactoInfo" style="font-size:15px;margin-bottom:12px;"></div>
     <div id="redesLinks" class="social-bar"></div>
   </section>
 
@@ -146,7 +159,7 @@
   <div id="modalReserva" class="modal-bg">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="modalTitulo" style="margin:0;color:#fbbf24;">Reservar entradas</h3>
+        <h3 id="modalTitulo" style="margin:0;color:var(--accent-color);">Reservar entradas</h3>
         <button onclick="cerrarModal()" style="background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;">&times;</button>
       </div>
       <p id="modalSub" style="color:#bbb;font-size:14px;margin:6px 0 14px;"></p>
@@ -192,6 +205,63 @@
       return String(txt || '').replace(/[^0-9]/g, '');
     }
 
+    function hexToRgb(hex) {
+      const clean = String(hex || '#0a0a0a').replace('#', '');
+      const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function aplicarEsteticaPublica(cfg) {
+      if (!cfg) return;
+      if (cfg.heroTitulo && cfg.heroTitulo.trim()) {
+        document.getElementById('heroTitle').textContent = cfg.heroTitulo.trim();
+      }
+      if (typeof cfg.heroSub === 'string' && cfg.heroSub.trim()) {
+        document.getElementById('heroSub').textContent = cfg.heroSub.trim();
+      }
+
+      const root = document.documentElement;
+      if (cfg.colorFondo) root.style.setProperty('--bg-color', cfg.colorFondo);
+      if (cfg.colorCard) root.style.setProperty('--card-color', cfg.colorCard);
+      if (cfg.colorAcento) root.style.setProperty('--accent-color', cfg.colorAcento);
+      if (cfg.colorBoton) root.style.setProperty('--btn-color', cfg.colorBoton);
+      if (cfg.colorTexto) root.style.setProperty('--text-color', cfg.colorTexto);
+      if (cfg.fuenteTitulos) root.style.setProperty('--font-title', cfg.fuenteTitulos);
+      if (cfg.fuenteCuerpo) root.style.setProperty('--font-body', cfg.fuenteCuerpo);
+
+      const alpha = Math.max(0, Math.min(0.95, Number(cfg.overlay ?? 70) / 100));
+      const rgb = hexToRgb(cfg.colorFondo || '#0a0a0a');
+      const velo = `linear-gradient(rgba(${rgb.r},${rgb.g},${rgb.b},${alpha}), rgba(${rgb.r},${rgb.g},${rgb.b},${alpha}))`;
+
+      if (cfg.bgImage) {
+        document.body.style.backgroundImage = `${velo}, url("${cfg.bgImage}")`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+        return;
+      }
+
+      const tex = cfg.textura || 'none';
+      if (tex === 'terciopelo') {
+        document.body.style.backgroundImage = `${velo}, repeating-linear-gradient(90deg, rgba(140,15,35,0.45) 0px, rgba(60,5,15,0.65) 18px, rgba(140,15,35,0.45) 36px)`;
+      } else if (tex === 'papel') {
+        document.body.style.backgroundImage = `${velo}, radial-gradient(rgba(255,245,220,0.12) 1px, transparent 0), radial-gradient(rgba(210,180,140,0.09) 1px, transparent 0)`;
+        document.body.style.backgroundSize = '22px 22px';
+        document.body.style.backgroundPosition = '0 0, 11px 11px';
+      } else if (tex === 'ladrillo') {
+        document.body.style.backgroundImage = `${velo}, linear-gradient(335deg, rgba(160,65,45,0.28) 23px, transparent 23px), linear-gradient(155deg, rgba(140,55,38,0.28) 23px, transparent 23px)`;
+        document.body.style.backgroundSize = '58px 58px';
+        document.body.style.backgroundPosition = '0px 2px, 4px 35px';
+      } else if (tex === 'madera') {
+        document.body.style.backgroundImage = `${velo}, repeating-linear-gradient(0deg, rgba(120,75,35,0.25) 0px, rgba(70,40,18,0.35) 28px, rgba(20,10,5,0.5) 30px)`;
+      } else if (tex === 'grilla') {
+        document.body.style.backgroundImage = `${velo}, linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)`;
+        document.body.style.backgroundSize = '32px 32px';
+      } else {
+        document.body.style.backgroundImage = 'none';
+      }
+    }
+
     async function cargarTodo() {
       const cont = document.getElementById('cartelera');
       try {
@@ -210,6 +280,9 @@
     }
 
     function renderPerfil(p) {
+      if (p.estetica) {
+        aplicarEsteticaPublica(p.estetica);
+      }
       if (p.logo) {
         const navLogo = document.getElementById('navLogo');
         const heroLogo = document.getElementById('heroLogo');
@@ -223,7 +296,7 @@
       }
       const contactoDiv = document.getElementById('contactoInfo');
       let cHtml = '';
-      if (p.email) cHtml += '<div>📧 Email: <a href="mailto:' + p.email + '" style="color:#fbbf24;">' + p.email + '</a></div>';
+      if (p.email) cHtml += '<div>📧 Email: <a href="mailto:' + p.email + '" style="color:var(--accent-color);">' + p.email + '</a></div>';
       if (p.whatsapp) cHtml += '<div style="margin-top:4px;">📱 WhatsApp Producción: <strong>+' + soloDigitos(p.whatsapp) + '</strong></div>';
       contactoDiv.innerHTML = cHtml;
 
@@ -233,7 +306,7 @@
       if (p.facebook) rHtml += '<a href="' + formatUrl(p.facebook, 'https://facebook.com/') + '" target="_blank" class="social-pill">📘 Facebook</a>';
       if (p.youtube) rHtml += '<a href="' + formatUrl(p.youtube, 'https://youtube.com/') + '" target="_blank" class="social-pill">▶️ YouTube</a>';
       if (p.whatsapp) rHtml += '<a href="https://wa.me/' + soloDigitos(p.whatsapp) + '" target="_blank" class="social-pill">💬 WhatsApp</a>';
-      redes.innerHTML = rHtml || '<span style="color:#888;font-size:14px;">Configurá los enlaces desde el panel Admin -> Logo, Reseña y Redes.</span>';
+      redes.innerHTML = rHtml || '<span style="opacity:0.65;font-size:14px;">Configurá los enlaces desde el panel Admin -> Logo, Reseña y Redes.</span>';
     }
 
     function formatUrl(val, prefix) {
@@ -283,16 +356,16 @@
               </span>
               <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
               <h3 style="margin:6px 0 6px;font-size:22px;">${ev.titulo}</h3>
-              ${ev.director ? `<p style="color:#ddd;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${ev.director}</strong></p>` : ''}
-              ${ev.sinopsis ? `<p style="color:#aaa;font-size:14px;line-height:1.45;margin:0 0 8px;">${ev.sinopsis}</p>` : ''}
+              ${ev.director ? `<p style="opacity:0.9;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${ev.director}</strong></p>` : ''}
+              ${ev.sinopsis ? `<p style="opacity:0.75;font-size:14px;line-height:1.45;margin:0 0 8px;">${ev.sinopsis}</p>` : ''}
               ${linksObra ? `<div class="obra-links">${linksObra}</div>` : ''}
               <div style="margin-top:auto;">
-                <p style="color:#ccc;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
-                ${salaTexto ? `<p style="color:#ccc;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${salaTexto}</strong></p>` : ''}
-                ${dirTexto ? `<p style="color:#ccc;margin:4px 0;font-size:14px;">📍 Dirección: ${dirTexto}</p>` : ''}
-                ${ciudadTexto ? `<p style="color:#ccc;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${ciudadTexto}</p>` : ''}
+                <p style="opacity:0.85;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
+                ${salaTexto ? `<p style="opacity:0.85;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${salaTexto}</strong></p>` : ''}
+                ${dirTexto ? `<p style="opacity:0.85;margin:4px 0;font-size:14px;">📍 Dirección: ${dirTexto}</p>` : ''}
+                ${ciudadTexto ? `<p style="opacity:0.85;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${ciudadTexto}</p>` : ''}
                 ${(salaTexto || dirTexto || ciudadTexto || ev.mapsUrl) ? `<a href="${linkMaps}" target="_blank" class="maps-btn">🗺️ Ver ubicación en Google Maps</a>` : ''}
-                <p style="color:#fbbf24;font-weight:700;font-size:19px;margin:12px 0;">$${ev.precio}</p>
+                <p style="color:var(--accent-color);font-weight:700;font-size:19px;margin:12px 0;">$${ev.precio}</p>
                 ${agotado
                   ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
                   : `<button class="btn" style="width:100%;" onclick="abrirReserva('${ev.id}')">Reservar entradas</button>`
@@ -310,8 +383,8 @@
       cont.innerHTML = lista.map(i => `
         <div class="int-card">
           ${i.foto ? `<img src="${i.foto}" class="int-foto" alt="${i.nombre}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
-          <h3 style="margin:0;color:#fbbf24;font-size:19px;">${i.nombre}</h3>
-          ${i.rol ? `<div style="color:#ddd;font-size:13px;font-weight:600;margin-top:4px;">${i.rol}</div>` : ''}
+          <h3 style="margin:0;color:var(--accent-color);font-size:19px;">${i.nombre}</h3>
+          ${i.rol ? `<div style="opacity:0.9;font-size:13px;font-weight:600;margin-top:4px;">${i.rol}</div>` : ''}
           ${i.cv ? `<div class="cv-text">${i.cv}</div>` : ''}
         </div>
       `).join('');
@@ -324,11 +397,11 @@
         <div class="card">
           <div class="card-body">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="margin:0;color:#fbbf24;font-size:20px;">${o.titulo}</h3>
+              <h3 style="margin:0;color:var(--accent-color);font-size:20px;">${o.titulo}</h3>
               ${o.anio ? `<span class="badge badge-ok">${o.anio}</span>` : ''}
             </div>
-            ${o.director ? `<p style="color:#ddd;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${o.director}</strong></p>` : ''}
-            ${o.sinopsis ? `<p style="color:#bbb;font-size:14px;line-height:1.5;margin:8px 0;">${o.sinopsis}</p>` : ''}
+            ${o.director ? `<p style="opacity:0.9;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${o.director}</strong></p>` : ''}
+            ${o.sinopsis ? `<p style="opacity:0.8;font-size:14px;line-height:1.5;margin:8px 0;">${o.sinopsis}</p>` : ''}
             ${(o.fotos && o.fotos.length) ? `<div class="obra-galeria">${o.fotos.map(f => `<img src="${f}" alt="${o.titulo}" />`).join('')}</div>` : ''}
             ${o.video ? `<video src="${o.video}" controls playsinline class="obra-video"></video>` : ''}
           </div>
