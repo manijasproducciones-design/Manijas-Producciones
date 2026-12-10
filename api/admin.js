@@ -34,14 +34,16 @@ export default async function handler(req, res) {
   try {
     const { action, payload } = req.body || {};
 
-    // Acciones habilitadas para Control de Puerta
+    // Acciones habilitadas para Control de Puerta (solo lectura y validación de ingreso)
     if (action === 'validarQR') {
       const codigo = String(payload.codigo || '').trim().toUpperCase();
       const raw = await redis('GET', 'manijas:reservas');
       const reservas = raw ? JSON.parse(raw) : [];
       const r = reservas.find(x => x.codigo === codigo);
 
-      if (!r) return res.status(404).json({ ok: false, motivo: 'CÓDIGO INEXISTENTE' });
+      if (!r) {
+        return res.status(404).json({ ok: false, motivo: 'CÓDIGO INEXISTENTE' });
+      }
       if (r.ingresado) {
         return res.status(200).json({ ok: false, motivo: 'YA INGRESÓ ANTERIORMENTE', reserva: r });
       }
@@ -90,12 +92,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ eventos: funcionesSeguras, reservas: listadoSeguro });
     }
 
+    // Bloqueo estricto: cualquier acción de edición, rendición o configuración exige clave de Admin
     if (!esAdmin) {
       return res.status(403).json({ error: 'Acceso denegado: perfil exclusivo de control de puerta.' });
     }
 
     if (action === 'getData') {
-      const [evRaw, resRaw, mpAlias, adminWa, perfilRaw, intRaw, archRaw, puertaRaw, gastosRaw, auspRaw, comRaw] = await Promise.all([
+      const [evRaw, resRaw, mpAlias, adminWa, perfilRaw, intRaw, archRaw, puertaRaw, gastosRaw] = await Promise.all([
         redis('GET', 'manijas:eventos'),
         redis('GET', 'manijas:reservas'),
         redis('GET', 'manijas:mp_alias'),
@@ -104,9 +107,7 @@ export default async function handler(req, res) {
         redis('GET', 'manijas:integrantes'),
         redis('GET', 'manijas:archivo'),
         redis('GET', 'manijas:ventas_puerta'),
-        redis('GET', 'manijas:gastos'),
-        redis('GET', 'manijas:auspiciantes'),
-        redis('GET', 'manijas:comentarios')
+        redis('GET', 'manijas:gastos')
       ]);
       return res.status(200).json({
         eventos: evRaw ? JSON.parse(evRaw) : [],
@@ -117,9 +118,7 @@ export default async function handler(req, res) {
         integrantes: intRaw ? JSON.parse(intRaw) : [],
         archivo: archRaw ? JSON.parse(archRaw) : [],
         ventasPuerta: puertaRaw ? JSON.parse(puertaRaw) : [],
-        gastos: gastosRaw ? JSON.parse(gastosRaw) : [],
-        auspiciantes: auspRaw ? JSON.parse(auspRaw) : [],
-        comentarios: comRaw ? JSON.parse(comRaw) : []
+        gastos: gastosRaw ? JSON.parse(gastosRaw) : []
       });
     }
 
@@ -137,106 +136,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, perfil: actualizado });
     }
 
-    // --- AUSPICIANTES ---
-    if (action === 'addAuspiciante') {
-      const raw = await redis('GET', 'manijas:auspiciantes');
-      const lista = raw ? JSON.parse(raw) : [];
-      lista.push({
-        id: 'aus_' + Date.now(),
-        nombre: payload.nombre || '',
-        logo: payload.logo || '',
-        whatsapp: payload.whatsapp || '',
-        web: payload.web || '',
-        instagram: payload.instagram || ''
-      });
-      await redis('SET', 'manijas:auspiciantes', JSON.stringify(lista));
-      return res.status(200).json({ ok: true, auspiciantes: lista });
-    }
-
-    if (action === 'updateAuspiciante') {
-      const raw = await redis('GET', 'manijas:auspiciantes');
-      const lista = raw ? JSON.parse(raw) : [];
-      const idx = lista.findIndex(a => a.id === payload.id);
-      if (idx === -1) return res.status(404).json({ error: 'Auspiciante no encontrado' });
-      lista[idx] = {
-        ...lista[idx],
-        nombre: payload.nombre !== undefined ? payload.nombre : lista[idx].nombre,
-        logo: payload.logo !== undefined ? payload.logo : lista[idx].logo,
-        whatsapp: payload.whatsapp !== undefined ? payload.whatsapp : lista[idx].whatsapp,
-        web: payload.web !== undefined ? payload.web : lista[idx].web,
-        instagram: payload.instagram !== undefined ? payload.instagram : lista[idx].instagram
-      };
-      await redis('SET', 'manijas:auspiciantes', JSON.stringify(lista));
-      return res.status(200).json({ ok: true, auspiciantes: lista });
-    }
-
-    if (action === 'deleteAuspiciante') {
-      const raw = await redis('GET', 'manijas:auspiciantes');
-      const lista = raw ? JSON.parse(raw) : [];
-      const filtrada = lista.filter(a => a.id !== payload.id);
-      await redis('SET', 'manijas:auspiciantes', JSON.stringify(filtrada));
-      return res.status(200).json({ ok: true, auspiciantes: filtrada });
-    }
-
-    // --- PASAR FUNCIÓN VENCIDA A ESPECTÁCULOS PRODUCIDOS ---
-    if (action === 'pasarAProducidos') {
-      const [evRaw, archRaw, comRaw] = await Promise.all([
-        redis('GET', 'manijas:eventos'),
-        redis('GET', 'manijas:archivo'),
-        redis('GET', 'manijas:comentarios')
-      ]);
-      const eventos = evRaw ? JSON.parse(evRaw) : [];
-      const archivo = archRaw ? JSON.parse(archRaw) : [];
-      const comentarios = comRaw ? JSON.parse(comRaw) : [];
-
-      const ev = eventos.find(e => e.id === payload.id);
-      if (!ev) return res.status(404).json({ error: 'Función no encontrada' });
-
-      const nuevoId = 'arc_' + Date.now();
-      const anio = ev.fecha ? String(ev.fecha).slice(0, 4) : String(new Date().getFullYear());
-      archivo.unshift({
-        id: nuevoId,
-        titulo: ev.titulo || '',
-        anio,
-        director: ev.director || '',
-        sinopsis: ev.sinopsis || '',
-        fotos: ev.afiche ? [ev.afiche] : [],
-        video: ''
-      });
-
-      // Migra los comentarios que tenía la función al espectáculo producido
-      comentarios.forEach(c => {
-        if (c.obraId === ev.id) c.obraId = nuevoId;
-      });
-
-      const eventosRestantes = eventos.filter(e => e.id !== payload.id);
-      await Promise.all([
-        redis('SET', 'manijas:eventos', JSON.stringify(eventosRestantes)),
-        redis('SET', 'manijas:archivo', JSON.stringify(archivo)),
-        redis('SET', 'manijas:comentarios', JSON.stringify(comentarios))
-      ]);
-
-      return res.status(200).json({ ok: true, eventos: eventosRestantes, archivo });
-    }
-
-    if (action === 'ignorarVencida') {
-      const raw = await redis('GET', 'manijas:eventos');
-      const eventos = raw ? JSON.parse(raw) : [];
-      const ev = eventos.find(e => e.id === payload.id);
-      if (ev) ev.avisoVencidaIgnorado = true;
-      await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
-      return res.status(200).json({ ok: true });
-    }
-
-    if (action === 'deleteComentario') {
-      const raw = await redis('GET', 'manijas:comentarios');
-      const lista = raw ? JSON.parse(raw) : [];
-      const filtrada = lista.filter(c => c.id !== payload.id);
-      await redis('SET', 'manijas:comentarios', JSON.stringify(filtrada));
-      return res.status(200).json({ ok: true });
-    }
-
-    // --- INTEGRANTES ---
     if (action === 'addIntegrante') {
       const raw = await redis('GET', 'manijas:integrantes');
       const lista = raw ? JSON.parse(raw) : [];
@@ -282,7 +181,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, integrantes: filtrada });
     }
 
-    // --- ESPECTÁCULOS PRODUCIDOS ---
     if (action === 'addArchivo') {
       const raw = await redis('GET', 'manijas:archivo');
       const lista = raw ? JSON.parse(raw) : [];
@@ -307,7 +205,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, archivo: filtrada });
     }
 
-    // --- FUNCIONES EN CARTELERA ---
     if (action === 'createEvento') {
       const raw = await redis('GET', 'manijas:eventos');
       const eventos = raw ? JSON.parse(raw) : [];
@@ -363,8 +260,7 @@ export default async function handler(req, res) {
         lugar: payload.sala !== undefined ? payload.sala : eventos[idx].lugar,
         precio: payload.precio !== undefined ? Number(payload.precio) : eventos[idx].precio,
         cupo: payload.cupo !== undefined ? Number(payload.cupo) : eventos[idx].cupo,
-        afiche: payload.afiche !== undefined ? payload.afiche : eventos[idx].afiche,
-        avisoVencidaIgnorado: false
+        afiche: payload.afiche !== undefined ? payload.afiche : eventos[idx].afiche
       };
       await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
       return res.status(200).json({ ok: true, eventos });
@@ -387,7 +283,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, eventos: filtrados });
     }
 
-    // --- RESERVAS Y CAJA ---
     if (action === 'marcarPagado') {
       const raw = await redis('GET', 'manijas:reservas');
       const reservas = raw ? JSON.parse(raw) : [];
