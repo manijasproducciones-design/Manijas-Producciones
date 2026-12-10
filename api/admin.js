@@ -1,13 +1,7 @@
-import { Redis } from '@upstash/redis';
-
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN,
-});
+import { redis, checkAdminAuth } from './_redis.js';
 
 export default async function handler(req, res) {
-  const auth = req.headers['x-admin-password'];
-  if (!auth || auth.trim() !== 'manijas2026') {
+  if (!checkAdminAuth(req)) {
     return res.status(401).json({ error: 'Contraseña incorrecta' });
   }
 
@@ -21,6 +15,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const { action, evento, id } = req.body;
       let eventos = (await redis.get('manijas:eventos')) || [];
+      let reservas = (await redis.get('manijas:reservas')) || [];
 
       if (action === 'crear_evento') {
         const nuevo = {
@@ -29,8 +24,8 @@ export default async function handler(req, res) {
           fecha: evento.fecha,
           hora: evento.hora,
           lugar: evento.lugar,
-          precio: Number(evento.precio),
-          cupo: Number(evento.cupo),
+          precio: Number(evento.precio || 0),
+          cupo: Number(evento.cupo || 0),
           vendidas: 0,
         };
         eventos.push(nuevo);
@@ -50,6 +45,37 @@ export default async function handler(req, res) {
         eventos = eventos.filter((e) => e.id !== id);
         await redis.set('manijas:eventos', eventos);
         return res.status(200).json({ ok: true, eventos });
+      }
+
+      if (action === 'confirmar_pago') {
+        reservas = reservas.map((r) =>
+          r.id === id ? { ...r, estado: 'Pagada' } : r
+        );
+        await redis.set('manijas:reservas', reservas);
+        return res.status(200).json({ ok: true, reservas });
+      }
+
+      if (action === 'validar_acceso') {
+        reservas = reservas.map((r) =>
+          r.id === id ? { ...r, ingresado: true, estado: 'Ingresado' } : r
+        );
+        await redis.set('manijas:reservas', reservas);
+        return res.status(200).json({ ok: true, reservas });
+      }
+
+      if (action === 'eliminar_reserva') {
+        const target = reservas.find((r) => r.id === id);
+        if (target) {
+          eventos = eventos.map((e) =>
+            e.id === target.eventoId
+              ? { ...e, vendidas: Math.max(0, Number(e.vendidas || 0) - Number(target.cantidad || 1)) }
+              : e
+          );
+          await redis.set('manijas:eventos', eventos);
+        }
+        reservas = reservas.filter((r) => r.id !== id);
+        await redis.set('manijas:reservas', reservas);
+        return res.status(200).json({ ok: true, eventos, reservas });
       }
     }
 
