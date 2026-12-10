@@ -35,10 +35,17 @@
     .sec-inner { max-width: 1040px; margin: 0 auto; padding: 44px 20px; }
 
     .hero-band { width: 100%; }
-    .hero { text-align: center; padding: 68px 20px 52px; max-width: 840px; margin: 0 auto; }
+    .hero { text-align: center; padding: 68px 20px 52px; max-width: 920px; margin: 0 auto; }
     .hero-logo { max-height: 110px; max-width: 240px; object-fit: contain; margin: 0 auto 18px; display: none; border-radius: 12px; }
     .hero h1 { font-size: 42px; margin: 0 0 14px; line-height: 1.15; }
     .hero p { opacity: 0.85; font-size: 17px; margin: 0 0 26px; line-height: 1.5; }
+
+    .hero-sponsors { margin-top: 42px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.14); }
+    .hero-sponsors-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--accent-color); opacity: 0.9; margin-bottom: 16px; font-weight: 700; }
+    .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; }
+    .sponsor-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 20px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
+    .sponsor-item:hover { transform: translateY(-2px); border-color: var(--accent-color); background: rgba(255,255,255,0.09); }
+    .sponsor-item img { max-height: 68px; max-width: 165px; object-fit: contain; display: block; }
 
     .btn { background: var(--btn-color); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; transition: filter 0.15s; }
     .btn:hover { filter: brightness(0.88); }
@@ -78,11 +85,6 @@
     .social-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
     .social-pill { background: var(--card-color); border: 1px solid rgba(255,255,255,0.2); color: inherit; padding: 10px 18px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
 
-    .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px; }
-    .sponsor-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 22px; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s, border-color 0.2s; }
-    .sponsor-item:hover { transform: translateY(-2px); border-color: var(--accent-color); }
-    .sponsor-item img { max-height: 68px; max-width: 165px; object-fit: contain; display: block; }
-
     footer { text-align: center; padding: 32px 20px; opacity: 0.65; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
@@ -92,6 +94,9 @@
     #qrcode { background: #fff; padding: 12px; display: inline-block; border-radius: 8px; margin: 12px 0; }
     .aviso-box { background: #261b0d; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; line-height: 1.5; color: #fde68a; margin-bottom: 12px; }
     .aviso-box div + div { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(245, 158, 11, 0.25); }
+
+    .sp-modal-logo { max-height: 90px; max-width: 210px; object-fit: contain; background: #fff; padding: 10px 16px; border-radius: 10px; margin: 12px auto 16px; display: block; }
+    .sp-info-row { background: #222; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-align: left; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -116,6 +121,12 @@
       <h1 id="heroTitle">Teatro independiente, cuerpo y escena viva</h1>
       <p id="heroSub">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
       <a id="heroBtn" href="#funciones" class="btn">Ver próximas funciones</a>
+
+      <!-- AUSPICIANTES EN PORTADA PRINCIPAL -->
+      <div id="auspiciantes-section" class="hero-sponsors" style="display:none;">
+        <div class="hero-sponsors-label">Acompañan este proyecto</div>
+        <div id="sponsors-grid" class="sponsors-grid"></div>
+      </div>
     </section>
   </div>
 
@@ -173,18 +184,22 @@
     </section>
   </div>
 
-  <!-- AUSPICIANTES -->
-  <div id="auspiciantes-section" class="sec-band" style="display:none;">
-    <section class="sec-inner" style="text-align:center;">
-      <h2 class="sec-title" style="font-size:22px;margin-bottom:6px;">Acompañan este proyecto</h2>
-      <p class="sec-sub" style="margin-bottom:24px;">Auspiciantes y espacios que apoyan la producción teatral independiente.</p>
-      <div id="sponsors-grid" class="sponsors-grid"></div>
-    </section>
-  </div>
-
   <footer>
     © 2026 Manijas Producciones · Teatro Independiente
   </footer>
+
+  <!-- MODAL DE DETALLE DE AUSPICIANTES (AL HACER CLIC EN LOGO) -->
+  <div id="modalSponsor" class="modal-bg" onclick="if(event.target===this) cerrarModalSponsor()">
+    <div class="modal" style="max-width:440px;text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aaa;">Auspiciante</span>
+        <button onclick="cerrarModalSponsor()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+      </div>
+      <img id="spModalLogo" class="sp-modal-logo" alt="Logo auspiciante" />
+      <h3 id="spModalNombre" style="margin:0 0 14px;color:var(--accent-color);font-size:22px;"></h3>
+      <div id="spModalDetalle"></div>
+    </div>
+  </div>
 
   <!-- MODAL DE RESERVA -->
   <div id="modalReserva" class="modal-bg">
@@ -247,6 +262,7 @@
   <script>
     let eventosList = [];
     let integrantesList = [];
+    let sponsorsList = [];
     let eventoActual = null;
     let seccionesCfg = {};
 
@@ -403,21 +419,73 @@
       if (!sec || !grid) return;
       try {
         const res = await fetch('/api/sponsors');
-        const sponsors = await res.json();
-        if (!Array.isArray(sponsors) || !sponsors.length) {
+        const data = await res.json();
+        sponsorsList = Array.isArray(data) ? data : [];
+        if (!sponsorsList.length) {
           sec.style.display = 'none';
           return;
         }
         sec.style.display = 'block';
-        grid.innerHTML = sponsors.map(s => {
-          const inner = `<div class="sponsor-item"><img src="${s.logoUrl}" alt="${s.nombre}" title="${s.nombre}" /></div>`;
-          return s.link
-            ? `<a href="${formatUrl(s.link, '')}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${inner}</a>`
-            : inner;
-        }).join('');
+        grid.innerHTML = sponsorsList.map((s, idx) => `
+          <button type="button" class="sponsor-item" onclick="abrirModalSponsor(${idx})" title="Ver contacto de ${s.nombre}">
+            <img src="${s.logoUrl}" alt="${s.nombre}" />
+          </button>
+        `).join('');
       } catch (e) {
         sec.style.display = 'none';
       }
+    }
+
+    function abrirModalSponsor(idx) {
+      const sp = sponsorsList[idx];
+      if (!sp) return;
+
+      document.getElementById('spModalLogo').src = sp.logoUrl;
+      document.getElementById('spModalNombre').textContent = sp.nombre;
+
+      const waLimpio = soloDigitos(sp.whatsapp);
+      let html = '';
+
+      if (sp.direccion) {
+        const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(sp.direccion);
+        html += `
+          <div class="sp-info-row">
+            <div style="font-size:12px;color:#aaa;margin-bottom:4px;">📍 Dirección postal</div>
+            <div style="font-weight:600;margin-bottom:8px;">${sp.direccion}</div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="maps-btn" style="margin-top:0;">🗺️ Ver en Google Maps</a>
+          </div>
+        `;
+      }
+
+      if (waLimpio) {
+        const textoHola = encodeURIComponent(`Hola ${sp.nombre}! Vi su auspicio en Manijas Producciones.`);
+        html += `
+          <div class="sp-info-row">
+            <div style="font-size:12px;color:#aaa;margin-bottom:4px;">📱 WhatsApp</div>
+            <div style="font-weight:600;margin-bottom:8px;">+${waLimpio}</div>
+            <a href="https://wa.me/${waLimpio}?text=${textoHola}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:0;">💬 Contactar por WhatsApp</a>
+          </div>
+        `;
+      }
+
+      if (sp.link) {
+        html += `
+          <div class="sp-info-row" style="text-align:center;">
+            <a href="${formatUrl(sp.link, '')}" target="_blank" rel="noopener noreferrer" class="btn" style="width:100%;">🌐 Visitar web / red social</a>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = '<p style="color:#aaa;font-size:14px;">Auspiciante oficial de Manijas Producciones.</p>';
+      }
+
+      document.getElementById('spModalDetalle').innerHTML = html;
+      document.getElementById('modalSponsor').style.display = 'flex';
+    }
+
+    function cerrarModalSponsor() {
+      document.getElementById('modalSponsor').style.display = 'none';
     }
 
     function renderPerfil(p) {
