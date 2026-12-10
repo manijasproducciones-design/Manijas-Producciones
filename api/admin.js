@@ -164,6 +164,37 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, eventos });
     }
 
+    if (action === 'updateEvento') {
+      const raw = await redis('GET', 'manijas:eventos');
+      const eventos = raw ? JSON.parse(raw) : [];
+      const idx = eventos.findIndex(e => e.id === payload.id);
+      if (idx === -1) return res.status(404).json({ error: 'Función no encontrada' });
+
+      eventos[idx] = {
+        ...eventos[idx],
+        grupo: payload.grupo || eventos[idx].grupo,
+        titulo: payload.titulo || eventos[idx].titulo,
+        director: payload.director !== undefined ? payload.director : eventos[idx].director,
+        sinopsis: payload.sinopsis !== undefined ? payload.sinopsis : eventos[idx].sinopsis,
+        web: payload.web !== undefined ? payload.web : eventos[idx].web,
+        instagram: payload.instagram !== undefined ? payload.instagram : eventos[idx].instagram,
+        facebook: payload.facebook !== undefined ? payload.facebook : eventos[idx].facebook,
+        alternativa: payload.alternativa !== undefined ? payload.alternativa : eventos[idx].alternativa,
+        fecha: payload.fecha || eventos[idx].fecha,
+        hora: payload.hora || eventos[idx].hora,
+        sala: payload.sala !== undefined ? payload.sala : eventos[idx].sala,
+        direccion: payload.direccion !== undefined ? payload.direccion : eventos[idx].direccion,
+        ciudad: payload.ciudad !== undefined ? payload.ciudad : eventos[idx].ciudad,
+        mapsUrl: payload.mapsUrl !== undefined ? payload.mapsUrl : eventos[idx].mapsUrl,
+        lugar: payload.sala !== undefined ? payload.sala : eventos[idx].lugar,
+        precio: payload.precio !== undefined ? Number(payload.precio) : eventos[idx].precio,
+        cupo: payload.cupo !== undefined ? Number(payload.cupo) : eventos[idx].cupo,
+        afiche: payload.afiche !== undefined ? payload.afiche : eventos[idx].afiche
+      };
+      await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+      return res.status(200).json({ ok: true, eventos });
+    }
+
     if (action === 'updateCupo') {
       const raw = await redis('GET', 'manijas:eventos');
       const eventos = raw ? JSON.parse(raw) : [];
@@ -187,6 +218,26 @@ export default async function handler(req, res) {
       const r = reservas.find(x => x.codigo === payload.codigo);
       if (r) r.estadoPago = 'pagado';
       await redis('SET', 'manijas:reservas', JSON.stringify(reservas));
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'deleteReserva') {
+      const [resRaw, evRaw] = await Promise.all([
+        redis('GET', 'manijas:reservas'),
+        redis('GET', 'manijas:eventos')
+      ]);
+      const reservas = resRaw ? JSON.parse(resRaw) : [];
+      const eventos = evRaw ? JSON.parse(evRaw) : [];
+      const target = reservas.find(x => x.codigo === payload.codigo);
+      if (target) {
+        const ev = eventos.find(e => e.id === target.eventoId);
+        if (ev) {
+          ev.vendidas = Math.max(0, Number(ev.vendidas || 0) - Number(target.cantidad || 0));
+          await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+        }
+        const filtradas = reservas.filter(x => x.codigo !== payload.codigo);
+        await redis('SET', 'manijas:reservas', JSON.stringify(filtradas));
+      }
       return res.status(200).json({ ok: true });
     }
 
