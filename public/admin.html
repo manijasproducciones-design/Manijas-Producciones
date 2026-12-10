@@ -9,7 +9,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0d0d0d; color: #f5f5f5; margin: 0; padding: 20px; }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     .login-box { max-width: 400px; margin: 100px auto; background: #181818; padding: 32px; border-radius: 12px; border: 1px solid #2a2a2a; }
     h1, h2, h3 { color: #fbbf24; margin-top: 0; }
     input, textarea, select, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; font-size: 14px; }
@@ -19,6 +19,8 @@
     button:hover { background: #b91c1c; }
     .btn-sec { background: #333; width: auto; padding: 8px 12px; font-size: 13px; margin-top: 0; }
     .btn-ok { background: #15803d; width: auto; padding: 10px 16px; font-size: 14px; margin-top: 0; }
+    .btn-save { background: #2563eb; width: auto; padding: 9px 16px; font-size: 13px; margin-top: 0; }
+    .btn-save:hover { background: #1d4ed8; }
     .btn-excel { background: #16a34a; width: auto; padding: 9px 16px; font-size: 13px; margin-top: 0; }
     .btn-excel:hover { background: #15803d; }
     .btn-cam { background: #2563eb; margin-top: 10px; }
@@ -37,7 +39,7 @@
     #reader { width: 100%; max-width: 420px; margin: 14px auto 0; border-radius: 10px; overflow: hidden; }
     .thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #444; }
     .resumen-box { background: #121212; border: 1px solid #333; border-radius: 10px; padding: 16px; margin-top: 14px; }
-    .resumen-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 15px; }
+    .resumen-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 15px; gap: 12px; }
     .resumen-row:last-child { border-bottom: none; }
     .highlight-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
     .split-card { background: #1f1f1f; border: 1px solid #fbbf24; border-radius: 10px; padding: 16px; text-align: center; }
@@ -69,6 +71,7 @@
       <button class="tab" onclick="verTab('integrantes', this)">5. Integrantes y CV</button>
       <button class="tab" onclick="verTab('archivo', this)">6. Espectáculos Producidos</button>
       <button class="tab" onclick="verTab('rendiciones', this)">7. Rendiciones</button>
+      <button class="tab" onclick="verTab('historial', this)">8. Historial de Rendiciones</button>
     </div>
 
     <div id="statusMsg" class="err"></div>
@@ -195,8 +198,12 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
           <h3 style="margin:0;">Rendición de Bordereaux y Liquidación</h3>
-          <button class="btn-excel" onclick="descargarExcelRendicion()">📥 Descargar Rendición en Excel (.xlsx)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-save" onclick="guardarRendicionHistorial()">💾 Guardar en Historial</button>
+            <button class="btn-excel" onclick="descargarExcelRendicion(rendicionActual)">📥 Descargar Excel (.xlsx)</button>
+          </div>
         </div>
+        <div id="rendGuardadoMsg" class="ok"></div>
 
         <label>Seleccionar función a rendir</label>
         <select id="rendEventoSelect" onchange="alCambiarEventoRendicion()"></select>
@@ -215,15 +222,15 @@
         <div class="resumen-box">
           <div class="resumen-row">
             <span>Entradas vendidas por sistema / reserva (<strong id="rendWebCant">0</strong>):</span>
-            <strong id="rendWebMonto">$0</strong>
+            <strong id="rendWebMonto">$0,00</strong>
           </div>
           <div class="resumen-row">
             <span>Entradas vendidas en puerta sin reserva (<strong id="rendPuertaCantLbl">0</strong>):</span>
-            <strong id="rendPuertaMonto">$0</strong>
+            <strong id="rendPuertaMonto">$0,00</strong>
           </div>
           <div class="resumen-row" style="color:#4ade80;font-size:17px;">
             <span><strong>RECAUDACIÓN TOTAL POR VENTA DE ENTRADAS:</strong></span>
-            <strong id="rendRecaudacionTotal">$0</strong>
+            <strong id="rendRecaudacionTotal">$0,00</strong>
           </div>
         </div>
 
@@ -254,31 +261,41 @@
         <div class="resumen-box">
           <div class="resumen-row" style="color:#f87171;">
             <span>Total Gastos y Derechos (Gastos generales + SADAIC + ARGENTORES + EDECAPIF):</span>
-            <strong id="rendTotalGastos">$0</strong>
+            <strong id="rendTotalGastos">$0,00</strong>
           </div>
           <div class="resumen-row" style="font-size:17px;color:#fbbf24;">
             <span><strong>RESULTADO NETO A REPARTIR:</strong></span>
-            <strong id="rendNeto">$0</strong>
+            <strong id="rendNeto">$0,00</strong>
           </div>
 
           <div class="highlight-box">
             <div class="split-card">
               <div style="font-size:13px;color:#bbb;">70% PRODUCTORA (Manijas Producciones)</div>
-              <div id="rendProductora70" style="font-size:26px;font-weight:800;color:#4ade80;margin-top:6px;">$0</div>
+              <div id="rendProductora70" style="font-size:26px;font-weight:800;color:#4ade80;margin-top:6px;">$0,00</div>
             </div>
             <div class="split-card" style="border-color:#60a5fa;">
               <div style="font-size:13px;color:#bbb;">30% SALA</div>
-              <div id="rendSala30" style="font-size:26px;font-weight:800;color:#60a5fa;margin-top:6px;">$0</div>
+              <div id="rendSala30" style="font-size:26px;font-weight:800;color:#60a5fa;margin-top:6px;">$0,00</div>
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- TAB 8: HISTORIAL DE RENDICIONES -->
+    <div id="tab-historial" class="hidden">
+      <div class="card">
+        <h3>Historial de Rendiciones Guardadas</h3>
+        <label>Filtrar por espectáculo</label>
+        <select id="histFiltroObra" onchange="renderHistorialRendiciones()"></select>
+      </div>
+      <div id="listaHistorialRendiciones"></div>
+    </div>
   </div>
 
   <script>
     let ADMIN_PASS = sessionStorage.getItem('manijas_pass') || '';
-    let datosCache = { eventos: [], reservas: [], perfil: {}, integrantes: [], archivo: [] };
+    let datosCache = { eventos: [], reservas: [], perfil: {}, integrantes: [], archivo: [], rendiciones: [] };
     let html5QrCode = null;
     let camaraActiva = false;
     let rendicionActual = {};
@@ -310,12 +327,14 @@
         }
         status.textContent = '';
         datosCache = data;
+        if (!datosCache.rendiciones) datosCache.rendiciones = [];
         renderEventos();
         renderReservas();
         cargarFormPerfil();
         renderIntegrantesAdmin();
         renderArchivoAdmin();
         inicializarRendiciones();
+        inicializarHistorialFiltro();
       } catch (e) {
         status.textContent = 'Error de conexión: ' + e.message;
       }
@@ -325,22 +344,35 @@
       return '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function limpiarCamposRendicion() {
+      document.getElementById('rendPuertaCant').value = 0;
+      document.getElementById('rendPuertaPrecio').value = 0;
+      document.getElementById('rendGastosConcepto').value = '';
+      document.getElementById('rendGastosMonto').value = 0;
+      document.getElementById('rendSadaic').value = 0;
+      document.getElementById('rendArgentores').value = 0;
+      document.getElementById('rendEdecapif').value = 0;
+    }
+
     // --- RENDICIONES ---
     function inicializarRendiciones() {
       const sel = document.getElementById('rendEventoSelect');
       const evs = datosCache.eventos || [];
-      let opts = '<option value="TODOS">Todas las funciones acumuladas</option>';
+      let opts = '<option value="TODOS">Todas las funciones activas en cartelera</option>';
       evs.forEach(ev => {
         opts += `<option value="${ev.id}">${ev.titulo} — ${ev.fecha} (${ev.hora}hs) · ${ev.lugar}</option>`;
       });
       sel.innerHTML = opts;
       if (evs.length > 0) {
         sel.value = evs[0].id;
+      } else {
+        sel.value = 'TODOS';
       }
       alCambiarEventoRendicion();
     }
 
     function alCambiarEventoRendicion() {
+      limpiarCamposRendicion();
       const id = document.getElementById('rendEventoSelect').value;
       const ev = (datosCache.eventos || []).find(e => e.id === id);
       if (ev) {
@@ -351,8 +383,13 @@
 
     function recalcularRendicion() {
       const id = document.getElementById('rendEventoSelect').value;
+      const evs = datosCache.eventos || [];
+      const activeIds = new Set(evs.map(e => e.id));
       const reservas = datosCache.reservas || [];
-      const filtradas = id === 'TODOS' ? reservas : reservas.filter(r => r.eventoId === id);
+
+      const filtradas = id === 'TODOS'
+        ? reservas.filter(r => activeIds.has(r.eventoId))
+        : reservas.filter(r => r.eventoId === id);
 
       let webCant = 0;
       let webMonto = 0;
@@ -391,9 +428,12 @@
       document.getElementById('rendSala30').textContent = formatoPesos(sala30);
 
       const sel = document.getElementById('rendEventoSelect');
-      const funcionNombre = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Todas';
+      const evObj = evs.find(e => e.id === id);
+      const obraTitulo = evObj ? evObj.titulo : 'Todas las funciones';
+      const funcionNombre = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Todas las funciones';
 
       rendicionActual = {
+        obraTitulo,
         funcionNombre,
         webCant,
         webMonto,
@@ -414,13 +454,37 @@
       };
     }
 
-    function descargarExcelRendicion() {
+    async function guardarRendicionHistorial() {
       recalcularRendicion();
-      const r = rendicionActual;
+      const msg = document.getElementById('rendGuardadoMsg');
+      msg.textContent = '';
+
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'guardar_rendicion', rendicion: rendicionActual })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert('Error al guardar: ' + (data.error || res.status));
+        return;
+      }
+      datosCache.rendiciones = data.rendiciones || [];
+      inicializarHistorialFiltro();
+      msg.textContent = '✅ Rendición guardada en la solapa 8. Historial de Rendiciones.';
+      setTimeout(() => { msg.textContent = ''; }, 4500);
+    }
+
+    function descargarExcelRendicion(r) {
+      if (!r || !r.funcionNombre) {
+        recalcularRendicion();
+        r = rendicionActual;
+      }
       const rows = [
         ['RENDICIÓN DE BORDEREAUX — MANIJAS PRODUCCIONES', ''],
+        ['Espectáculo:', r.obraTitulo || r.funcionNombre],
         ['Función:', r.funcionNombre],
-        ['Fecha de emisión:', new Date().toLocaleDateString('es-AR')],
+        ['Fecha de emisión:', r.fechaGuardado || new Date().toLocaleDateString('es-AR')],
         ['', ''],
         ['1. INGRESOS POR VENTA DE ENTRADAS', 'MONTO ($)'],
         ['Entradas vendidas por sistema / reserva (' + r.webCant + ' entradas)', r.webMonto],
@@ -446,7 +510,86 @@
       XLSX.utils.book_append_sheet(libro, hoja, 'Rendicion');
 
       const hoy = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(libro, 'Rendicion_Manijas_Producciones_' + hoy + '.xlsx');
+      const nombreLimpio = (r.obraTitulo || 'Manijas').replace(/[^a-zA-Z0-9_-]/g, '_');
+      XLSX.writeFile(libro, 'Rendicion_' + nombreLimpio + '_' + hoy + '.xlsx');
+    }
+
+    // --- HISTORIAL DE RENDICIONES ---
+    function inicializarHistorialFiltro() {
+      const sel = document.getElementById('histFiltroObra');
+      const lista = datosCache.rendiciones || [];
+      const obrasUnicas = Array.from(new Set(lista.map(r => r.obraTitulo).filter(Boolean)));
+      let opts = '<option value="TODAS">Todos los espectáculos (' + lista.length + ')</option>';
+      obrasUnicas.forEach(titulo => {
+        opts += `<option value="${titulo}">${titulo}</option>`;
+      });
+      sel.innerHTML = opts;
+      renderHistorialRendiciones();
+    }
+
+    function renderHistorialRendiciones() {
+      const cont = document.getElementById('listaHistorialRendiciones');
+      const filtro = document.getElementById('histFiltroObra').value;
+      const lista = (datosCache.rendiciones || []).filter(r =>
+        filtro === 'TODAS' || r.obraTitulo === filtro
+      );
+
+      if (!lista.length) {
+        cont.innerHTML = '<div class="card" style="color:#aaa;">No hay rendiciones guardadas para este espectáculo todavía.</div>';
+        return;
+      }
+
+      cont.innerHTML = lista.map((r, idx) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2a2a2a;padding-bottom:12px;">
+            <div>
+              <strong style="font-size:18px;color:#fbbf24;">${r.obraTitulo || 'Espectáculo'}</strong><br/>
+              <span style="color:#bbb;font-size:13px;">${r.funcionNombre} · Guardada el ${r.fechaGuardado || '-'}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-excel" onclick="descargarExcelHistorial('${r.id}')">📥 Descargar Excel (.xlsx)</button>
+              <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarRendicionHistorial('${r.id}')">Borrar</button>
+            </div>
+          </div>
+
+          <div class="resumen-box" style="margin-top:12px;">
+            <div class="resumen-row">
+              <span>Entradas sistema (${r.webCant}) + Puerta (${r.puertaCant}) = <strong>${r.totalEntradas} entradas</strong></span>
+              <strong style="color:#4ade80;">Recaudación Total: ${formatoPesos(r.recaudacionTotal)}</strong>
+            </div>
+            <div class="resumen-row" style="font-size:13px;color:#ccc;">
+              <span>Gastos grales (${r.gastosConcepto}): ${formatoPesos(r.gastosMonto)} · SADAIC: ${formatoPesos(r.sadaic)} · ARGENTORES: ${formatoPesos(r.argentores)} · EDECAPIF: ${formatoPesos(r.edecapif)}</span>
+              <strong style="color:#f87171;">Total Gastos: ${formatoPesos(r.totalGastos)}</strong>
+            </div>
+            <div class="resumen-row" style="font-size:15px;">
+              <span>Resultado Neto: <strong style="color:#fbbf24;">${formatoPesos(r.neto)}</strong></span>
+              <span>
+                <strong style="color:#4ade80;">70% Productora: ${formatoPesos(r.productora70)}</strong> ·
+                <strong style="color:#60a5fa;">30% Sala: ${formatoPesos(r.sala30)}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function descargarExcelHistorial(id) {
+      const r = (datosCache.rendiciones || []).find(x => x.id === id);
+      if (r) descargarExcelRendicion(r);
+    }
+
+    async function eliminarRendicionHistorial(id) {
+      if (!confirm('¿Eliminar esta rendición del historial?')) return;
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
+        body: JSON.stringify({ action: 'eliminar_rendicion', id })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        datosCache.rendiciones = data.rendiciones || [];
+        inicializarHistorialFiltro();
+      }
     }
 
     // --- EXCEL COMPRADORES ---
@@ -625,14 +768,20 @@
     }
 
     async function eliminarEvento(id) {
-      if (!confirm('¿Eliminar esta función?')) return;
+      if (!confirm('¿Eliminar esta función de cartelera? Se reiniciará su rendición actual a $0.')) return;
       const res = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS },
         body: JSON.stringify({ action: 'eliminar_evento', id })
       });
       const data = await res.json();
-      if (res.ok) { datosCache.eventos = data.eventos; renderEventos(); inicializarRendiciones(); }
+      if (res.ok) {
+        datosCache.eventos = data.eventos || [];
+        if (data.reservas) datosCache.reservas = data.reservas;
+        renderEventos();
+        renderReservas();
+        inicializarRendiciones();
+      }
     }
 
     function cargarFormPerfil() {
@@ -944,11 +1093,12 @@
 
     async function verTab(nombre, btn) {
       await detenerCamara();
-      ['eventos', 'reservas', 'acceso', 'compania', 'integrantes', 'archivo', 'rendiciones'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      ['eventos', 'reservas', 'acceso', 'compania', 'integrantes', 'archivo', 'rendiciones', 'historial'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
       document.getElementById('tab-' + nombre).classList.remove('hidden');
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       if (nombre === 'rendiciones') recalcularRendicion();
+      if (nombre === 'historial') renderHistorialRendiciones();
     }
 
     function salir() {
