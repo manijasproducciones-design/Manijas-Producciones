@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Administración · Manijas Producciones</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0d0d0d; color: #f5f5f5; margin: 0; padding: 20px; }
@@ -15,7 +16,9 @@
     button { background: #dc2626; color: #fff; font-weight: 700; border: none; cursor: pointer; }
     button:hover { background: #b91c1c; }
     .btn-sec { background: #333; width: auto; padding: 8px 12px; font-size: 13px; margin-top: 0; }
-    .btn-ok { background: #15803d; width: auto; padding: 8px 12px; font-size: 13px; margin-top: 0; }
+    .btn-ok { background: #15803d; width: auto; padding: 10px 16px; font-size: 14px; margin-top: 0; }
+    .btn-cam { background: #2563eb; margin-top: 10px; }
+    .btn-cam:hover { background: #1d4ed8; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #2a2a2a; padding-bottom: 12px; flex-wrap: wrap; }
     .tab { width: auto; background: #1f1f1f; color: #ccc; padding: 10px 18px; margin-top: 0; }
     .tab.active { background: #fbbf24; color: #000; }
@@ -26,6 +29,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid #2a2a2a; }
     th { color: #fbbf24; }
+    #reader { width: 100%; max-width: 420px; margin: 14px auto 0; border-radius: 10px; overflow: hidden; }
   </style>
 </head>
 <body>
@@ -79,8 +83,13 @@
 
     <div id="tab-acceso" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Validación en puerta</h3>
-        <input id="codigoAcceso" placeholder="Código QR (ej: MNJ-...) o nombre del espectador" oninput="filtrarAcceso()" />
+        <h3 style="margin-top:0;">Validación en puerta (QR o Código)</h3>
+        <button id="btnIniciarCam" class="btn-cam" onclick="toggleCamara()">📷 Escanear QR con cámara</button>
+        <div id="camError" class="err"></div>
+        <div id="reader"></div>
+
+        <p style="color:#aaa;font-size:13px;margin:16px 0 4px;">O escribí manualmente el código o nombre del espectador:</p>
+        <input id="codigoAcceso" placeholder="Código QR (ej: MNJ-...) o nombre" oninput="filtrarAcceso()" />
         <div id="resultadoAcceso" style="margin-top:14px;"></div>
       </div>
     </div>
@@ -89,6 +98,8 @@
   <script>
     let ADMIN_PASS = sessionStorage.getItem('manijas_pass') || '';
     let datosCache = { eventos: [], reservas: [] };
+    let html5QrCode = null;
+    let camaraActiva = false;
 
     if (ADMIN_PASS) cargarPanel();
 
@@ -125,6 +136,56 @@
       } catch (e) {
         status.textContent = 'Error de conexión: ' + e.message;
       }
+    }
+
+    async function toggleCamara() {
+      const btn = document.getElementById('btnIniciarCam');
+      const err = document.getElementById('camError');
+      err.textContent = '';
+
+      if (camaraActiva && html5QrCode) {
+        await detenerCamara();
+        return;
+      }
+
+      try {
+        html5QrCode = new Html5Qrcode('reader');
+        camaraActiva = true;
+        btn.textContent = '⏹ Detener cámara';
+        btn.style.background = '#525252';
+
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          async (decodedText) => {
+            const limpio = decodedText.includes('entrada=')
+              ? decodedText.split('entrada=')[1].split('&')[0]
+              : decodedText.trim();
+            document.getElementById('codigoAcceso').value = limpio;
+            filtrarAcceso();
+            await detenerCamara();
+          },
+          () => {}
+        );
+      } catch (e) {
+        camaraActiva = false;
+        btn.textContent = '📷 Escanear QR con cámara';
+        btn.style.background = '#2563eb';
+        err.textContent = 'No se pudo abrir la cámara. Verificá los permisos del navegador o ingresá el código manualmente.';
+      }
+    }
+
+    async function detenerCamara() {
+      const btn = document.getElementById('btnIniciarCam');
+      if (html5QrCode && camaraActiva) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (_) {}
+      }
+      camaraActiva = false;
+      btn.textContent = '📷 Escanear QR con cámara';
+      btn.style.background = '#2563eb';
     }
 
     function renderEventos() {
@@ -165,7 +226,7 @@
             <td>$${r.total || 0}</td>
             <td><strong style="color:${r.estado === 'Pagada' || r.estado === 'Ingresado' ? '#4ade80' : '#fbbf24'};">${r.estado}</strong></td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${r.estado === 'Pendiente de pago' ? `<button class="btn-ok" onclick="accionReserva('confirmar_pago','${r.id}')">Confirmar pago</button>` : ''}
+              ${r.estado === 'Pendiente de pago' ? `<button class="btn-ok" style="padding:8px 12px;font-size:13px;" onclick="accionReserva('confirmar_pago','${r.id}')">Confirmar pago</button>` : ''}
               <button class="btn-sec" style="background:#7f1d1d;" onclick="accionReserva('eliminar_reserva','${r.id}')">Anular</button>
             </td>
           </tr>`).join('')}
@@ -189,8 +250,8 @@
         <div class="card" style="border-color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <div>
-              <strong style="color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
-                ${r.ingresado ? 'YA INGRESÓ' : 'ENTRADA VÁLIDA'} · ${r.codigo}
+              <strong style="font-size:17px;color:${r.ingresado ? '#fbbf24' : '#4ade80'};">
+                ${r.ingresado ? '⚠️ YA INGRESÓ' : '✅ ENTRADA VÁLIDA'} · ${r.codigo}
               </strong><br/>
               <strong>Obra:</strong> ${r.eventoTitulo} (${r.eventoFecha || ''})<br/>
               <strong>Asistentes (${r.cantidad}):</strong> ${(r.asistentes || [r.nombre]).join(', ')}<br/>
@@ -269,7 +330,8 @@
       }
     }
 
-    function verTab(nombre, btn) {
+    async function verTab(nombre, btn) {
+      await detenerCamara();
       ['eventos', 'reservas', 'acceso'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
       document.getElementById('tab-' + nombre).classList.remove('hidden');
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
