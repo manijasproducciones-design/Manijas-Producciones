@@ -15,7 +15,7 @@
     .tabs { display: flex; gap: 6px; padding: 12px 16px; background: #111; border-bottom: 1px solid #262626; overflow-x: auto; }
     .tab { background: #1e1e1e; color: #bbb; border: 1px solid #333; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 13px; }
     .tab.active { background: #dc2626; color: #fff; border-color: #dc2626; }
-    main { max-width: 1040px; margin: 20px auto; padding: 0 16px 40px; }
+    main { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .box { background: #161616; border: 1px solid #292929; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
@@ -23,19 +23,23 @@
     input, select, textarea { width: 100%; padding: 10px; margin-top: 6px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 14px; font-family: inherit; }
     input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
     input[type="range"] { padding: 0; accent-color: #fbbf24; }
+    input[type="checkbox"] { width: auto; margin: 0 6px 0 0; }
     label { font-size: 13px; color: #bbb; display: block; margin-top: 4px; }
     .btn { background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
     .btn-sec { background: #262626; border: 1px solid #444; }
     .btn-green { background: #16a34a; }
     .btn-blue { background: #2563eb; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .btn-amber { background: #d97706; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi-card { background: #1c1c1c; border: 1px solid #303030; border-radius: 10px; padding: 14px; }
-    .kpi-label { font-size: 12px; color: #aaa; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-val { font-size: 24px; font-weight: 800; color: #fbbf24; margin-top: 4px; }
+    .kpi-label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #fbbf24; margin-top: 4px; }
     .kpi-sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
-    @media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } }
+    .reparto-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: #131a16; border: 2px solid #16a34a; border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    .reparto-item { background: #19221d; border: 1px solid #2a3d33; border-radius: 10px; padding: 14px; text-align: center; }
+    @media (max-width: 720px) { .row, .row3, .reparto-box { grid-template-columns: 1fr; } }
     .item { background: #1e1e1e; border: 1px solid #2f2f2f; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
     .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
     .tag-ok { background: #14532d; color: #86efac; }
@@ -46,19 +50,24 @@
     .preview-img { max-height: 110px; border-radius: 8px; border: 1px solid #333; margin-bottom: 10px; display: block; }
     .preview-sec { border-radius: 10px; padding: 16px; border: 1px solid #444; margin-top: 8px; transition: all 0.2s; }
     .edit-banner { background: #1e293b; border: 1px solid #3b82f6; color: #bfdbfe; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; justify-content: space-between; align-items: center; gap: 10px; }
-    .tabla-rend { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .tabla-rend { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     .tabla-rend th, .tabla-rend td { border: 1px solid #333; padding: 8px 10px; text-align: left; }
     .tabla-rend th { background: #222; color: #fbbf24; }
+    .tabla-resumen-print { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
+    .tabla-resumen-print td { border: 1px solid #333; padding: 9px 12px; }
     .preview-frame-wrap { background: #000; border: 2px solid #333; border-radius: 12px; overflow: hidden; margin: 0 auto; transition: max-width 0.25s ease; }
     .preview-frame-wrap iframe { width: 100%; height: 74vh; border: none; display: block; background: #0a0a0a; }
+    .firmas-print { display: none; }
     @media print {
       body * { visibility: hidden; }
       #areaImpresionRendicion, #areaImpresionRendicion * { visibility: visible; }
-      #areaImpresionRendicion { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; padding: 16px; }
-      .kpi-card { background: #f3f4f6 !important; color: #000 !important; border: 1px solid #ccc !important; }
+      #areaImpresionRendicion { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 18px; }
+      .no-print { display: none !important; }
+      .kpi-card, .reparto-box, .reparto-item { background: #f8fafc !important; color: #000 !important; border: 1px solid #888 !important; }
       .kpi-val { color: #000 !important; }
       .tabla-rend th { background: #e5e7eb !important; color: #000 !important; }
-      .tabla-rend td, .tabla-rend th { border: 1px solid #999 !important; color: #000 !important; }
+      .tabla-rend td, .tabla-rend th, .tabla-resumen-print td { border: 1px solid #888 !important; color: #000 !important; }
+      .firmas-print { display: grid !important; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 42px; text-align: center; }
     }
   </style>
 </head>
@@ -226,40 +235,141 @@
         </div>
       </div>
 
-      <!-- PESTAÑA 3: RENDICIÓN DE ENTRADAS -->
+      <!-- PESTAÑA 3: RENDICIÓN DE ENTRADAS, GASTOS Y REPARTO 70% ELENCO / 30% SALA -->
       <div id="tab-rendicion" class="panel">
+        <!-- FILA SUPERIOR: 1) ENTRADAS EN PUERTA | 2) GASTOS GENERALES | 3) GASTOS INSTITUCIONALES -->
+        <div class="row3">
+          <!-- 1. ENTRADAS VENDIDAS EN PUERTA -->
+          <div class="box">
+            <h3 style="margin-top:0;color:#4ade80;">🎟️ Entradas vendidas en puerta</h3>
+            <p style="font-size:12px;color:#aaa;margin-top:0;">Se suma directo al monto total recaudado.</p>
+            <label>Función</label>
+            <select id="puertaEventoId" onchange="autocompletarPrecioPuerta()"></select>
+            <div class="row">
+              <div>
+                <label>Cantidad</label>
+                <input id="puertaCantidad" type="number" min="1" placeholder="Ej: 15" />
+              </div>
+              <div>
+                <label>Precio unit. ($)</label>
+                <input id="puertaPrecio" type="number" min="0" placeholder="8000" />
+              </div>
+            </div>
+            <label>Detalle (opcional)</label>
+            <input id="puertaNota" placeholder="Ej: Boletería efectivo" />
+            <label style="display:flex;align-items:center;margin-bottom:10px;cursor:pointer;font-size:12px;">
+              <input id="puertaDescontarCupo" type="checkbox" checked />
+              Descontar del cupo disponible
+            </label>
+            <button class="btn btn-green" style="width:100%;" onclick="agregarVentaPuerta()">+ Sumar venta en puerta</button>
+          </div>
+
+          <!-- 2. GASTOS GENERALES (DETALLE Y MONTO) -->
+          <div class="box">
+            <h3 style="margin-top:0;color:#f87171;">💸 Gastos Generales</h3>
+            <p style="font-size:12px;color:#aaa;margin-top:0;">Cargá detalle y monto; se resta del total recaudado.</p>
+            <label>Función asociada</label>
+            <select id="gastoGenEventoId"></select>
+            <label>Detalle del gasto</label>
+            <input id="gastoGenConcepto" placeholder="Ej: Gráfica, programas, flete, iluminación..." />
+            <label>Monto ($)</label>
+            <input id="gastoGenMonto" type="number" min="0" placeholder="15000" />
+            <button class="btn" style="width:100%;margin-top:4px;" onclick="agregarGastoGeneral()">+ Agregar gasto general</button>
+          </div>
+
+          <!-- 3. GASTOS INSTITUCIONALES (SADAIC, CAPIF, AADI) -->
+          <div class="box">
+            <h3 style="margin-top:0;color:#fbbf24;">🏛️ Gastos Institucionales</h3>
+            <p style="font-size:12px;color:#aaa;margin-top:0;">SADAIC, CAPIF, AADI; se resta del total recaudado.</p>
+            <label>Función asociada</label>
+            <select id="gastoInstEventoId"></select>
+            <div class="row">
+              <div>
+                <label>Entidad</label>
+                <select id="gastoInstEntidad">
+                  <option value="SADAIC">SADAIC</option>
+                  <option value="CAPIF">CAPIF</option>
+                  <option value="AADI">AADI</option>
+                  <option value="AADI-CAPIF">AADI-CAPIF</option>
+                  <option value="ARGENTORES">ARGENTORES</option>
+                </select>
+              </div>
+              <div>
+                <label>Monto ($)</label>
+                <input id="gastoInstMonto" type="number" min="0" placeholder="12000" />
+              </div>
+            </div>
+            <label>Detalle / N° boleta (opcional)</label>
+            <input id="gastoInstDetalle" placeholder="Ej: Arancel función / Comprobante" />
+            <button class="btn btn-amber" style="width:100%;" onclick="agregarGastoInstitucional()">+ Agregar gasto institucional</button>
+          </div>
+        </div>
+
+        <!-- PLANILLA CONSOLIDADA E IMPRIMIBLE -->
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <div>
-              <h3 style="margin:0;">Rendición de Entradas y Bordereaux</h3>
-              <span style="font-size:13px;color:#aaa;">Control de recaudación, modalidad de pago y asistencia por función.</span>
+              <h3 style="margin:0;">Rendición de Entradas, Gastos y Reparto 70% / 30%</h3>
+              <span style="font-size:13px;color:#aaa;">Total recaudado menos gastos generales e institucionales = Dinero disponible (70% Elenco / 30% Sala).</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-sec" onclick="cargarDatos()">Actualizar</button>
-              <button class="btn btn-green" onclick="exportarRendicionCSV()">📥 Descargar Planilla (CSV)</button>
+              <button class="btn btn-green" onclick="exportarRendicionCSV()">📥 Descargar CSV</button>
               <button class="btn btn-blue" onclick="window.print()">🖨️ Imprimir Rendición</button>
             </div>
           </div>
 
           <div class="row" style="margin-bottom:14px;">
             <div>
-              <label>Filtrar por función</label>
+              <label>Filtrar rendición por función</label>
               <select id="rendFiltroEvento" onchange="renderRendicion()"></select>
             </div>
             <div>
-              <label>Filtrar por estado de pago</label>
+              <label>Incluir reservas web</label>
               <select id="rendFiltroPago" onchange="renderRendicion()">
-                <option value="todos">Todas las reservas</option>
-                <option value="pagado">Solo cobradas / pagadas</option>
-                <option value="pendiente">Solo pendientes de cobro</option>
+                <option value="todos">Todas las reservas web (cobradas y pendientes)</option>
+                <option value="pagado">Solo reservas web cobradas / pagadas</option>
+                <option value="pendiente">Solo reservas web pendientes de cobro</option>
               </select>
             </div>
           </div>
 
           <div id="areaImpresionRendicion">
-            <h4 id="rendTituloImpresion" style="margin:0 0 12px;color:#fbbf24;">Resumen General de Boletería</h4>
+            <div style="border-bottom:2px solid #444;padding-bottom:8px;margin-bottom:14px;">
+              <strong style="font-size:18px;color:#fbbf24;">MANIJAS PRODUCCIONES · BORDEREAUX Y RENDICIÓN DE SALA</strong>
+              <div id="rendTituloImpresion" style="font-size:14px;margin-top:4px;">Rendición General de Todas las Funciones</div>
+            </div>
+
+            <!-- TARJETAS PRINCIPALES DE CÁLCULO -->
             <div class="kpi-grid" id="rendKpis"></div>
 
+            <!-- REPARTO 70% ELENCO / 30% SALA -->
+            <div class="reparto-box" id="rendRepartoBox"></div>
+
+            <!-- CUADRO RESUMEN CONTABLE PARA IMPRESIÓN -->
+            <table class="tabla-resumen-print" id="rendCuadroContable"></table>
+
+            <!-- 1. ENTRADAS VENDIDAS EN PUERTA -->
+            <h4 style="margin:18px 0 6px;color:#4ade80;">1. Entradas vendidas en puerta</h4>
+            <div style="overflow-x:auto;">
+              <table class="tabla-rend">
+                <thead>
+                  <tr>
+                    <th>Fecha carga</th>
+                    <th>Función</th>
+                    <th>Detalle</th>
+                    <th>Cantidad</th>
+                    <th>Valor unit.</th>
+                    <th>Subtotal</th>
+                    <th class="no-print">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="rendPuertaBody"></tbody>
+              </table>
+            </div>
+
+            <!-- 2. RESERVAS ONLINE (WEB / QR) -->
+            <h4 style="margin:18px 0 6px;color:#fbbf24;">2. Entradas reservadas / vendidas por Web</h4>
             <div style="overflow-x:auto;">
               <table class="tabla-rend">
                 <thead>
@@ -267,16 +377,43 @@
                     <th>Código</th>
                     <th>Función</th>
                     <th>Titular / WhatsApp</th>
-                    <th>Asistentes</th>
                     <th>Cant.</th>
                     <th>Modalidad</th>
                     <th>Estado Pago</th>
-                    <th>Ingreso Sala</th>
+                    <th>Ingreso</th>
                     <th>Importe</th>
                   </tr>
                 </thead>
                 <tbody id="rendTablaBody"></tbody>
               </table>
+            </div>
+
+            <!-- 3. GASTOS GENERALES E INSTITUCIONALES (SADAIC, CAPIF, AADI) -->
+            <h4 style="margin:18px 0 6px;color:#f87171;">3. Gastos Generales y Gastos Institucionales (SADAIC · CAPIF · AADI)</h4>
+            <div style="overflow-x:auto;">
+              <table class="tabla-rend">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo de Gasto</th>
+                    <th>Función</th>
+                    <th>Detalle / Entidad</th>
+                    <th>Monto</th>
+                    <th class="no-print">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="rendGastosBody"></tbody>
+              </table>
+            </div>
+
+            <!-- FIRMAS AL IMPRIMIR -->
+            <div class="firmas-print">
+              <div>
+                <div style="border-top:1px solid #000;padding-top:6px;margin-top:30px;">Firma Responsable Elenco / Compañía (70%)</div>
+              </div>
+              <div>
+                <div style="border-top:1px solid #000;padding-top:6px;margin-top:30px;">Firma Responsable Sala / Teatro (30%)</div>
+              </div>
             </div>
           </div>
         </div>
@@ -602,6 +739,8 @@
     let eventosAdminList = [];
     let reservasAdminList = [];
     let integrantesAdminList = [];
+    let ventasPuertaAdminList = [];
+    let gastosAdminList = [];
 
     let editandoEventoId = null;
     let editandoAficheActual = '';
@@ -937,6 +1076,8 @@
       eventosAdminList = data.eventos || [];
       reservasAdminList = data.reservas || [];
       integrantesAdminList = data.integrantes || [];
+      ventasPuertaAdminList = data.ventasPuerta || [];
+      gastosAdminList = data.gastos || [];
 
       document.getElementById('cfgAlias').value = data.mpAlias || '';
       document.getElementById('cfgWa').value = data.adminWa || '';
@@ -1015,7 +1156,7 @@
         </div>
       `).join('') || '<p style="color:#888;">Todavía no hay reservas.</p>';
 
-      poblarFiltroRendicion();
+      poblarSelectoresRendicion();
       renderRendicion();
       renderListaIntegrantesAdmin();
 
@@ -1032,121 +1173,342 @@
       `).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
     }
 
-    function poblarFiltroRendicion() {
-      const sel = document.getElementById('rendFiltroEvento');
-      const valPrev = sel.value || 'todas';
-      sel.innerHTML = '<option value="todas">Todas las funciones (' + eventosAdminList.length + ')</option>' +
-        eventosAdminList.map(ev => `<option value="${ev.id}">${ev.titulo} · ${ev.fecha} (${ev.hora}hs)</option>`).join('');
-      if ([...sel.options].some(o => o.value === valPrev)) sel.value = valPrev;
+    function poblarSelectoresRendicion() {
+      const selFiltro = document.getElementById('rendFiltroEvento');
+      const valPrev = selFiltro.value || 'todas';
+      const optsFunciones = eventosAdminList.map(ev => `<option value="${ev.id}">${ev.titulo} · ${ev.fecha} (${ev.hora}hs)</option>`).join('');
+
+      selFiltro.innerHTML = '<option value="todas">Todas las funciones (' + eventosAdminList.length + ')</option>' + optsFunciones;
+      if ([...selFiltro.options].some(o => o.value === valPrev)) selFiltro.value = valPrev;
+
+      const selPuerta = document.getElementById('puertaEventoId');
+      selPuerta.innerHTML = optsFunciones || '<option value="">Creá una función primero</option>';
+      autocompletarPrecioPuerta();
+
+      const optsConGeneral = '<option value="general">General / Compañía</option>' + optsFunciones;
+      document.getElementById('gastoGenEventoId').innerHTML = optsConGeneral;
+      document.getElementById('gastoInstEventoId').innerHTML = optsConGeneral;
     }
 
-    function obtenerReservasFiltradasRendicion() {
+    function autocompletarPrecioPuerta() {
+      const id = document.getElementById('puertaEventoId').value;
+      const ev = eventosAdminList.find(e => e.id === id);
+      if (ev) {
+        document.getElementById('puertaPrecio').value = ev.precio || 0;
+      }
+    }
+
+    async function agregarVentaPuerta() {
+      const eventoId = document.getElementById('puertaEventoId').value;
+      const cantidad = Number(document.getElementById('puertaCantidad').value);
+      const precioUnitario = Number(document.getElementById('puertaPrecio').value);
+      const nota = document.getElementById('puertaNota').value.trim();
+      const descontarCupo = document.getElementById('puertaDescontarCupo').checked;
+
+      if (!eventoId) return alert('Seleccioná una función.');
+      if (!cantidad || cantidad <= 0) return alert('Ingresá la cantidad de entradas vendidas en puerta.');
+
+      await apiAdmin('addVentaPuerta', {
+        eventoId,
+        cantidad,
+        precioUnitario,
+        nota: nota || 'Venta en puerta',
+        descontarCupo
+      });
+
+      document.getElementById('puertaCantidad').value = '';
+      document.getElementById('puertaNota').value = '';
+      await cargarDatos();
+    }
+
+    async function borrarVentaPuerta(id) {
+      if (!confirm('¿Eliminar este registro de venta en puerta?')) return;
+      await apiAdmin('deleteVentaPuerta', { id });
+      await cargarDatos();
+    }
+
+    async function agregarGastoGeneral() {
+      const eventoId = document.getElementById('gastoGenEventoId').value || 'general';
+      const concepto = document.getElementById('gastoGenConcepto').value.trim();
+      const monto = Number(document.getElementById('gastoGenMonto').value);
+
+      if (!concepto) return alert('Escribí el detalle del gasto general.');
+      if (!monto || monto <= 0) return alert('Ingresá un monto válido.');
+
+      const ev = eventosAdminList.find(e => e.id === eventoId);
+      const eventoTitulo = ev ? `${ev.titulo} (${ev.fecha})` : 'General / Compañía';
+
+      await apiAdmin('addGasto', {
+        eventoId,
+        eventoTitulo,
+        tipoGasto: 'general',
+        entidad: 'Gasto General',
+        concepto,
+        monto
+      });
+
+      document.getElementById('gastoGenConcepto').value = '';
+      document.getElementById('gastoGenMonto').value = '';
+      await cargarDatos();
+    }
+
+    async function agregarGastoInstitucional() {
+      const eventoId = document.getElementById('gastoInstEventoId').value || 'general';
+      const entidad = document.getElementById('gastoInstEntidad').value;
+      const monto = Number(document.getElementById('gastoInstMonto').value);
+      const detalle = document.getElementById('gastoInstDetalle').value.trim();
+
+      if (!monto || monto <= 0) return alert('Ingresá el monto del gasto institucional.');
+
+      const ev = eventosAdminList.find(e => e.id === eventoId);
+      const eventoTitulo = ev ? `${ev.titulo} (${ev.fecha})` : 'General / Compañía';
+      const concepto = detalle ? `${entidad} — ${detalle}` : entidad;
+
+      await apiAdmin('addGasto', {
+        eventoId,
+        eventoTitulo,
+        tipoGasto: 'institucional',
+        entidad,
+        concepto,
+        monto
+      });
+
+      document.getElementById('gastoInstMonto').value = '';
+      document.getElementById('gastoInstDetalle').value = '';
+      await cargarDatos();
+    }
+
+    async function borrarGasto(id) {
+      if (!confirm('¿Eliminar este gasto de la rendición?')) return;
+      await apiAdmin('deleteGasto', { id });
+      await cargarDatos();
+    }
+
+    function obtenerDatosFiltradosRendicion() {
       const evId = document.getElementById('rendFiltroEvento').value || 'todas';
       const estPago = document.getElementById('rendFiltroPago').value || 'todos';
-      return reservasAdminList.filter(r => {
+
+      const reservas = reservasAdminList.filter(r => {
         if (evId !== 'todas' && r.eventoId !== evId) return false;
         if (estPago === 'pagado' && r.estadoPago !== 'pagado') return false;
         if (estPago === 'pendiente' && r.estadoPago === 'pagado') return false;
         return true;
       });
+
+      const ventasPuerta = ventasPuertaAdminList.filter(v => {
+        if (evId !== 'todas' && v.eventoId !== evId) return false;
+        if (estPago === 'pendiente') return false;
+        return true;
+      });
+
+      const gastos = gastosAdminList.filter(g => {
+        if (evId === 'todas') return true;
+        return g.eventoId === evId;
+      });
+
+      return { evId, reservas, ventasPuerta, gastos };
     }
 
     function renderRendicion() {
-      const evId = document.getElementById('rendFiltroEvento').value || 'todas';
-      const lista = obtenerReservasFiltradasRendicion();
+      const { evId, reservas, ventasPuerta, gastos } = obtenerDatosFiltradosRendicion();
       const evSel = eventosAdminList.find(e => e.id === evId);
 
       document.getElementById('rendTituloImpresion').textContent = evSel
-        ? `Rendición: ${evSel.titulo} (${evSel.fecha} · ${evSel.hora}hs · ${evSel.sala || evSel.lugar || ''})`
-        : 'Rendición General de Todas las Funciones';
+        ? `Función: ${evSel.titulo} · Fecha: ${evSel.fecha} (${evSel.hora}hs) · Sala: ${evSel.sala || evSel.lugar || '-'}`
+        : 'Consolidado General de Todas las Funciones';
 
       const cupoTotal = evSel
         ? Number(evSel.cupo || 0)
         : eventosAdminList.reduce((acc, e) => acc + Number(e.cupo || 0), 0);
 
-      let entradasTotales = 0;
-      let montoTotal = 0;
-      let montoCobrado = 0;
-      let montoPendiente = 0;
-      let montoMp = 0;
-      let montoPuerta = 0;
+      let entradasWeb = 0;
+      let montoWeb = 0;
+      let montoWebCobrado = 0;
+      let montoWebPendiente = 0;
       let entradasIngresadas = 0;
 
-      lista.forEach(r => {
+      reservas.forEach(r => {
         const cant = Number(r.cantidad || 0);
         const tot = Number(r.total || 0);
-        entradasTotales += cant;
-        montoTotal += tot;
-        if (r.estadoPago === 'pagado') {
-          montoCobrado += tot;
-        } else {
-          montoPendiente += tot;
-        }
-        if (r.metodoPago === 'puerta') {
-          montoPuerta += tot;
-        } else {
-          montoMp += tot;
-        }
+        entradasWeb += cant;
+        montoWeb += tot;
+        if (r.estadoPago === 'pagado') montoWebCobrado += tot;
+        else montoWebPendiente += tot;
         if (r.ingresado) entradasIngresadas += cant;
       });
 
+      let entradasPuerta = 0;
+      let montoPuerta = 0;
+      ventasPuerta.forEach(v => {
+        entradasPuerta += Number(v.cantidad || 0);
+        montoPuerta += Number(v.total || 0);
+      });
+
+      let totalGastosGenerales = 0;
+      let totalGastosInstitucionales = 0;
+      gastos.forEach(g => {
+        const m = Number(g.monto || 0);
+        if (g.tipoGasto === 'institucional') totalGastosInstitucionales += m;
+        else totalGastosGenerales += m;
+      });
+
+      const totalEntradas = entradasWeb + entradasPuerta;
+      const totalRecaudado = montoWeb + montoPuerta;
+      const totalGastos = totalGastosGenerales + totalGastosInstitucionales;
+      const dineroDisponible = totalRecaudado - totalGastos;
+      const parteElenco70 = dineroDisponible * 0.70;
+      const parteSala30 = dineroDisponible * 0.30;
+
       document.getElementById('rendKpis').innerHTML = `
         <div class="kpi-card">
-          <div class="kpi-label">Entradas Emitidas</div>
-          <div class="kpi-val">${entradasTotales}${cupoTotal ? ' / ' + cupoTotal : ''}</div>
-          <div class="kpi-sub">Ingresadas en sala: ${entradasIngresadas}</div>
+          <div class="kpi-label">Total Entradas Vendidas</div>
+          <div class="kpi-val">${totalEntradas}${cupoTotal ? ' / ' + cupoTotal : ''}</div>
+          <div class="kpi-sub">Web: ${entradasWeb} · Puerta: ${entradasPuerta}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Recaudación Cobrada</div>
-          <div class="kpi-val" style="color:#4ade80;">$${montoCobrado.toLocaleString('es-AR')}</div>
-          <div class="kpi-sub">Total proyectado: $${montoTotal.toLocaleString('es-AR')}</div>
+          <div class="kpi-label">Total Recaudado Bruto</div>
+          <div class="kpi-val" style="color:#4ade80;">$${totalRecaudado.toLocaleString('es-AR')}</div>
+          <div class="kpi-sub">Web: $${montoWeb.toLocaleString('es-AR')} + Puerta: $${montoPuerta.toLocaleString('es-AR')}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Pendiente de Cobro</div>
-          <div class="kpi-val" style="color:#f87171;">$${montoPendiente.toLocaleString('es-AR')}</div>
-          <div class="kpi-sub">${lista.filter(r => r.estadoPago !== 'pagado').length} reserva(s) sin confirmar pago</div>
+          <div class="kpi-label">Total Gastos Descontados</div>
+          <div class="kpi-val" style="color:#f87171;">-$${totalGastos.toLocaleString('es-AR')}</div>
+          <div class="kpi-sub">Grales: $${totalGastosGenerales.toLocaleString('es-AR')} · Inst.: $${totalGastosInstitucionales.toLocaleString('es-AR')}</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Por Modalidad</div>
-          <div class="kpi-val" style="font-size:17px;line-height:1.4;">MP: $${montoMp.toLocaleString('es-AR')}<br/>Puerta: $${montoPuerta.toLocaleString('es-AR')}</div>
+        <div class="kpi-card" style="border-color:${dineroDisponible >= 0 ? '#22c55e' : '#ef4444'};">
+          <div class="kpi-label">Dinero Disponible Neto</div>
+          <div class="kpi-val" style="color:${dineroDisponible >= 0 ? '#4ade80' : '#f87171'};">$${dineroDisponible.toLocaleString('es-AR')}</div>
+          <div class="kpi-sub">Recaudado menos Gastos</div>
         </div>
       `;
 
-      document.getElementById('rendTablaBody').innerHTML = lista.map(r => `
+      document.getElementById('rendRepartoBox').innerHTML = `
+        <div class="reparto-item">
+          <div class="kpi-label">70% ELENCO / COMPAÑÍA</div>
+          <div style="font-size:26px;font-weight:900;color:#4ade80;margin-top:4px;">$${parteElenco70.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
+          <div class="kpi-sub">Sobre $${dineroDisponible.toLocaleString('es-AR')} disponibles</div>
+        </div>
+        <div class="reparto-item">
+          <div class="kpi-label">30% SALA / TEATRO</div>
+          <div style="font-size:26px;font-weight:900;color:#fbbf24;margin-top:4px;">$${parteSala30.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
+          <div class="kpi-sub">Sobre $${dineroDisponible.toLocaleString('es-AR')} disponibles</div>
+        </div>
+      `;
+
+      document.getElementById('rendCuadroContable').innerHTML = `
+        <tbody>
+          <tr>
+            <td><strong>(+) Recaudación por Reservas / Ventas Web</strong> (${entradasWeb} entradas)</td>
+            <td style="text-align:right;">$${montoWeb.toLocaleString('es-AR')}</td>
+          </tr>
+          <tr>
+            <td><strong>(+) Recaudación por Entradas Vendidas en Puerta</strong> (${entradasPuerta} entradas)</td>
+            <td style="text-align:right;">$${montoPuerta.toLocaleString('es-AR')}</td>
+          </tr>
+          <tr style="background:#202020;">
+            <td><strong>(=) MONTO TOTAL RECAUDADO</strong> (${totalEntradas} entradas)</td>
+            <td style="text-align:right;"><strong>$${totalRecaudado.toLocaleString('es-AR')}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>(-) Gastos Generales</strong></td>
+            <td style="text-align:right;color:#f87171;">-$${totalGastosGenerales.toLocaleString('es-AR')}</td>
+          </tr>
+          <tr>
+            <td><strong>(-) Gastos Institucionales (SADAIC · CAPIF · AADI)</strong></td>
+            <td style="text-align:right;color:#f87171;">-$${totalGastosInstitucionales.toLocaleString('es-AR')}</td>
+          </tr>
+          <tr style="background:#202020;">
+            <td><strong>(=) DINERO DISPONIBLE NETO</strong></td>
+            <td style="text-align:right;"><strong>$${dineroDisponible.toLocaleString('es-AR')}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>→ Corresponde 70% Elenco / Producción</strong></td>
+            <td style="text-align:right;"><strong>$${parteElenco70.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>→ Corresponde 30% Sala</strong></td>
+            <td style="text-align:right;"><strong>$${parteSala30.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong></td>
+          </tr>
+        </tbody>
+      `;
+
+      document.getElementById('rendPuertaBody').innerHTML = ventasPuerta.map(v => `
+        <tr>
+          <td>${v.fechaCarga || '-'}</td>
+          <td>${v.eventoTitulo} (${v.eventoFecha})</td>
+          <td>${v.nota || 'Venta en puerta'}</td>
+          <td><strong>${v.cantidad}</strong></td>
+          <td>$${Number(v.precioUnitario || 0).toLocaleString('es-AR')}</td>
+          <td><strong style="color:#4ade80;">$${Number(v.total || 0).toLocaleString('es-AR')}</strong></td>
+          <td class="no-print"><button class="btn btn-sec" style="padding:4px 8px;font-size:12px;" onclick="borrarVentaPuerta('${v.id}')">Borrar</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:#888;">No hay entradas vendidas en puerta cargadas para esta selección.</td></tr>';
+
+      document.getElementById('rendTablaBody').innerHTML = reservas.map(r => `
         <tr>
           <td><strong>${r.codigo}</strong></td>
           <td>${r.eventoTitulo} (${r.eventoFecha})</td>
-          <td>${r.nombre}<br/><span style="color:#aaa;font-size:12px;">${r.telefono}</span></td>
-          <td>${(r.asistentes || []).join(', ')}</td>
+          <td>${r.nombre} (${r.telefono})</td>
           <td>${r.cantidad}</td>
           <td>${r.metodoPago === 'puerta' ? 'Puerta' : 'Mercado Pago'}</td>
           <td>${r.estadoPago === 'pagado' ? 'PAGADO' : 'PENDIENTE'}</td>
           <td>${r.ingresado ? 'SÍ (' + r.horaIngreso + ')' : 'NO'}</td>
           <td><strong>$${Number(r.total || 0).toLocaleString('es-AR')}</strong></td>
         </tr>
-      `).join('') || '<tr><td colspan="9" style="text-align:center;color:#888;">No hay movimientos para el filtro seleccionado.</td></tr>';
+      `).join('') || '<tr><td colspan="8" style="text-align:center;color:#888;">No hay reservas web para el filtro seleccionado.</td></tr>';
+
+      document.getElementById('rendGastosBody').innerHTML = gastos.map(g => `
+        <tr>
+          <td>${g.fecha || '-'}</td>
+          <td><strong>${g.tipoGasto === 'institucional' ? '🏛️ Institucional (' + (g.entidad || 'SADAIC/CAPIF/AADI') + ')' : '💸 Gasto General'}</strong></td>
+          <td>${g.eventoTitulo || 'General'}</td>
+          <td>${g.concepto}</td>
+          <td><strong style="color:#f87171;">-$${Number(g.monto || 0).toLocaleString('es-AR')}</strong></td>
+          <td class="no-print"><button class="btn btn-sec" style="padding:4px 8px;font-size:12px;" onclick="borrarGasto('${g.id}')">Borrar</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center;color:#888;">No hay gastos registrados para esta selección.</td></tr>';
     }
 
     function exportarRendicionCSV() {
-      const lista = obtenerReservasFiltradasRendicion();
+      const { reservas, ventasPuerta, gastos } = obtenerDatosFiltradosRendicion();
       const filas = [
-        ['Codigo', 'Funcion', 'Fecha', 'Titular', 'WhatsApp', 'Asistentes', 'Cantidad', 'Modalidad', 'Estado_Pago', 'Ingreso_Sala', 'Total_ARS']
+        ['Tipo', 'Rubro_o_Codigo', 'Funcion', 'Detalle_o_Titular', 'Cantidad', 'Importe_ARS']
       ];
-      lista.forEach(r => {
+
+      let totRec = 0;
+      let totGst = 0;
+
+      ventasPuerta.forEach(v => {
+        totRec += Number(v.total || 0);
+        filas.push(['INGRESO_PUERTA', 'BOLETERIA', `${v.eventoTitulo} (${v.eventoFecha})`, v.nota || 'Venta en puerta', v.cantidad, v.total]);
+      });
+
+      reservas.forEach(r => {
+        totRec += Number(r.total || 0);
+        filas.push(['INGRESO_WEB', r.codigo, `${r.eventoTitulo} (${r.eventoFecha})`, `${r.nombre} (${r.telefono})`, r.cantidad, r.total]);
+      });
+
+      gastos.forEach(g => {
+        const m = Math.abs(Number(g.monto || 0));
+        totGst += m;
         filas.push([
-          r.codigo,
-          r.eventoTitulo,
-          r.eventoFecha,
-          r.nombre,
-          r.telefono,
-          (r.asistentes || []).join(' | '),
-          r.cantidad,
-          r.metodoPago === 'puerta' ? 'Pago en puerta' : 'Mercado Pago',
-          r.estadoPago === 'pagado' ? 'PAGADO' : 'PENDIENTE',
-          r.ingresado ? 'SI ' + (r.horaIngreso || '') : 'NO',
-          r.total
+          g.tipoGasto === 'institucional' ? 'GASTO_INSTITUCIONAL' : 'GASTO_GENERAL',
+          g.entidad || 'General',
+          g.eventoTitulo || 'General',
+          g.concepto,
+          1,
+          -m
         ]);
       });
+
+      const disponible = totRec - totGst;
+      filas.push([]);
+      filas.push(['RESUMEN', 'TOTAL_RECAUDADO', '', '', '', totRec]);
+      filas.push(['RESUMEN', 'TOTAL_GASTOS', '', '', '', -totGst]);
+      filas.push(['RESUMEN', 'DINERO_DISPONIBLE', '', '', '', disponible]);
+      filas.push(['REPARTO', '70%_ELENCO', '', '', '', (disponible * 0.70).toFixed(2)]);
+      filas.push(['REPARTO', '30%_SALA', '', '', '', (disponible * 0.30).toFixed(2)]);
+
       const csv = '\uFEFF' + filas.map(f => f.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
