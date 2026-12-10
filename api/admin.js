@@ -7,7 +7,7 @@ const redis = new Redis({
 
 export default async function handler(req, res) {
   const auth = req.headers['x-admin-password'];
-  if (!auth || auth !== process.env.ADMIN_PASSWORD) {
+  if (!auth || auth.trim() !== (process.env.ADMIN_PASSWORD || '').trim()) {
     return res.status(401).json({ error: 'Contraseña incorrecta' });
   }
 
