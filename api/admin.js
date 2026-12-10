@@ -33,6 +33,11 @@ export default async function handler(req, res) {
       let rendiciones = (await redis.get('manijas:rendiciones')) || [];
 
       if (action === 'crear_evento') {
+        const sala = (evento.sala || evento.lugar || '').trim();
+        const direccion = (evento.direccion || '').trim();
+        const ciudad = (evento.ciudad || '').trim();
+        const ubicacionCompleta = [sala, direccion, ciudad].filter(Boolean).join(' · ');
+
         const nuevo = {
           id: Date.now().toString(),
           titulo: evento.titulo,
@@ -46,7 +51,11 @@ export default async function handler(req, res) {
           alternativa: evento.alternativa || '',
           fecha: evento.fecha,
           hora: evento.hora,
-          lugar: evento.lugar,
+          sala,
+          direccion,
+          ciudad,
+          mapsUrl: (evento.mapsUrl || '').trim(),
+          lugar: ubicacionCompleta,
           precio: Number(evento.precio || 0),
           cupo: Number(evento.cupo || 0),
           vendidas: 0,
