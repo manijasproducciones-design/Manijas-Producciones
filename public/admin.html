@@ -185,12 +185,15 @@
           <div><label>Foto retrato</label><input id="intFotoFile" type="file" accept="image/*" /></div>
         </div>
 
+        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Títulos profesionales (se muestran directamente debajo del rol, sin título de sección)</label>
+        <textarea id="intTitulos" style="min-height:74px;" placeholder="Ej: Licenciado en Artes Dramáticas (UNM) · Profesor en Artes Dramáticas (UNM) · Licenciado en Educación (UFASTA)"></textarea>
+
         <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Subir CV desde Word (.docx) o PDF (.pdf)</label>
         <input id="intCvFile" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="procesarArchivoCV(this)" />
         <div id="intCvFileStatus" style="font-size:13px;color:#60a5fa;margin-top:6px;"></div>
 
         <label>Texto del Currículum Vitae (se completa solo al subir Word/PDF y podés editarlo)</label>
-        <textarea id="intCv" style="min-height:130px;" placeholder="Estudios, obras realizadas, premios, investigación..."></textarea>
+        <textarea id="intCv" style="min-height:130px;" placeholder="Trayectoria artística, obras realizadas, investigación, docencia..."></textarea>
         <button style="margin-top:14px;" onclick="agregarIntegrante()">+ Agregar Integrante</button>
       </div>
       <div id="listaIntegrantesAdmin"></div>
@@ -650,6 +653,17 @@
       }
     }
 
+    function extraerTitulacionesDeTexto(texto) {
+      if (!texto) return '';
+      const regexTitulos = /\b(licenciad[oa]s?|profesor(?:a|ado)?s?|doctor(?:a|ado)?s?|mag[ií]ster(?:es)?|maestr[ií]as?|especialistas?|especializaci[oó]n|t[eé]cnic[oa]s?|diplomad[oa]s?|diplomaturas?|posdoctorad[oa]s?|bachiller(?:es)?|ingenier[oa]s?|arquitect[oa]s?|abogad[oa]s?|m[eé]dic[oa]s?)\b/i;
+      const lineas = texto
+        .split(/\r?\n|\s*[•·▪]\s*|\.\s+(?=[A-ZÁÉÍÓÚÑ])/)
+        .map(l => l.replace(/^[-–—•·▪*\s]+/, '').trim())
+        .filter(l => l.length >= 8 && l.length <= 180 && regexTitulos.test(l));
+      const unicas = Array.from(new Set(lineas));
+      return unicas.slice(0, 6).join(' · ');
+    }
+
     // --- LECTURA DE CV EN WORD (.DOCX) O PDF (.PDF) ---
     async function procesarArchivoCV(input) {
       const status = document.getElementById('intCvFileStatus');
@@ -698,6 +712,11 @@
         cvArchivoTemporal = { nombre: file.name, data: dataUrl };
         if (textoExtraido) {
           document.getElementById('intCv').value = textoExtraido;
+          const campoTitulos = document.getElementById('intTitulos');
+          if (!campoTitulos.value.trim()) {
+            const titulosDetectados = extraerTitulacionesDeTexto(textoExtraido);
+            if (titulosDetectados) campoTitulos.value = titulosDetectados;
+          }
         }
         status.style.color = '#4ade80';
         status.textContent = '✅ Archivo "' + file.name + '" cargado y texto extraído listo para publicar.';
@@ -896,7 +915,7 @@
       const cardText = document.getElementById('prevCardText');
       cardText.style.fontFamily = cfg.fuenteCuerpo;
       cardText.textContent = secKey === 'integrantes'
-        ? 'Currículum Vitae: Formación académica, investigación escénica, dirección y actuación en teatro independiente.'
+        ? 'Licenciado en Artes Dramáticas · Profesor de Teatro — Currículum Vitae y trayectoria artística.'
         : 'Así se verá la combinación de tipografía, textura y colores en esta sección antes de publicar.';
     }
 
@@ -1435,6 +1454,7 @@
       const integrante = {
         nombre,
         rol: document.getElementById('intRol').value.trim(),
+        titulos: document.getElementById('intTitulos').value.trim(),
         cv: document.getElementById('intCv').value.trim(),
         cvArchivoNombre: cvArchivoTemporal.nombre,
         cvArchivoData: cvArchivoTemporal.data,
@@ -1451,6 +1471,7 @@
         renderIntegrantesAdmin();
         document.getElementById('intNombre').value = '';
         document.getElementById('intRol').value = '';
+        document.getElementById('intTitulos').value = '';
         document.getElementById('intCv').value = '';
         document.getElementById('intFotoFile').value = '';
         document.getElementById('intCvFile').value = '';
@@ -1472,7 +1493,8 @@
             <div>
               <strong style="color:#fbbf24;">${i.nombre}</strong> · <span style="color:#ccc;font-size:13px;">${i.rol}</span>
               ${i.cvArchivoNombre ? `<span style="font-size:12px;color:#60a5fa;margin-left:8px;">📄 ${i.cvArchivoNombre}</span>` : ''}<br/>
-              <small style="color:#999;">${(i.cv || '').slice(0, 120)}...</small>
+              ${i.titulos ? `<div style="color:#e5e5e5;font-size:13px;margin-top:3px;">${i.titulos}</div>` : ''}
+              <small style="color:#999;">${(i.cv || '').slice(0, 120)}${(i.cv || '').length > 120 ? '...' : ''}</small>
             </div>
           </div>
           <button class="btn-sec" style="background:#7f1d1d;" onclick="eliminarIntegrante('${i.id}')">Borrar</button>
