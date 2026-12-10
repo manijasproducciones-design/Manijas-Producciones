@@ -417,4 +417,263 @@
       if (!v) return '#';
       if (v.startsWith('http://') || v.startsWith('https://')) return v;
       if (prefix) return prefix + v.replace(/^@/, '');
-      return 'https://' + v
+      return 'https://' + v;
+    }
+
+    function obtenerLinkMaps(ev) {
+      if (ev.mapsUrl && ev.mapsUrl.trim()) {
+        return formatUrl(ev.mapsUrl, '');
+      }
+      const query = [ev.sala || ev.lugar, ev.direccion, ev.ciudad, 'Argentina'].filter(Boolean).join(', ');
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+    }
+
+    function renderCartelera() {
+      const cont = document.getElementById('cartelera');
+      const sec = seccionesCfg.funciones || {};
+      const fTit = sec.fuenteTitulos || 'var(--font-title)';
+      const fCuerpo = sec.fuenteCuerpo || 'var(--font-body)';
+
+      if (!eventosList.length) {
+        cont.innerHTML = '<div class="card"><div class="card-body">Próximamente anunciaremos nuevas funciones.</div></div>';
+        return;
+      }
+
+      cont.innerHTML = eventosList.map(ev => {
+        const disp = Number(ev.cupo) - Number(ev.vendidas || 0);
+        const agotado = disp <= 0;
+
+        let linksObra = '';
+        if (ev.web) linksObra += '<a href="' + formatUrl(ev.web, '') + '" target="_blank" class="obra-link-pill">🌐 Web</a>';
+        if (ev.instagram) linksObra += '<a href="' + formatUrl(ev.instagram, 'https://instagram.com/') + '" target="_blank" class="obra-link-pill">📸 Instagram</a>';
+        if (ev.facebook) linksObra += '<a href="' + formatUrl(ev.facebook, 'https://facebook.com/') + '" target="_blank" class="obra-link-pill">📘 Facebook</a>';
+        if (ev.alternativa) linksObra += '<a href="' + formatUrl(ev.alternativa, '') + '" target="_blank" class="obra-link-pill">🎭 Alternativa Teatral</a>';
+
+        const salaTexto = ev.sala || ev.lugar || '';
+        const dirTexto = ev.direccion || '';
+        const ciudadTexto = ev.ciudad || '';
+        const linkMaps = obtenerLinkMaps(ev);
+
+        return `
+          <div class="card" style="font-family:${fCuerpo};">
+            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
+            <div class="card-body">
+              <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}">
+                ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
+              </span>
+              <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
+              <h3 style="margin:6px 0 6px;font-size:22px;font-family:${fTit};">${ev.titulo}</h3>
+              ${ev.director ? `<p style="opacity:0.9;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${ev.director}</strong></p>` : ''}
+              ${ev.sinopsis ? `<p style="opacity:0.78;font-size:14px;line-height:1.45;margin:0 0 8px;">${ev.sinopsis}</p>` : ''}
+              ${linksObra ? `<div class="obra-links">${linksObra}</div>` : ''}
+              <div style="margin-top:auto;">
+                <p style="opacity:0.88;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
+                ${salaTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${salaTexto}</strong></p>` : ''}
+                ${dirTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">📍 Dirección: ${dirTexto}</p>` : ''}
+                ${ciudadTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${ciudadTexto}</p>` : ''}
+                ${(salaTexto || dirTexto || ciudadTexto || ev.mapsUrl) ? `<a href="${linkMaps}" target="_blank" class="maps-btn">🗺️ Ver ubicación en Google Maps</a>` : ''}
+                <p style="color:var(--accent-color);font-weight:700;font-size:19px;margin:12px 0;">$${ev.precio}</p>
+                ${agotado
+                  ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
+                  : `<button class="btn" style="width:100%;" onclick="abrirReserva('${ev.id}')">Reservar entradas</button>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderIntegrantes(lista) {
+      const cont = document.getElementById('listaIntegrantesPublica');
+      if (!lista.length) return;
+      const sec = seccionesCfg.integrantes || {};
+      const fTit = sec.fuenteTitulos || 'var(--font-title)';
+      const fCv = sec.fuenteCuerpo || 'var(--font-body)';
+
+      cont.innerHTML = lista.map((i, idx) => {
+        const tieneCv = Boolean((i.cv && i.cv.trim()) || i.cvArchivoData);
+        return `
+          <div class="int-card" style="font-family:${fCv};">
+            ${i.foto ? `<img src="${i.foto}" class="int-foto" alt="${i.nombre}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
+            <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${i.nombre}</h3>
+            ${i.rol ? `<div style="opacity:0.9;font-size:13px;font-weight:600;margin-top:4px;">${i.rol}</div>` : ''}
+            ${i.titulos ? `<div class="int-titulos" style="font-family:${fCv};">${i.titulos}</div>` : ''}
+            ${tieneCv ? `<button type="button" class="cv-link-btn" onclick="abrirModalCV(${idx})">Ver Currículum Vitae →</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalCV(idx) {
+      const persona = integrantesList[idx];
+      if (!persona) return;
+      const sec = seccionesCfg.integrantes || {};
+      const fTit = sec.fuenteTitulos || 'var(--font-title)';
+      const fCv = sec.fuenteCuerpo || 'var(--font-body)';
+
+      const box = document.getElementById('modalCVBox');
+      box.style.background = sec.colorCard || '#181818';
+      box.style.color = sec.colorTexto || '#f5f5f5';
+      box.style.fontFamily = fCv;
+
+      const nomEl = document.getElementById('cvModalNombre');
+      nomEl.textContent = persona.nombre;
+      nomEl.style.fontFamily = fTit;
+      nomEl.style.color = sec.colorAcento || '#fbbf24';
+
+      document.getElementById('cvModalRol').textContent = persona.rol || '';
+
+      const titEl = document.getElementById('cvModalTitulos');
+      titEl.textContent = persona.titulos || '';
+      titEl.style.display = persona.titulos ? 'block' : 'none';
+
+      const txtEl = document.getElementById('cvModalTexto');
+      if (persona.cv && persona.cv.trim()) {
+        txtEl.textContent = persona.cv;
+        txtEl.style.display = 'block';
+      } else {
+        txtEl.textContent = '';
+        txtEl.style.display = 'none';
+      }
+
+      const descEl = document.getElementById('cvModalDescarga');
+      if (persona.cvArchivoData) {
+        descEl.innerHTML = `<a href="${persona.cvArchivoData}" download="${persona.cvArchivoNombre || 'CV_' + persona.nombre}" class="cv-download-btn">📄 Descargar CV (${persona.cvArchivoNombre || 'Archivo'})</a>`;
+      } else {
+        descEl.innerHTML = '';
+      }
+
+      document.getElementById('modalCV').style.display = 'flex';
+    }
+
+    function cerrarModalCV() {
+      document.getElementById('modalCV').style.display = 'none';
+    }
+
+    function renderArchivo(lista) {
+      const cont = document.getElementById('listaArchivoPublica');
+      if (!lista.length) return;
+      const sec = seccionesCfg.producidos || {};
+      const fTit = sec.fuenteTitulos || 'var(--font-title)';
+      const fCuerpo = sec.fuenteCuerpo || 'var(--font-body)';
+
+      cont.innerHTML = lista.map(o => `
+        <div class="card" style="font-family:${fCuerpo};">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${o.titulo}</h3>
+              ${o.anio ? `<span class="badge badge-ok">${o.anio}</span>` : ''}
+            </div>
+            ${o.director ? `<p style="opacity:0.9;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${o.director}</strong></p>` : ''}
+            ${o.sinopsis ? `<p style="opacity:0.82;font-size:14px;line-height:1.5;margin:8px 0;">${o.sinopsis}</p>` : ''}
+            ${(o.fotos && o.fotos.length) ? `<div class="obra-galeria">${o.fotos.map(f => `<img src="${f}" alt="${o.titulo}" />`).join('')}</div>` : ''}
+            ${o.video ? `<video src="${o.video}" controls playsinline class="obra-video"></video>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function abrirReserva(id) {
+      eventoActual = eventosList.find(e => e.id === id);
+      if (!eventoActual) return;
+      const disp = Math.min(10, Number(eventoActual.cupo) - Number(eventoActual.vendidas || 0));
+      const ubicResumen = [eventoActual.sala || eventoActual.lugar, eventoActual.direccion, eventoActual.ciudad].filter(Boolean).join(' · ');
+
+      document.getElementById('modalTitulo').textContent = eventoActual.titulo;
+      document.getElementById('modalSub').textContent = `${eventoActual.fecha} · ${eventoActual.hora} hs · ${ubicResumen} ($${eventoActual.precio} c/u)`;
+      document.getElementById('formPaso1').style.display = 'block';
+      document.getElementById('formPaso2').style.display = 'none';
+      document.getElementById('resError').textContent = '';
+
+      const sel = document.getElementById('resCant');
+      sel.innerHTML = Array.from({ length: disp }, (_, i) => `<option value="${i + 1}">${i + 1} ${i === 0 ? 'entrada' : 'entradas'}</option>`).join('');
+      actualizarCamposAsistentes();
+      document.getElementById('modalReserva').style.display = 'flex';
+    }
+
+    function actualizarCamposAsistentes() {
+      const cant = Number(document.getElementById('resCant').value);
+      const cont = document.getElementById('camposAsistentes');
+      let html = '';
+      for (let i = 2; i <= cant; i++) {
+        html += `<label>Nombre del asistente ${i}</label><input class="asistente-extra" placeholder="Nombre y apellido" />`;
+      }
+      cont.innerHTML = html;
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalReserva').style.display = 'none';
+    }
+
+    async function confirmarReserva() {
+      const nombre = document.getElementById('resNombre').value.trim();
+      const telefono = document.getElementById('resTel').value.trim();
+      const metodoPago = document.getElementById('resPago').value;
+      const err = document.getElementById('resError');
+
+      if (!nombre || !telefono) {
+        err.textContent = 'Completá tu nombre y WhatsApp.';
+        return;
+      }
+
+      const extras = Array.from(document.querySelectorAll('.asistente-extra')).map(i => i.value.trim());
+      if (extras.some(x => !x)) {
+        err.textContent = 'Completá el nombre de todos los asistentes.';
+        return;
+      }
+
+      const asistentes = [nombre, ...extras];
+      err.textContent = 'Procesando reserva...';
+
+      try {
+        const res = await fetch('/api/reservar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eventoId: eventoActual.id, nombre, telefono, asistentes, metodoPago })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al reservar');
+
+        document.getElementById('formPaso1').style.display = 'none';
+        document.getElementById('formPaso2').style.display = 'block';
+        document.getElementById('outCodigo').textContent = data.reserva.codigo;
+
+        const qrBox = document.getElementById('qrcode');
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, { text: data.reserva.codigo, width: 160, height: 160 });
+
+        const esPuerta = metodoPago === 'puerta';
+        const detallePago = esPuerta
+          ? '<br/>Modalidad: <strong style="color:#fbbf24;">Pago en puerta al ingresar</strong>'
+          : (data.mpAlias ? '<br/>Alias Mercado Pago: <strong>' + data.mpAlias + '</strong>' : '');
+
+        document.getElementById('outPagoInfo').innerHTML =
+          '<strong>Total a abonar:</strong> $' + data.reserva.total + detallePago + '<br/>' +
+          '<strong>Asistentes (' + asistentes.length + '):</strong> ' + asistentes.join(', ');
+
+        const textoPagoWa = esPuerta ? 'Modalidad: *Pago en puerta*' : 'Modalidad: *Transferencia Mercado Pago*';
+        const lineasWa = [
+          'Hola Manijas Producciones! Reservé ' + asistentes.length + ' entrada(s) para *' + eventoActual.titulo + '* (' + eventoActual.fecha + ' ' + eventoActual.hora + 'hs).',
+          'Código QR: *' + data.reserva.codigo + '*',
+          textoPagoWa,
+          'Asistentes: ' + asistentes.join(', '),
+          'Total: $' + data.reserva.total,
+          '',
+          '⏰ La función comienza puntual, una vez comenzada no se podrá ingresar.',
+          '📱 Guarde el presente QR para presentar en la entrada.'
+        ];
+        const textoWa = encodeURIComponent(lineasWa.join('\r\n'));
+        const waDest = data.adminWa ? 'https://wa.me/' + data.adminWa + '?text=' + textoWa : 'https://wa.me/?text=' + textoWa;
+        document.getElementById('btnWhatsapp').href = waDest;
+
+        cargarTodo();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
+
+    cargarTodo();
+  </script>
+</body>
+</html>
