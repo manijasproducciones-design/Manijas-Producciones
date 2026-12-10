@@ -20,15 +20,17 @@ export default async function handler(req, res) {
       const perfil = (await redis.get('manijas:perfil')) || {};
       const integrantes = (await redis.get('manijas:integrantes')) || [];
       const archivo = (await redis.get('manijas:archivo')) || [];
-      return res.status(200).json({ eventos, reservas, perfil, integrantes, archivo });
+      const rendiciones = (await redis.get('manijas:rendiciones')) || [];
+      return res.status(200).json({ eventos, reservas, perfil, integrantes, archivo, rendiciones });
     }
 
     if (req.method === 'POST') {
-      const { action, evento, id, perfil, integrante, obra } = req.body;
+      const { action, evento, id, perfil, integrante, obra, rendicion } = req.body;
       let eventos = (await redis.get('manijas:eventos')) || [];
       let reservas = (await redis.get('manijas:reservas')) || [];
       let integrantes = (await redis.get('manijas:integrantes')) || [];
       let archivo = (await redis.get('manijas:archivo')) || [];
+      let rendiciones = (await redis.get('manijas:rendiciones')) || [];
 
       if (action === 'crear_evento') {
         const nuevo = {
@@ -64,8 +66,27 @@ export default async function handler(req, res) {
 
       if (action === 'eliminar_evento') {
         eventos = eventos.filter((e) => e.id !== id);
+        reservas = reservas.filter((r) => r.eventoId !== id);
         await redis.set('manijas:eventos', eventos);
-        return res.status(200).json({ ok: true, eventos });
+        await redis.set('manijas:reservas', reservas);
+        return res.status(200).json({ ok: true, eventos, reservas });
+      }
+
+      if (action === 'guardar_rendicion') {
+        const nuevaRend = {
+          id: Date.now().toString(),
+          fechaGuardado: new Date().toLocaleDateString('es-AR'),
+          ...rendicion,
+        };
+        rendiciones.unshift(nuevaRend);
+        await redis.set('manijas:rendiciones', rendiciones);
+        return res.status(200).json({ ok: true, rendiciones });
+      }
+
+      if (action === 'eliminar_rendicion') {
+        rendiciones = rendiciones.filter((r) => r.id !== id);
+        await redis.set('manijas:rendiciones', rendiciones);
+        return res.status(200).json({ ok: true, rendiciones });
       }
 
       if (action === 'guardar_perfil') {
