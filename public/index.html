@@ -675,5 +675,34 @@
 
     cargarTodo();
   </script>
+  <section id="auspiciantes-section" style="padding: 40px 20px; text-align: center; border-top: 1px solid #333; margin-top: 40px;">
+  <h3 style="margin-bottom: 24px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px;">Acompañan este proyecto</h3>
+  <div id="sponsors-grid" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px; max-width: 900px; margin: 0 auto;">
+    <!-- Acá se cargan los logos -->
+  </div>
+</section>
+
+<script>
+  async function cargarAuspiciantes() {
+    try {
+      const res = await fetch('/api/sponsors');
+      const sponsors = await res.json();
+      const grid = document.getElementById('sponsors-grid');
+      if (!sponsors.length) {
+        document.getElementById('auspiciantes-section').style.display = 'none';
+        return;
+      }
+      grid.innerHTML = sponsors.map(s => {
+        const img = `<img src="${s.logoUrl}" alt="${s.nombre}" title="${s.nombre}" style="max-height: 70px; max-width: 160px; object-fit: contain; filter: grayscale(20%); transition: transform 0.2s;">`;
+        return s.link 
+          ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">${img}</a>` 
+          : img;
+      }).join('');
+    } catch (e) {
+      console.error('Error cargando auspiciantes', e);
+    }
+  }
+  cargarAuspiciantes();
+</script>
 </body>
 </html>
