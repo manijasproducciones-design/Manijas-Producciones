@@ -40,6 +40,9 @@
     .badge-ok { background: #14532d; color: #86efac; }
     .badge-out { background: #7f1d1d; color: #fca5a5; }
     .meta-tag { font-size: 13px; color: #fbbf24; font-weight: 600; margin-top: 6px; }
+    .obra-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .obra-link-pill { background: #222; border: 1px solid #383838; color: #e5e5e5; font-size: 12px; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .obra-link-pill:hover { border-color: #fbbf24; color: #fbbf24; }
 
     .resena-box { background: #151515; border: 1px solid #282828; border-radius: 14px; padding: 28px; line-height: 1.7; color: #ddd; font-size: 16px; white-space: pre-line; }
 
@@ -232,9 +235,11 @@
     }
 
     function formatUrl(val, prefix) {
-      const v = val.trim();
+      const v = String(val || '').trim();
+      if (!v) return '#';
       if (v.startsWith('http://') || v.startsWith('https://')) return v;
-      return prefix + v.replace(/^@/, '');
+      if (prefix) return prefix + v.replace(/^@/, '');
+      return 'https://' + v;
     }
 
     function renderCartelera() {
@@ -247,6 +252,13 @@
       cont.innerHTML = eventosList.map(ev => {
         const disp = Number(ev.cupo) - Number(ev.vendidas || 0);
         const agotado = disp <= 0;
+
+        let linksObra = '';
+        if (ev.web) linksObra += '<a href="' + formatUrl(ev.web, '') + '" target="_blank" class="obra-link-pill">🌐 Web</a>';
+        if (ev.instagram) linksObra += '<a href="' + formatUrl(ev.instagram, 'https://instagram.com/') + '" target="_blank" class="obra-link-pill">📸 Instagram</a>';
+        if (ev.facebook) linksObra += '<a href="' + formatUrl(ev.facebook, 'https://facebook.com/') + '" target="_blank" class="obra-link-pill">📘 Facebook</a>';
+        if (ev.alternativa) linksObra += '<a href="' + formatUrl(ev.alternativa, '') + '" target="_blank" class="obra-link-pill">🎭 Alternativa Teatral</a>';
+
         return `
           <div class="card">
             ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
@@ -257,7 +269,8 @@
               <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
               <h3 style="margin:6px 0 6px;font-size:22px;">${ev.titulo}</h3>
               ${ev.director ? `<p style="color:#ddd;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${ev.director}</strong></p>` : ''}
-              ${ev.sinopsis ? `<p style="color:#aaa;font-size:14px;line-height:1.45;margin:0 0 10px;">${ev.sinopsis}</p>` : ''}
+              ${ev.sinopsis ? `<p style="color:#aaa;font-size:14px;line-height:1.45;margin:0 0 8px;">${ev.sinopsis}</p>` : ''}
+              ${linksObra ? `<div class="obra-links">${linksObra}</div>` : ''}
               <div style="margin-top:auto;">
                 <p style="color:#ccc;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
                 <p style="color:#ccc;margin:4px 0;font-size:14px;">📍 ${ev.lugar}</p>
