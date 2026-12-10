@@ -95,6 +95,7 @@
       <button class="tab" onclick="verTab('compania', this)">Logo, Reseña y Redes</button>
       <button class="tab" onclick="verTab('integrantes', this)">Integrantes y Quiénes Somos</button>
       <button class="tab" onclick="verTab('producidos', this)">Espectáculos Producidos</button>
+      <button class="tab" onclick="verTab('auspiciantes', this)">Auspiciantes</button>
       <button class="tab" onclick="verTab('vistaprevia', this)">👁️ Vista Previa Web</button>
     </div>
 
@@ -237,9 +238,7 @@
 
       <!-- PESTAÑA 3: RENDICIÓN DE ENTRADAS, GASTOS Y REPARTO 70% ELENCO / 30% SALA -->
       <div id="tab-rendicion" class="panel">
-        <!-- FILA SUPERIOR: 1) ENTRADAS EN PUERTA | 2) GASTOS GENERALES | 3) GASTOS INSTITUCIONALES -->
         <div class="row3">
-          <!-- 1. ENTRADAS VENDIDAS EN PUERTA -->
           <div class="box">
             <h3 style="margin-top:0;color:#4ade80;">🎟️ Entradas vendidas en puerta</h3>
             <p style="font-size:12px;color:#aaa;margin-top:0;">Se suma directo al monto total recaudado.</p>
@@ -264,7 +263,6 @@
             <button class="btn btn-green" style="width:100%;" onclick="agregarVentaPuerta()">+ Sumar venta en puerta</button>
           </div>
 
-          <!-- 2. GASTOS GENERALES (DETALLE Y MONTO) -->
           <div class="box">
             <h3 style="margin-top:0;color:#f87171;">💸 Gastos Generales</h3>
             <p style="font-size:12px;color:#aaa;margin-top:0;">Cargá detalle y monto; se resta del total recaudado.</p>
@@ -277,7 +275,6 @@
             <button class="btn" style="width:100%;margin-top:4px;" onclick="agregarGastoGeneral()">+ Agregar gasto general</button>
           </div>
 
-          <!-- 3. GASTOS INSTITUCIONALES (SADAIC, CAPIF, AADI) -->
           <div class="box">
             <h3 style="margin-top:0;color:#fbbf24;">🏛️ Gastos Institucionales</h3>
             <p style="font-size:12px;color:#aaa;margin-top:0;">SADAIC, CAPIF, AADI; se resta del total recaudado.</p>
@@ -305,7 +302,6 @@
           </div>
         </div>
 
-        <!-- PLANILLA CONSOLIDADA E IMPRIMIBLE -->
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <div>
@@ -340,16 +336,10 @@
               <div id="rendTituloImpresion" style="font-size:14px;margin-top:4px;">Rendición General de Todas las Funciones</div>
             </div>
 
-            <!-- TARJETAS PRINCIPALES DE CÁLCULO -->
             <div class="kpi-grid" id="rendKpis"></div>
-
-            <!-- REPARTO 70% ELENCO / 30% SALA -->
             <div class="reparto-box" id="rendRepartoBox"></div>
-
-            <!-- CUADRO RESUMEN CONTABLE PARA IMPRESIÓN -->
             <table class="tabla-resumen-print" id="rendCuadroContable"></table>
 
-            <!-- 1. ENTRADAS VENDIDAS EN PUERTA -->
             <h4 style="margin:18px 0 6px;color:#4ade80;">1. Entradas vendidas en puerta</h4>
             <div style="overflow-x:auto;">
               <table class="tabla-rend">
@@ -368,7 +358,6 @@
               </table>
             </div>
 
-            <!-- 2. RESERVAS ONLINE (WEB / QR) -->
             <h4 style="margin:18px 0 6px;color:#fbbf24;">2. Entradas reservadas / vendidas por Web</h4>
             <div style="overflow-x:auto;">
               <table class="tabla-rend">
@@ -388,7 +377,6 @@
               </table>
             </div>
 
-            <!-- 3. GASTOS GENERALES E INSTITUCIONALES (SADAIC, CAPIF, AADI) -->
             <h4 style="margin:18px 0 6px;color:#f87171;">3. Gastos Generales y Gastos Institucionales (SADAIC · CAPIF · AADI)</h4>
             <div style="overflow-x:auto;">
               <table class="tabla-rend">
@@ -406,7 +394,6 @@
               </table>
             </div>
 
-            <!-- FIRMAS AL IMPRIMIR -->
             <div class="firmas-print">
               <div>
                 <div style="border-top:1px solid #000;padding-top:6px;margin-top:30px;">Firma Responsable Elenco / Compañía (70%)</div>
@@ -707,7 +694,38 @@
         </div>
       </div>
 
-      <!-- PESTAÑA 8: VISTA PREVIA DE LA WEB PÚBLICA -->
+      <!-- PESTAÑA 8: AUSPICIANTES -->
+      <div id="tab-auspiciantes" class="panel">
+        <div class="box">
+          <h3 style="margin-top:0;color:#fbbf24;">Agregar auspiciante</h3>
+          <p style="font-size:13px;color:#aaa;margin-top:0;">Cargá el nombre, el logo y el enlace opcional a Instagram o web. Se mostrarán automáticamente en la página pública.</p>
+          <form id="form-sponsor">
+            <div class="row">
+              <div>
+                <label>Nombre del comercio o auspiciante *</label>
+                <input type="text" id="sp-nombre" placeholder="Ej: Parrilla El Encuentro" required />
+              </div>
+              <div>
+                <label>Link a Instagram o web (opcional)</label>
+                <input type="url" id="sp-link" placeholder="https://instagram.com/..." />
+              </div>
+            </div>
+            <label>Logo (PNG con fondo transparente o JPG liviano) *</label>
+            <input type="file" id="sp-file" accept="image/*" required />
+            <button type="submit" id="btnGuardarSponsor" class="btn">+ Agregar Auspiciante</button>
+          </form>
+        </div>
+
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="margin:0;">Auspiciantes activos</h3>
+            <button type="button" class="btn btn-sec" onclick="listarSponsorsAdmin()">Actualizar</button>
+          </div>
+          <div id="lista-sponsors"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 9: VISTA PREVIA DE LA WEB PÚBLICA -->
       <div id="tab-vistaprevia" class="panel">
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
@@ -1048,6 +1066,7 @@
         sessionStorage.setItem('manijas_pass', adminPass);
         document.getElementById('loginBox').style.display = 'none';
         document.getElementById('appAdmin').style.display = 'block';
+        listarSponsorsAdmin();
       } catch (e) {
         document.getElementById('loginErr').textContent = e.message;
       }
@@ -1060,6 +1079,7 @@
       btn.classList.add('active');
       if (nombre === 'vistaprevia') recargarPreviewPublica();
       if (nombre === 'rendicion') renderRendicion();
+      if (nombre === 'auspiciantes') listarSponsorsAdmin();
     }
 
     function ajustarAnchoPreview(ancho) {
@@ -1912,85 +1932,103 @@
       }
     }
 
+    // --- GESTIÓN DE AUSPICIANTES ---
+    async function listarSponsorsAdmin() {
+      const lista = document.getElementById('lista-sponsors');
+      if (!lista) return;
+      try {
+        const res = await fetch('/api/sponsors');
+        const data = await res.json();
+        if (!Array.isArray(data) || !data.length) {
+          lista.innerHTML = '<p style="color:#888;">No hay auspiciantes cargados.</p>';
+          return;
+        }
+        lista.innerHTML = data.map(s => `
+          <div class="item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${s.logoUrl}" alt="${s.nombre}" style="height:44px;width:68px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;" />
+                <div>
+                  <strong>${s.nombre}</strong><br/>
+                  ${s.link ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-size:13px;text-decoration:none;">${s.link}</a>` : '<span style="color:#888;font-size:12px;">Sin enlace externo</span>'}
+                </div>
+              </div>
+              <button type="button" class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarSponsor('${s.id}')">Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        lista.innerHTML = '<p style="color:#f87171;">No se pudo cargar la lista de auspiciantes.</p>';
+      }
+    }
+
+    document.getElementById('form-sponsor').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('sp-nombre').value.trim();
+      const link = document.getElementById('sp-link').value.trim();
+      const file = document.getElementById('sp-file').files[0];
+      const btn = document.getElementById('btnGuardarSponsor');
+
+      if (!nombre || !file) return;
+      btn.textContent = 'Subiendo logo...';
+      btn.disabled = true;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = async function() {
+          try {
+            const canvas = document.createElement('canvas');
+            const maxW = 300;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const logoUrl = canvas.toDataURL('image/png', 0.85);
+
+            const res = await fetch('/api/sponsors', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${adminPass}`
+              },
+              body: JSON.stringify({ nombre, logoUrl, link })
+            });
+
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.error || 'No autorizado');
+            }
+
+            e.target.reset();
+            listarSponsorsAdmin();
+          } catch (err) {
+            alert('Error al guardar auspiciante: ' + err.message);
+          } finally {
+            btn.textContent = '+ Agregar Auspiciante';
+            btn.disabled = false;
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function borrarSponsor(id) {
+      if (!confirm('¿Eliminar este auspiciante?')) return;
+      const res = await fetch(`/api/sponsors?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${adminPass}` }
+      });
+      if (!res.ok) return alert('Error al eliminar el auspiciante.');
+      listarSponsorsAdmin();
+    }
+
     if (adminPass) {
       document.getElementById('passInput').value = adminPass;
       ingresar();
     }
   </script>
-  <div style="margin-top: 30px; padding: 20px; border: 1px solid #444; border-radius: 8px;">
-  <h3>Gestionar Auspiciantes</h3>
-  <form id="form-sponsor" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
-    <input type="text" id="sp-nombre" placeholder="Nombre del comercio o auspiciante" required style="padding: 8px;">
-    <input type="url" id="sp-link" placeholder="Link a Instagram o web (opcional)" style="padding: 8px;">
-    <label style="font-size: 0.9rem;">Logo (PNG o JPG liviano):</label>
-    <input type="file" id="sp-file" accept="image/*" required>
-    <button type="submit" style="padding: 10px; cursor: pointer;">Agregar Auspiciante</button>
-  </form>
-
-  <ul id="lista-sponsors" style="margin-top: 20px; list-style: none; padding: 0;"></ul>
-</div>
-
-<script>
-  // Asegurate de usar la misma variable donde guardás la contraseña del admin en tu admin.html
-  const getAdminPass = () => localStorage.getItem('adminPass') || prompt('Contraseña de admin:');
-
-  async function listarSponsorsAdmin() {
-    const res = await fetch('/api/sponsors');
-    const data = await res.json();
-    const ul = document.getElementById('lista-sponsors');
-    ul.innerHTML = data.map(s => `
-      <li style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333;">
-        <span><img src="${s.logoUrl}" style="height: 30px; vertical-align: middle; margin-right: 10px;"> ${s.nombre}</span>
-        <button onclick="borrarSponsor('${s.id}')" style="background: #c0392b; color: white; border: none; padding: 5px 10px; cursor: pointer;">Eliminar</button>
-      </li>
-    `).join('');
-  }
-
-  document.getElementById('form-sponsor').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const nombre = document.getElementById('sp-nombre').value;
-    const link = document.getElementById('sp-link').value;
-    const file = document.getElementById('sp-file').files[0];
-
-    // Redimensionar imagen antes de guardar para no saturar Redis
-    const reader = new FileReader();
-    reader.onload = function(event) {
-      const img = new Image();
-      img.onload = async function() {
-        const canvas = document.createElement('canvas');
-        const maxW = 300;
-        const scale = maxW / img.width;
-        canvas.width = maxW;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const logoUrl = canvas.toDataURL('image/png', 0.8);
-
-        await fetch('/api/sponsors', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${getAdminPass()}`
-          },
-          body: JSON.stringify({ nombre, logoUrl, link })
-        });
-        e.target.reset();
-        listarSponsorsAdmin();
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-
-  async function borrarSponsor(id) {
-    await fetch(`/api/sponsors?id=${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${getAdminPass()}` }
-    });
-    listarSponsorsAdmin();
-  }
-
-  listarSponsorsAdmin();
-</script>
 </body>
 </html>
