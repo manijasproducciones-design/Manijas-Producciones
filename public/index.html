@@ -114,6 +114,7 @@
 
     .btn { background: var(--btn-color); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; transition: filter 0.15s; }
     .btn:hover { filter: brightness(0.88); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 7px; }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
 
     .sec-title { color: var(--accent-color); font-size: 28px; margin: 0 0 8px; }
@@ -131,6 +132,33 @@
     .obra-link-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
     .maps-btn { display: inline-flex; align-items: center; gap: 6px; background: #1e293b; border: 1px solid #3b82f6; color: #93c5fd; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; text-decoration: none; margin-top: 6px; width: fit-content; }
     .maps-btn:hover { background: #1d4ed8; color: #fff; }
+
+    /* COMENTARIOS EN OBRAS EN CARTEL Y PRODUCIDOS */
+    .comentarios-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .comentarios-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .comentarios-titulo { font-size: 13.5px; font-weight: 700; color: var(--accent-color); }
+    .comentarios-toggle { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+    .comentarios-toggle:hover { border-color: var(--accent-color); }
+    .comentarios-lista { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; margin-bottom: 12px; }
+    .comentario-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 9px 11px; font-size: 13px; }
+    .comentario-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12px; }
+    .comentario-autor { font-weight: 700; color: var(--accent-color); }
+    .comentario-fecha { opacity: 0.6; font-size: 11px; }
+    .comentario-texto { margin: 0; line-height: 1.45; white-space: pre-line; word-break: break-word; }
+    .comentario-form { display: flex; flex-direction: column; gap: 8px; }
+    .comentario-form input, .comentario-form textarea {
+      width: 100%;
+      padding: 9px 11px;
+      margin-top: 0;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .comentario-form textarea { min-height: 66px; resize: vertical; }
+    .comentario-msg { font-size: 12.5px; min-height: 16px; }
 
     .resena-box { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px; line-height: 1.75; font-size: 16px; white-space: pre-line; }
 
@@ -348,15 +376,197 @@
 
   <script>
     let eventosList = [];
+    let archivoList = [];
     let integrantesList = [];
     let sponsorsList = [];
     let perfilGlobal = {};
     let adminWaFallback = '';
     let eventoActual = null;
     let seccionesCfg = {};
+    const comentariosCache = {};
+    const comentariosAbiertos = {};
 
     function soloDigitos(txt) {
       return String(txt || '').replace(/[^0-9]/g, '');
+    }
+
+    function escapeHtml(txt) {
+      return String(txt || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatearFechaComentario(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function obtenerIdItem(item, prefix, idx) {
+      if (item && item.id) return String(item.id);
+      const base = `${prefix}-${idx}-${item && item.titulo ? item.titulo : 'item'}`;
+      return base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    async function cargarComentariosItem(itemId, forzar = false) {
+      if (!itemId) return [];
+      if (!forzar && Array.isArray(comentariosCache[itemId])) {
+        return comentariosCache[itemId];
+      }
+      try {
+        const res = await fetch('/api/comentarios?itemId=' + encodeURIComponent(itemId));
+        if (!res.ok) return comentariosCache[itemId] || [];
+        const data = await res.json();
+        const lista = Array.isArray(data.comentarios) ? data.comentarios : [];
+        comentariosCache[itemId] = lista;
+        return lista;
+      } catch (e) {
+        return comentariosCache[itemId] || [];
+      }
+    }
+
+    function renderListaComentariosHtml(itemId) {
+      const lista = comentariosCache[itemId] || [];
+      if (!lista.length) {
+        return '<div style="opacity:0.65;font-size:12.5px;margin-bottom:10px;">Todavía no hay comentarios. ¡Dejá el primero!</div>';
+      }
+      return lista.map(c => `
+        <div class="comentario-item">
+          <div class="comentario-meta">
+            <span class="comentario-autor">${escapeHtml(c.autor)}</span>
+            <span class="comentario-fecha">${escapeHtml(formatearFechaComentario(c.fecha))}</span>
+          </div>
+          <p class="comentario-texto">${escapeHtml(c.texto)}</p>
+        </div>
+      `).join('');
+    }
+
+    function bloqueComentariosHtml(itemId, tipo, tituloObra) {
+      const safeId = escapeHtml(itemId);
+      const safeTipo = escapeHtml(tipo);
+      const abierto = Boolean(comentariosAbiertos[itemId]);
+      const lista = comentariosCache[itemId] || [];
+
+      return `
+        <div class="comentarios-box" id="box-com-${safeId}">
+          <div class="comentarios-header">
+            <span class="comentarios-titulo">💬 Comentarios (${lista.length})</span>
+            <button type="button" class="comentarios-toggle" onclick="toggleComentarios('${safeId}', '${safeTipo}')">
+              ${abierto ? 'Ocultar' : 'Ver / Dejar comentario'}
+            </button>
+          </div>
+          <div id="panel-com-${safeId}" style="display:${abierto ? 'block' : 'none'};">
+            <div id="lista-com-${safeId}" class="comentarios-lista">
+              ${renderListaComentariosHtml(itemId)}
+            </div>
+            <form class="comentario-form" onsubmit="enviarComentario(event, '${safeId}', '${safeTipo}')">
+              <input type="text" name="autor" maxlength="80" placeholder="Tu nombre" required />
+              <textarea name="texto" maxlength="600" placeholder="Escribí tu comentario sobre ${escapeHtml(tituloObra || 'esta obra')}..." required></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span id="msg-com-${safeId}" class="comentario-msg"></span>
+                <button type="submit" class="btn btn-sm">Publicar comentario</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function toggleComentarios(itemId, tipo) {
+      comentariosAbiertos[itemId] = !comentariosAbiertos[itemId];
+      const panel = document.getElementById('panel-com-' + itemId);
+      const box = document.getElementById('box-com-' + itemId);
+      if (!panel || !box) return;
+
+      const btn = box.querySelector('.comentarios-toggle');
+      if (btn) btn.textContent = comentariosAbiertos[itemId] ? 'Ocultar' : 'Ver / Dejar comentario';
+      panel.style.display = comentariosAbiertos[itemId] ? 'block' : 'none';
+
+      if (comentariosAbiertos[itemId]) {
+        await cargarComentariosItem(itemId, true);
+        const listaEl = document.getElementById('lista-com-' + itemId);
+        const tituloEl = box.querySelector('.comentarios-titulo');
+        if (listaEl) listaEl.innerHTML = renderListaComentariosHtml(itemId);
+        if (tituloEl) tituloEl.textContent = `💬 Comentarios (${(comentariosCache[itemId] || []).length})`;
+      }
+    }
+
+    async function enviarComentario(event, itemId, tipo) {
+      event.preventDefault();
+      const form = event.target;
+      const autorInput = form.querySelector('input[name="autor"]');
+      const textoInput = form.querySelector('textarea[name="texto"]');
+      const btnSubmit = form.querySelector('button[type="submit"]');
+      const msgEl = document.getElementById('msg-com-' + itemId);
+
+      const autor = autorInput ? autorInput.value.trim() : '';
+      const texto = textoInput ? textoInput.value.trim() : '';
+
+      if (!autor || !texto) {
+        if (msgEl) {
+          msgEl.style.color = '#f87171';
+          msgEl.textContent = 'Completá nombre y comentario.';
+        }
+        return;
+      }
+
+      if (btnSubmit) btnSubmit.disabled = true;
+      if (msgEl) {
+        msgEl.style.color = '#ccc';
+        msgEl.textContent = 'Publicando...';
+      }
+
+      try {
+        const res = await fetch('/api/comentarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId, tipo, autor, texto })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo publicar el comentario.');
+
+        comentariosCache[itemId] = Array.isArray(data.comentarios)
+          ? data.comentarios
+          : [data.comentario, ...(comentariosCache[itemId] || [])];
+        comentariosAbiertos[itemId] = true;
+
+        if (autorInput) autorInput.value = '';
+        if (textoInput) textoInput.value = '';
+
+        const box = document.getElementById('box-com-' + itemId);
+        const listaEl = document.getElementById('lista-com-' + itemId);
+        const tituloEl = box ? box.querySelector('.comentarios-titulo') : null;
+        if (listaEl) listaEl.innerHTML = renderListaComentariosHtml(itemId);
+        if (tituloEl) tituloEl.textContent = `💬 Comentarios (${(comentariosCache[itemId] || []).length})`;
+
+        if (msgEl) {
+          msgEl.style.color = '#4ade80';
+          msgEl.textContent = '¡Comentario publicado!';
+        }
+      } catch (e) {
+        if (msgEl) {
+          msgEl.style.color = '#f87171';
+          msgEl.textContent = e.message;
+        }
+      } finally {
+        if (btnSubmit) btnSubmit.disabled = false;
+      }
+    }
+
+    async function precargarComentarios(items) {
+      if (!Array.isArray(items) || !items.length) return;
+      await Promise.all(items.map(it => cargarComentariosItem(it.id, false)));
+      items.forEach(it => {
+        const box = document.getElementById('box-com-' + it.id);
+        const listaEl = document.getElementById('lista-com-' + it.id);
+        const tituloEl = box ? box.querySelector('.comentarios-titulo') : null;
+        if (listaEl) listaEl.innerHTML = renderListaComentariosHtml(it.id);
+        if (tituloEl) tituloEl.textContent = `💬 Comentarios (${(comentariosCache[it.id] || []).length})`;
+      });
     }
 
     function hexToRgb(hex) {
@@ -490,16 +700,29 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Error al cargar');
 
-        eventosList = data.eventos || [];
+        eventosList = (data.eventos || []).map((ev, idx) => ({
+          ...ev,
+          id: obtenerIdItem(ev, 'cartel', idx)
+        }));
+        archivoList = (data.archivo || []).map((o, idx) => ({
+          ...o,
+          id: obtenerIdItem(o, 'producido', idx)
+        }));
         integrantesList = data.integrantes || [];
         perfilGlobal = data.perfil || {};
         adminWaFallback = data.adminWa || '';
+
         renderPerfil(perfilGlobal);
         renderCartelera();
         renderIntegrantes(integrantesList);
-        renderArchivo(data.archivo || []);
+        renderArchivo(archivoList);
+
+        precargarComentarios([
+          ...eventosList.map(ev => ({ id: ev.id })),
+          ...archivoList.map(o => ({ id: o.id }))
+        ]);
       } catch (e) {
-        cont.innerHTML = '<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ' + e.message + '</div></div>';
+        cont.innerHTML = '<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ' + escapeHtml(e.message) + '</div></div>';
       }
       cargarAuspiciantes();
     }
@@ -516,8 +739,8 @@
           return;
         }
         grid.innerHTML = sponsorsList.map((s, idx) => `
-          <button type="button" class="sponsor-item" onclick="abrirModalSponsor(${idx})" title="Ver contacto de ${s.nombre}">
-            <img src="${s.logoUrl}" alt="${s.nombre}" />
+          <button type="button" class="sponsor-item" onclick="abrirModalSponsor(${idx})" title="Ver contacto de ${escapeHtml(s.nombre)}">
+            <img src="${escapeHtml(s.logoUrl)}" alt="${escapeHtml(s.nombre)}" />
           </button>
         `).join('');
       } catch (e) {
@@ -540,7 +763,7 @@
         html += `
           <div class="sp-info-row">
             <div style="font-size:12px;color:#aaa;margin-bottom:4px;">📍 Dirección postal</div>
-            <div style="font-weight:600;margin-bottom:8px;">${sp.direccion}</div>
+            <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(sp.direccion)}</div>
             <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="maps-btn" style="margin-top:0;">🗺️ Ver en Google Maps</a>
           </div>
         `;
@@ -604,7 +827,7 @@
         html += `<a href="${formatUrl(p.youtube, 'https://youtube.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">▶️ Canal de YouTube</a>`;
       }
       if (p.email) {
-        html += `<a href="mailto:${p.email}?subject=${encodeURIComponent('Apoyo a Manijas Producciones')}" class="manijas-link-btn">📧 ${p.email}</a>`;
+        html += `<a href="mailto:${escapeHtml(p.email)}?subject=${encodeURIComponent('Apoyo a Manijas Producciones')}" class="manijas-link-btn">📧 ${escapeHtml(p.email)}</a>`;
       }
 
       if (!html) {
@@ -639,7 +862,7 @@
       }
       const contactoDiv = document.getElementById('contactoInfo');
       let cHtml = '';
-      if (p.email) cHtml += '<div>📧 Email: <a href="mailto:' + p.email + '" style="color:var(--accent-color);">' + p.email + '</a></div>';
+      if (p.email) cHtml += '<div>📧 Email: <a href="mailto:' + escapeHtml(p.email) + '" style="color:var(--accent-color);">' + escapeHtml(p.email) + '</a></div>';
       if (p.whatsapp) cHtml += '<div style="margin-top:4px;">📱 WhatsApp Producción: <strong>+' + soloDigitos(p.whatsapp) + '</strong></div>';
       contactoDiv.innerHTML = cHtml;
 
@@ -696,28 +919,29 @@
 
         return `
           <div class="card" style="font-family:${fCuerpo};">
-            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
+            ${ev.afiche ? `<img src="${escapeHtml(ev.afiche)}" class="afiche-img" alt="${escapeHtml(ev.titulo)}" />` : ''}
             <div class="card-body">
               <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}">
                 ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
               </span>
-              <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
-              <h3 style="margin:6px 0 6px;font-size:22px;font-family:${fTit};">${ev.titulo}</h3>
-              ${ev.director ? `<p style="opacity:0.9;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${ev.director}</strong></p>` : ''}
-              ${ev.sinopsis ? `<p style="opacity:0.78;font-size:14px;line-height:1.45;margin:0 0 8px;">${ev.sinopsis}</p>` : ''}
+              <div class="meta-tag">${escapeHtml(ev.grupo || 'Manijas Producciones')}</div>
+              <h3 style="margin:6px 0 6px;font-size:22px;font-family:${fTit};">${escapeHtml(ev.titulo)}</h3>
+              ${ev.director ? `<p style="opacity:0.9;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${escapeHtml(ev.director)}</strong></p>` : ''}
+              ${ev.sinopsis ? `<p style="opacity:0.78;font-size:14px;line-height:1.45;margin:0 0 8px;">${escapeHtml(ev.sinopsis)}</p>` : ''}
               ${linksObra ? `<div class="obra-links">${linksObra}</div>` : ''}
               <div style="margin-top:auto;">
-                <p style="opacity:0.88;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
-                ${salaTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${salaTexto}</strong></p>` : ''}
-                ${dirTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">📍 Dirección: ${dirTexto}</p>` : ''}
-                ${ciudadTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${ciudadTexto}</p>` : ''}
+                <p style="opacity:0.88;margin:4px 0;font-size:14px;">📅 ${escapeHtml(ev.fecha)} · ⏰ ${escapeHtml(ev.hora)} hs</p>
+                ${salaTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${escapeHtml(salaTexto)}</strong></p>` : ''}
+                ${dirTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">📍 Dirección: ${escapeHtml(dirTexto)}</p>` : ''}
+                ${ciudadTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${escapeHtml(ciudadTexto)}</p>` : ''}
                 ${(salaTexto || dirTexto || ciudadTexto || ev.mapsUrl) ? `<a href="${linkMaps}" target="_blank" class="maps-btn">🗺️ Ver ubicación en Google Maps</a>` : ''}
-                <p style="color:var(--accent-color);font-weight:700;font-size:19px;margin:12px 0;">$${ev.precio}</p>
+                <p style="color:var(--accent-color);font-weight:700;font-size:19px;margin:12px 0;">$${escapeHtml(ev.precio)}</p>
                 ${agotado
                   ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
-                  : `<button class="btn" style="width:100%;" onclick="abrirReserva('${ev.id}')">Reservar entradas</button>`
+                  : `<button class="btn" style="width:100%;" onclick="abrirReserva('${escapeHtml(ev.id)}')">Reservar entradas</button>`
                 }
               </div>
+              ${bloqueComentariosHtml(ev.id, 'cartel', ev.titulo)}
             </div>
           </div>
         `;
@@ -735,10 +959,10 @@
         const tieneCv = Boolean((i.cv && i.cv.trim()) || i.cvArchivoData);
         return `
           <div class="int-card" style="font-family:${fCv};">
-            ${i.foto ? `<img src="${i.foto}" class="int-foto" alt="${i.nombre}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
-            <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${i.nombre}</h3>
-            ${i.rol ? `<div style="opacity:0.9;font-size:13px;font-weight:600;margin-top:4px;">${i.rol}</div>` : ''}
-            ${i.titulos ? `<div class="int-titulos" style="font-family:${fCv};">${i.titulos}</div>` : ''}
+            ${i.foto ? `<img src="${escapeHtml(i.foto)}" class="int-foto" alt="${escapeHtml(i.nombre)}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
+            <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${escapeHtml(i.nombre)}</h3>
+            ${i.rol ? `<div style="opacity:0.9;font-size:13px;font-weight:600;margin-top:4px;">${escapeHtml(i.rol)}</div>` : ''}
+            ${i.titulos ? `<div class="int-titulos" style="font-family:${fCv};">${escapeHtml(i.titulos)}</div>` : ''}
             ${tieneCv ? `<button type="button" class="cv-link-btn" onclick="abrirModalCV(${idx})">Ver Currículum Vitae →</button>` : ''}
           </div>
         `;
@@ -802,13 +1026,14 @@
         <div class="card" style="font-family:${fCuerpo};">
           <div class="card-body">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${o.titulo}</h3>
-              ${o.anio ? `<span class="badge badge-ok">${o.anio}</span>` : ''}
+              <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${escapeHtml(o.titulo)}</h3>
+              ${o.anio ? `<span class="badge badge-ok">${escapeHtml(o.anio)}</span>` : ''}
             </div>
-            ${o.director ? `<p style="opacity:0.9;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${o.director}</strong></p>` : ''}
-            ${o.sinopsis ? `<p style="opacity:0.82;font-size:14px;line-height:1.5;margin:8px 0;">${o.sinopsis}</p>` : ''}
-            ${(o.fotos && o.fotos.length) ? `<div class="obra-galeria">${o.fotos.map(f => `<img src="${f}" alt="${o.titulo}" />`).join('')}</div>` : ''}
-            ${o.video ? `<video src="${o.video}" controls playsinline class="obra-video"></video>` : ''}
+            ${o.director ? `<p style="opacity:0.9;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${escapeHtml(o.director)}</strong></p>` : ''}
+            ${o.sinopsis ? `<p style="opacity:0.82;font-size:14px;line-height:1.5;margin:8px 0;">${escapeHtml(o.sinopsis)}</p>` : ''}
+            ${(o.fotos && o.fotos.length) ? `<div class="obra-galeria">${o.fotos.map(f => `<img src="${escapeHtml(f)}" alt="${escapeHtml(o.titulo)}" />`).join('')}</div>` : ''}
+            ${o.video ? `<video src="${escapeHtml(o.video)}" controls playsinline class="obra-video"></video>` : ''}
+            ${bloqueComentariosHtml(o.id, 'producido', o.titulo)}
           </div>
         </div>
       `).join('');
