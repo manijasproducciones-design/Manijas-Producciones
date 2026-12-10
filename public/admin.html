@@ -86,7 +86,7 @@
       <button class="tab" onclick="verTab('archivo', this)">6. Espectáculos Producidos</button>
       <button class="tab" onclick="verTab('rendiciones', this)">7. Rendiciones</button>
       <button class="tab" onclick="verTab('historial', this)">8. Historial de Rendiciones</button>
-      <button class="tab" onclick="verTab('estetica', this)">9. Estética y Vista Previa</button>
+      <button class="tab" onclick="verTab('estetica', this)">9. Estética y Portada</button>
     </div>
 
     <div id="statusMsg" class="err"></div>
@@ -314,17 +314,29 @@
       <div id="listaHistorialRendiciones"></div>
     </div>
 
-    <!-- TAB 9: EDITOR VISUAL DE ESTÉTICA -->
+    <!-- TAB 9: EDITOR VISUAL DE ESTÉTICA Y PORTADA -->
     <div id="tab-estetica" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <h3 style="margin:0;">Editor Visual de Estética y Tipografía</h3>
+          <h3 style="margin:0;">Editor Visual de Estética, Tipografía y Portada</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-sec" onclick="restaurarEsteticaDefault()">↺ Restaurar original</button>
             <button class="btn-ok" onclick="aplicarYGuardarEstetica()">✅ Aplicar y Publicar Estética</button>
           </div>
         </div>
         <div id="estMsg" class="ok"></div>
+
+        <label style="margin-top:16px;color:#fbbf24;font-weight:600;">Textos de Portada (editables cuando desees)</label>
+        <div class="grid">
+          <div>
+            <label>Frase / Título principal de portada</label>
+            <input type="text" id="estHeroTitulo" value="Teatro independiente, cuerpo y escena viva" oninput="actualizarVistaPreviaEstetica()" />
+          </div>
+          <div>
+            <label>Bajada / Subtítulo de portada</label>
+            <input type="text" id="estHeroSub" value="Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp." oninput="actualizarVistaPreviaEstetica()" />
+          </div>
+        </div>
 
         <div class="grid" style="margin-top:14px;">
           <div>
@@ -402,7 +414,7 @@
           <div class="preview-body">
             <div style="text-align:center;max-width:560px;margin:0 auto;">
               <h2 id="prevHeroTitle" style="margin:0 0 8px;font-size:28px;">Teatro independiente, cuerpo y escena viva</h2>
-              <p id="prevHeroSub" style="margin:0 0 14px;font-size:14px;opacity:0.85;">Muestra previa en tiempo real de la tipografía, textura y paleta elegida.</p>
+              <p id="prevHeroSub" style="margin:0 0 14px;font-size:14px;opacity:0.85;">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
               <span id="prevHeroBtn" style="display:inline-block;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;">Ver próximas funciones</span>
             </div>
 
@@ -426,6 +438,8 @@
     let rendicionActual = {};
 
     const ESTETICA_DEFAULT = {
+      heroTitulo: 'Teatro independiente, cuerpo y escena viva',
+      heroSub: 'Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.',
       fuenteTitulos: 'system-ui, -apple-system, sans-serif',
       fuenteCuerpo: 'system-ui, -apple-system, sans-serif',
       colorFondo: '#0a0a0a',
@@ -480,7 +494,7 @@
       }
     }
 
-    // --- EDITOR VISUAL DE ESTÉTICA ---
+    // --- EDITOR VISUAL DE ESTÉTICA Y PORTADA ---
     function obtenerEstiloFondoCSS(cfg) {
       const alpha = Math.max(0, Math.min(0.95, Number(cfg.overlay ?? 70) / 100));
       const rgb = hexToRgb(cfg.colorFondo || '#0a0a0a');
@@ -554,6 +568,8 @@
       const saved = (datosCache.perfil && datosCache.perfil.estetica) || {};
       esteticaDraft = { ...ESTETICA_DEFAULT, ...saved };
 
+      document.getElementById('estHeroTitulo').value = esteticaDraft.heroTitulo || ESTETICA_DEFAULT.heroTitulo;
+      document.getElementById('estHeroSub').value = esteticaDraft.heroSub || ESTETICA_DEFAULT.heroSub;
       document.getElementById('estFuenteTitulos').value = esteticaDraft.fuenteTitulos;
       document.getElementById('estFuenteCuerpo').value = esteticaDraft.fuenteCuerpo;
       document.getElementById('estColorFondo').value = esteticaDraft.colorFondo;
@@ -595,6 +611,8 @@
     }
 
     function actualizarVistaPreviaEstetica() {
+      esteticaDraft.heroTitulo = document.getElementById('estHeroTitulo').value;
+      esteticaDraft.heroSub = document.getElementById('estHeroSub').value;
       esteticaDraft.fuenteTitulos = document.getElementById('estFuenteTitulos').value;
       esteticaDraft.fuenteCuerpo = document.getElementById('estFuenteCuerpo').value;
       esteticaDraft.colorFondo = document.getElementById('estColorFondo').value;
@@ -617,10 +635,14 @@
       document.getElementById('prevBrand').style.fontFamily = esteticaDraft.fuenteTitulos;
 
       const heroTitle = document.getElementById('prevHeroTitle');
+      heroTitle.textContent = esteticaDraft.heroTitulo || ESTETICA_DEFAULT.heroTitulo;
       heroTitle.style.color = esteticaDraft.colorTexto;
       heroTitle.style.fontFamily = esteticaDraft.fuenteTitulos;
 
-      document.getElementById('prevHeroSub').style.fontFamily = esteticaDraft.fuenteCuerpo;
+      const heroSub = document.getElementById('prevHeroSub');
+      heroSub.textContent = esteticaDraft.heroSub;
+      heroSub.style.fontFamily = esteticaDraft.fuenteCuerpo;
+
       document.getElementById('prevHeroBtn').style.background = esteticaDraft.colorBoton;
 
       const card = document.getElementById('prevCard');
@@ -644,7 +666,7 @@
     async function aplicarYGuardarEstetica() {
       actualizarVistaPreviaEstetica();
       const msg = document.getElementById('estMsg');
-      msg.textContent = 'Guardando estética...';
+      msg.textContent = 'Guardando cambios...';
 
       const perfilActualizado = {
         ...(datosCache.perfil || {}),
@@ -658,11 +680,11 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        alert('Error al guardar estética: ' + (data.error || res.status));
+        alert('Error al guardar: ' + (data.error || res.status));
         return;
       }
       datosCache.perfil = data.perfil;
-      msg.textContent = '✅ Estética aplicada y publicada en la web pública.';
+      msg.textContent = '✅ Estética y textos de portada publicados en la web.';
       setTimeout(() => { msg.textContent = ''; }, 4500);
     }
 
