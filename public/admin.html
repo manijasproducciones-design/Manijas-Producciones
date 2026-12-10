@@ -86,9 +86,16 @@
           <div><label>Director/a</label><input id="evDirector" placeholder="Ej: Gonzalo Gramonte" /></div>
           <div><label>Fecha *</label><input id="evFecha" type="date" /></div>
           <div><label>Hora *</label><input id="evHora" type="time" /></div>
-          <div><label>Sala / Dirección *</label><input id="evLugar" placeholder="Ej: El Varietal" /></div>
           <div><label>Precio entrada ($)</label><input id="evPrecio" type="number" placeholder="5000" /></div>
           <div><label>Cupo máximo *</label><input id="evCupo" type="number" placeholder="40" /></div>
+        </div>
+
+        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Ubicación y Sala</label>
+        <div class="grid">
+          <div><label>Sala / Espacio *</label><input id="evSala" placeholder="Ej: Teatro El Varietal" /></div>
+          <div><label>Dirección *</label><input id="evDireccion" placeholder="Ej: Av. Mitre 1234" /></div>
+          <div><label>Ciudad *</label><input id="evCiudad" placeholder="Ej: Zárate" /></div>
+          <div><label>Link a Google Maps (opcional)</label><input id="evMaps" placeholder="https://maps.app.goo.gl/... (si lo dejás vacío se genera solo)" /></div>
         </div>
 
         <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Redes y enlaces de difusión de la obra (opcionales)</label>
@@ -360,7 +367,8 @@
       const evs = datosCache.eventos || [];
       let opts = '<option value="TODOS">Todas las funciones activas en cartelera</option>';
       evs.forEach(ev => {
-        opts += `<option value="${ev.id}">${ev.titulo} — ${ev.fecha} (${ev.hora}hs) · ${ev.lugar}</option>`;
+        const ubic = [ev.sala || ev.lugar, ev.ciudad].filter(Boolean).join(', ');
+        opts += `<option value="${ev.id}">${ev.titulo} — ${ev.fecha} (${ev.hora}hs) · ${ubic}</option>`;
       });
       sel.innerHTML = opts;
       if (evs.length > 0) {
@@ -539,7 +547,7 @@
         return;
       }
 
-      cont.innerHTML = lista.map((r, idx) => `
+      cont.innerHTML = lista.map((r) => `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2a2a2a;padding-bottom:12px;">
             <div>
@@ -686,13 +694,21 @@
       if (fileInput.files[0]) {
         afiche = await comprimirImagen(fileInput.files[0], 800, 0.8);
       }
+      const sala = document.getElementById('evSala').value.trim();
+      const direccion = document.getElementById('evDireccion').value.trim();
+      const ciudad = document.getElementById('evCiudad').value.trim();
+
       const evento = {
         titulo: document.getElementById('evTitulo').value.trim(),
         grupo: document.getElementById('evGrupo').value.trim(),
         director: document.getElementById('evDirector').value.trim(),
         fecha: document.getElementById('evFecha').value,
         hora: document.getElementById('evHora').value,
-        lugar: document.getElementById('evLugar').value.trim(),
+        sala,
+        direccion,
+        ciudad,
+        mapsUrl: document.getElementById('evMaps').value.trim(),
+        lugar: [sala, direccion, ciudad].filter(Boolean).join(' · '),
         precio: document.getElementById('evPrecio').value,
         cupo: document.getElementById('evCupo').value,
         web: document.getElementById('evWeb').value.trim(),
@@ -702,8 +718,8 @@
         sinopsis: document.getElementById('evSinopsis').value.trim(),
         afiche
       };
-      if (!evento.titulo || !evento.fecha || !evento.cupo) {
-        alert('Completá al menos título, fecha y cupo.');
+      if (!evento.titulo || !evento.fecha || !evento.cupo || !sala) {
+        alert('Completá al menos título, fecha, sala y cupo.');
         return;
       }
       const res = await fetch('/api/admin', {
@@ -720,6 +736,10 @@
       renderEventos();
       inicializarRendiciones();
       document.getElementById('evTitulo').value = '';
+      document.getElementById('evSala').value = '';
+      document.getElementById('evDireccion').value = '';
+      document.getElementById('evCiudad').value = '';
+      document.getElementById('evMaps').value = '';
       document.getElementById('evWeb').value = '';
       document.getElementById('evIg').value = '';
       document.getElementById('evFb').value = '';
@@ -736,13 +756,17 @@
       }
       cont.innerHTML = datosCache.eventos.map(ev => {
         const redesCount = [ev.web, ev.instagram, ev.facebook, ev.alternativa].filter(Boolean).length;
+        const ubicTexto = ev.sala
+          ? `${ev.sala}${ev.direccion ? ' (' + ev.direccion + ')' : ''}${ev.ciudad ? ' · ' + ev.ciudad : ''}`
+          : (ev.lugar || '-');
         return `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div style="display:flex;gap:12px;align-items:center;">
             ${ev.afiche ? `<img src="${ev.afiche}" class="thumb" />` : ''}
             <div>
               <strong style="font-size:17px;color:#fbbf24;">${ev.titulo}</strong> <small style="color:#aaa;">(${ev.grupo || 'Manijas'})</small><br/>
-              <span style="color:#bbb;font-size:13px;">Dir: ${ev.director || '-'} · ${ev.fecha} ${ev.hora}hs · ${ev.lugar} · $${ev.precio}</span><br/>
+              <span style="color:#bbb;font-size:13px;">Dir: ${ev.director || '-'} · ${ev.fecha} ${ev.hora}hs · $${ev.precio}</span><br/>
+              <span style="color:#ddd;font-size:13px;">📍 ${ubicTexto}</span><br/>
               <span style="font-size:13px;color:#4ade80;">Vendidas: ${ev.vendidas || 0} / Cupo: ${ev.cupo}</span>
               ${redesCount ? `<span style="font-size:12px;color:#60a5fa;margin-left:8px;">· ${redesCount} enlace(s) de obra</span>` : ''}
             </div>
