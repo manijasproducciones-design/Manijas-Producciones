@@ -25,8 +25,6 @@
 
     .btn { background: #dc2626; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn:hover { background: #b91c1c; }
-    .btn-outline { background: transparent; border: 1px solid #444; color: #eee; padding: 9px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-outline:hover { border-color: #fbbf24; color: #fbbf24; }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
     .btn-wa:hover { background: #15803d; }
 
@@ -64,6 +62,8 @@
     input, select { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 15px; }
     label { display: block; margin-top: 12px; font-size: 13px; color: #ccc; }
     #qrcode { background: #fff; padding: 12px; display: inline-block; border-radius: 8px; margin: 12px 0; }
+    .aviso-box { background: #261b0d; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; line-height: 1.5; color: #fde68a; margin-bottom: 12px; }
+    .aviso-box div + div { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(245, 158, 11, 0.25); }
   </style>
 </head>
 <body>
@@ -167,6 +167,12 @@
         <h4 style="color:#4ade80;margin:0 0 6px;">¡Reserva registrada!</h4>
         <p style="font-size:14px;color:#ccc;margin:0;">Código de entrada: <strong id="outCodigo" style="color:#fbbf24;font-size:18px;"></strong></p>
         <div id="qrcode"></div>
+
+        <div class="aviso-box">
+          <div>⏰ <strong>Importante:</strong> La función comienza puntual, una vez comenzada no se podrá ingresar.</div>
+          <div>📱 <strong>Acceso:</strong> Guarde el presente QR para presentar en la entrada.</div>
+        </div>
+
         <div id="outPagoInfo" style="background:#222;padding:12px;border-radius:8px;font-size:14px;text-align:left;margin-bottom:12px;"></div>
         <a id="btnWhatsapp" href="#" target="_blank" class="btn btn-wa">Enviar reserva y QR por WhatsApp</a>
       </div>
@@ -239,10 +245,7 @@
         const agotado = disp <= 0;
         return `
           <div class="card">
-            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
-            <div class="card-body">
-              <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}">
-                ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
+            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''} <div class="card-body"> <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}"> ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
               </span>
               <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
               <h3 style="margin:6px 0 6px;font-size:22px;">${ev.titulo}</h3>
@@ -347,50 +350,4 @@
       err.textContent = 'Procesando reserva...';
 
       try {
-        const res = await fetch('/api/reservar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ eventoId: eventoActual.id, nombre, telefono, asistentes, metodoPago })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al reservar');
-
-        document.getElementById('formPaso1').style.display = 'none';
-        document.getElementById('formPaso2').style.display = 'block';
-        document.getElementById('outCodigo').textContent = data.reserva.codigo;
-
-        const qrBox = document.getElementById('qrcode');
-        qrBox.innerHTML = '';
-        new QRCode(qrBox, { text: data.reserva.codigo, width: 160, height: 160 });
-
-        const esPuerta = metodoPago === 'puerta';
-        const detallePago = esPuerta
-          ? `<br/>Modalidad: <strong style="color:#fbbf24;">Pago en puerta al ingresar</strong>`
-          : (data.mpAlias ? `<br/>Alias Mercado Pago: <strong>${data.mpAlias}</strong>` : '');
-
-        document.getElementById('outPagoInfo').innerHTML = `
-          <strong>Total a abonar:</strong> $${data.reserva.total}${detallePago}<br/>
-          <strong>Asistentes (${asistentes.length}):</strong> ${asistentes.join(', ')}
-        `;
-
-        const textoPagoWa = esPuerta ? 'Modalidad: *Pago en puerta*' : 'Modalidad: *Transferencia Mercado Pago*';
-        const textoWa = encodeURIComponent(
-          `Hola Manijas Producciones! Reservé ${asistentes.length} entrada(s) para *${eventoActual.titulo}* (${eventoActual.fecha} ${eventoActual.hora}hs).\n` +
-          `Código QR: *${data.reserva.codigo}*\n` +
-          `${textoPagoWa}\n` +
-          `Asistentes: ${asistentes.join(', ')}\n` +
-          `Total: $${data.reserva.total}`
-        );
-        const waDest = data.adminWa ? `https://wa.me/${data.adminWa}?text=${textoWa}` : `https://wa.me/?text=${textoWa}`;
-        document.getElementById('btnWhatsapp').href = waDest;
-
-        cargarTodo();
-      } catch (e) {
-        err.textContent = e.message;
-      }
-    }
-
-    cargarTodo();
-  </script>
-</body>
-</html>
+        const res = await fetch('/api/
