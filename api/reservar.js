@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { eventoId, nombre, telefono, email, asistentes } = req.body;
+    const { eventoId, nombre, telefono, email, asistentes, metodoPago } = req.body;
     if (!eventoId || !nombre || !telefono || !Array.isArray(asistentes) || !asistentes.length) {
       return res.status(400).json({ error: 'Faltan datos obligatorios para la reserva.' });
     }
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
 
     const codigo = 'MNJ-' + Math.random().toString(36).substring(2, 7).toUpperCase();
     const total = Number(ev.precio || 0) * cantidad;
+    const esPuerta = metodoPago === 'puerta';
 
     const nuevaReserva = {
       id: Date.now().toString(),
@@ -42,7 +43,8 @@ export default async function handler(req, res) {
       asistentes: asistentes.map((a) => a.trim()).filter(Boolean),
       cantidad,
       total,
-      estado: 'Pendiente de pago',
+      metodoPago: esPuerta ? 'Pago en puerta' : 'Transferencia',
+      estado: esPuerta ? 'Paga en puerta' : 'Pendiente de pago',
       ingresado: false,
       creadaEn: new Date().toISOString(),
     };
