@@ -6,13 +6,15 @@
   <title>Panel Administración · Manijas Producciones</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Lora:wght@400;600;700&family=Montserrat:wght@400;600;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alegreya:wght@400;700&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bitter:wght@400;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;700&family=Crimson+Text:wght@400;700&family=DM+Sans:wght@400;700&family=EB+Garamond:wght@400;700&family=Fira+Sans:wght@400;700&family=Inter:wght@400;700&family=Josefin+Sans:wght@400;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&family=Oswald:wght@500;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;700&family=Raleway:wght@400;700&family=Roboto:wght@400;700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@400;700&family=Spectral:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0d0d0d; color: #f5f5f5; margin: 0; padding: 20px; }
-    .container { max-width: 1150px; margin: 0 auto; }
+    .container { max-width: 1160px; margin: 0 auto; }
     .login-box { max-width: 400px; margin: 100px auto; background: #181818; padding: 32px; border-radius: 12px; border: 1px solid #2a2a2a; }
     h1, h2, h3 { color: #fbbf24; margin-top: 0; }
     input, textarea, select, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; font-size: 14px; }
@@ -33,7 +35,7 @@
     .tab { width: auto; background: #1f1f1f; color: #ccc; padding: 9px 12px; margin-top: 0; font-size: 13px; }
     .tab.active { background: #fbbf24; color: #000; }
     .card { background: #181818; border: 1px solid #2a2a2a; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
     .err { color: #f87171; font-size: 14px; margin-top: 10px; }
     .ok { color: #4ade80; font-size: 14px; margin-top: 10px; }
     .hidden { display: none; }
@@ -49,14 +51,9 @@
     .highlight-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
     .split-card { background: #1f1f1f; border: 1px solid #fbbf24; border-radius: 10px; padding: 16px; text-align: center; }
 
-    /* Estilos del Editor Visual y Vista Previa */
-    .tex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
-    .tex-btn { background: #222; border: 2px solid #333; color: #eee; padding: 10px 8px; border-radius: 8px; font-size: 12px; text-align: center; cursor: pointer; margin-top: 0; }
-    .tex-btn.selected { border-color: #fbbf24; color: #fbbf24; }
-    .preview-stage { border: 2px solid #383838; border-radius: 14px; overflow: hidden; margin-top: 14px; transition: all 0.2s ease; }
-    .preview-header { padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.45); }
-    .preview-body { padding: 28px 20px; }
-    .preview-card { border-radius: 12px; padding: 18px; max-width: 380px; margin: 18px auto 0; border: 1px solid rgba(255,255,255,0.12); }
+    .preview-stage { border: 2px solid #444; border-radius: 14px; overflow: hidden; margin-top: 14px; transition: all 0.2s ease; }
+    .preview-body { padding: 30px 22px; }
+    .preview-card { border-radius: 12px; padding: 18px; max-width: 440px; margin: 16px auto 0; border: 1px solid rgba(255,255,255,0.16); }
   </style>
 </head>
 <body>
@@ -86,7 +83,7 @@
       <button class="tab" onclick="verTab('archivo', this)">6. Espectáculos Producidos</button>
       <button class="tab" onclick="verTab('rendiciones', this)">7. Rendiciones</button>
       <button class="tab" onclick="verTab('historial', this)">8. Historial de Rendiciones</button>
-      <button class="tab" onclick="verTab('estetica', this)">9. Estética y Portada</button>
+      <button class="tab" onclick="verTab('estetica', this)">9. Estética por Sección</button>
     </div>
 
     <div id="statusMsg" class="err"></div>
@@ -187,8 +184,13 @@
           <div><label>Rol en la compañía</label><input id="intRol" placeholder="Ej: Escenógrafa, Vestuarista y Actriz" /></div>
           <div><label>Foto retrato</label><input id="intFotoFile" type="file" accept="image/*" /></div>
         </div>
-        <label>Currículum Vitae / Formación y trayectoria</label>
-        <textarea id="intCv" placeholder="Estudios, obras realizadas, premios, investigación..."></textarea>
+
+        <label style="margin-top:14px;color:#fbbf24;font-weight:600;">Subir CV desde Word (.docx) o PDF (.pdf)</label>
+        <input id="intCvFile" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="procesarArchivoCV(this)" />
+        <div id="intCvFileStatus" style="font-size:13px;color:#60a5fa;margin-top:6px;"></div>
+
+        <label>Texto del Currículum Vitae (se completa solo al subir Word/PDF y podés editarlo)</label>
+        <textarea id="intCv" style="min-height:130px;" placeholder="Estudios, obras realizadas, premios, investigación..."></textarea>
         <button style="margin-top:14px;" onclick="agregarIntegrante()">+ Agregar Integrante</button>
       </div>
       <div id="listaIntegrantesAdmin"></div>
@@ -314,115 +316,104 @@
       <div id="listaHistorialRendiciones"></div>
     </div>
 
-    <!-- TAB 9: EDITOR VISUAL DE ESTÉTICA Y PORTADA -->
+    <!-- TAB 9: EDITOR VISUAL POR SECCIÓN -->
     <div id="tab-estetica" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <h3 style="margin:0;">Editor Visual de Estética, Tipografía y Portada</h3>
+          <h3 style="margin:0;">Editor Visual por Sección (30 Tipografías · 30 Texturas)</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-sec" onclick="restaurarEsteticaDefault()">↺ Restaurar original</button>
-            <button class="btn-ok" onclick="aplicarYGuardarEstetica()">✅ Aplicar y Publicar Estética</button>
+            <button class="btn-sec" onclick="restaurarSeccionActual()">↺ Restaurar esta sección</button>
+            <button class="btn-ok" onclick="aplicarYGuardarEstetica()">✅ Aceptar y Publicar en la Web</button>
           </div>
         </div>
         <div id="estMsg" class="ok"></div>
 
-        <label style="margin-top:16px;color:#fbbf24;font-weight:600;">Textos de Portada (editables cuando desees)</label>
-        <div class="grid">
+        <label style="margin-top:14px;color:#fbbf24;font-weight:700;font-size:13px;">1. Elegí qué sección de la página querés editar:</label>
+        <select id="estSeccionSelect" onchange="cargarControlesDeSeccion()">
+          <option value="global">🌐 Fondo General de toda la página</option>
+          <option value="hero">🎭 Sección Portada (Frase principal y bajada)</option>
+          <option value="funciones">🎟️ Sección Cartelera (Próximas funciones)</option>
+          <option value="compania">🏛️ Sección Sobre Manijas Producciones</option>
+          <option value="integrantes">👥 Sección Quiénes Somos / Integrantes y CV</option>
+          <option value="producidos">🎬 Sección Espectáculos Producidos</option>
+          <option value="contacto">📱 Sección Contacto y Redes Sociales</option>
+        </select>
+
+        <div id="grupoTextosSeccion" class="grid" style="margin-top:12px;">
           <div>
-            <label>Frase / Título principal de portada</label>
-            <input type="text" id="estHeroTitulo" value="Teatro independiente, cuerpo y escena viva" oninput="actualizarVistaPreviaEstetica()" />
+            <label id="lblSecTitulo">Título de la sección</label>
+            <input type="text" id="secTituloInput" oninput="sincronizarDraftDesdeUI()" />
           </div>
           <div>
-            <label>Bajada / Subtítulo de portada</label>
-            <input type="text" id="estHeroSub" value="Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp." oninput="actualizarVistaPreviaEstetica()" />
+            <label id="lblSecSub">Subtítulo / Bajada de la sección</label>
+            <input type="text" id="secSubInput" oninput="sincronizarDraftDesdeUI()" />
           </div>
         </div>
 
-        <div class="grid" style="margin-top:14px;">
+        <div class="grid" style="margin-top:12px;">
           <div>
-            <label>Tipografía de Títulos</label>
-            <select id="estFuenteTitulos" onchange="actualizarVistaPreviaEstetica()">
-              <option value="system-ui, -apple-system, sans-serif">Moderna Limpia (Sans-Serif)</option>
-              <option value="'Playfair Display', Georgia, serif">Dramática Teatral (Playfair Display)</option>
-              <option value="'Cormorant Garamond', Georgia, serif">Programa de Mano (Cormorant Garamond)</option>
-              <option value="'Oswald', sans-serif">Afiche / Cartelera (Oswald Condensada)</option>
-              <option value="'Lora', Georgia, serif">Literaria Clásica (Lora)</option>
-              <option value="'Montserrat', sans-serif">Contemporánea Geométrica (Montserrat)</option>
-            </select>
+            <label>Tipografía de Títulos (30 opciones)</label>
+            <select id="secFuenteTitulos" onchange="sincronizarDraftDesdeUI()"></select>
           </div>
           <div>
-            <label>Tipografía de Textos y Lectura</label>
-            <select id="estFuenteCuerpo" onchange="actualizarVistaPreviaEstetica()">
-              <option value="system-ui, -apple-system, sans-serif">Moderna Limpia (Sans-Serif)</option>
-              <option value="'Lora', Georgia, serif">Literaria Clásica (Lora)</option>
-              <option value="'Montserrat', sans-serif">Contemporánea Geométrica (Montserrat)</option>
-              <option value="'Cormorant Garamond', Georgia, serif">Programa de Mano (Cormorant Garamond)</option>
-            </select>
+            <label id="lblFuenteCuerpo">Tipografía de Textos / CV (30 opciones)</label>
+            <select id="secFuenteCuerpo" onchange="sincronizarDraftDesdeUI()"></select>
           </div>
           <div>
-            <label>Color de Fondo Base</label>
-            <input type="color" id="estColorFondo" value="#0a0a0a" oninput="actualizarVistaPreviaEstetica()" />
+            <label>Textura de Fondo (30 opciones)</label>
+            <select id="secTextura" onchange="alCambiarTexturaSelect()"></select>
           </div>
           <div>
-            <label>Color de Tarjetas / Recuadros</label>
-            <input type="color" id="estColorCard" value="#151515" oninput="actualizarVistaPreviaEstetica()" />
+            <label>O subir imagen de fondo propia para esta sección</label>
+            <input type="file" id="secBgFile" accept="image/*" onchange="cargarImagenSeccion(this)" />
           </div>
-          <div>
-            <label>Color de Acento y Títulos</label>
-            <input type="color" id="estColorAcento" value="#fbbf24" oninput="actualizarVistaPreviaEstetica()" />
-          </div>
-          <div>
-            <label>Color de Botones Principales</label>
-            <input type="color" id="estColorBoton" value="#dc2626" oninput="actualizarVistaPreviaEstetica()" />
-          </div>
-          <div>
-            <label>Color del Texto Principal</label>
-            <input type="color" id="estColorTexto" value="#f5f5f5" oninput="actualizarVistaPreviaEstetica()" />
-          </div>
-        </div>
-
-        <label style="margin-top:16px;color:#fbbf24;font-weight:600;">Fondo: Seleccionar textura escénica o subir imagen propia</label>
-        <div class="tex-grid" id="texSelector">
-          <button type="button" class="tex-btn selected" data-tex="none" onclick="seleccionarTextura('none', this)">⬛ Liso (sin textura)</button>
-          <button type="button" class="tex-btn" data-tex="terciopelo" onclick="seleccionarTextura('terciopelo', this)">🎭 Telón Terciopelo</button>
-          <button type="button" class="tex-btn" data-tex="papel" onclick="seleccionarTextura('papel', this)">📜 Papel Artesanal</button>
-          <button type="button" class="tex-btn" data-tex="ladrillo" onclick="seleccionarTextura('ladrillo', this)">🧱 Ladrillo Sala</button>
-          <button type="button" class="tex-btn" data-tex="madera" onclick="seleccionarTextura('madera', this)">🪵 Tablas Escenario</button>
-          <button type="button" class="tex-btn" data-tex="grilla" onclick="seleccionarTextura('grilla', this)">💡 Parrilla Técnica</button>
         </div>
 
         <div class="grid" style="margin-top:12px;align-items:end;">
           <div>
-            <label>O subir una imagen de fondo propia (foto de sala, telón, obra...)</label>
-            <input type="file" id="estBgFile" accept="image/*" onchange="cargarImagenFondo(this)" />
+            <label>Color de Fondo Base</label>
+            <input type="color" id="secColorFondo" oninput="sincronizarDraftDesdeUI()" />
           </div>
           <div>
-            <label>Oscurecimiento del fondo para legibilidad (<span id="estOverlayVal">70</span>%)</label>
-            <input type="range" id="estOverlay" min="0" max="95" value="70" oninput="document.getElementById('estOverlayVal').textContent=this.value; actualizarVistaPreviaEstetica();" />
+            <label>Color de Tarjetas / Recuadros</label>
+            <input type="color" id="secColorCard" oninput="sincronizarDraftDesdeUI()" />
           </div>
           <div>
-            <button type="button" class="btn-sec" onclick="quitarImagenFondo()">Quitar imagen subida</button>
+            <label>Color de Títulos y Acentos</label>
+            <input type="color" id="secColorAcento" oninput="sincronizarDraftDesdeUI()" />
+          </div>
+          <div>
+            <label>Color de Texto / CV</label>
+            <input type="color" id="secColorTexto" oninput="sincronizarDraftDesdeUI()" />
+          </div>
+          <div>
+            <label>Color de Botones</label>
+            <input type="color" id="secColorBoton" oninput="sincronizarDraftDesdeUI()" />
+          </div>
+          <div>
+            <label>Oscurecimiento fondo (<span id="secOverlayVal">70</span>%)</label>
+            <input type="range" id="secOverlay" min="0" max="95" value="70" oninput="document.getElementById('secOverlayVal').textContent=this.value; sincronizarDraftDesdeUI();" />
           </div>
         </div>
 
-        <h3 style="margin-top:22px;font-size:17px;">Vista Previa en Vivo (así se verá tu página antes de aceptar)</h3>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-sec" onclick="quitarImagenSeccion()">Quitar imagen subida de esta sección</button>
+        </div>
+
+        <h3 style="margin-top:20px;font-size:17px;">Vista Previa en Vivo de la Sección Seleccionada (antes de aceptar)</h3>
         <div id="previewStage" class="preview-stage">
-          <div class="preview-header">
-            <strong id="prevBrand" style="letter-spacing:1px;">MANIJAS PRODUCCIONES</strong>
-            <span style="font-size:12px;opacity:0.8;">Cartelera · La Compañía · Contacto</span>
-          </div>
           <div class="preview-body">
-            <div style="text-align:center;max-width:560px;margin:0 auto;">
-              <h2 id="prevHeroTitle" style="margin:0 0 8px;font-size:28px;">Teatro independiente, cuerpo y escena viva</h2>
-              <p id="prevHeroSub" style="margin:0 0 14px;font-size:14px;opacity:0.85;">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
-              <span id="prevHeroBtn" style="display:inline-block;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;">Ver próximas funciones</span>
+            <div style="text-align:center;max-width:620px;margin:0 auto;">
+              <div id="prevBadgeSec" style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:0.75;margin-bottom:6px;">SECCIÓN</div>
+              <h2 id="prevSecTitle" style="margin:0 0 8px;font-size:30px;">Título de sección</h2>
+              <p id="prevSecSub" style="margin:0 0 14px;font-size:15px;opacity:0.88;">Subtítulo de ejemplo</p>
+              <span id="prevSecBtn" style="display:inline-block;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;">Botón de acción</span>
             </div>
 
             <div id="prevCard" class="preview-card">
-              <div id="prevMeta" style="font-size:12px;font-weight:700;">Manijas Producciones</div>
-              <h3 id="prevCardTitle" style="margin:4px 0 6px;font-size:20px;">Título del Espectáculo</h3>
-              <p id="prevCardText" style="margin:0 0 12px;font-size:13px;opacity:0.85;">📅 2026-12-20 · ⏰ 21:00 hs · 🎭 Sala Teatro</p>
-              <div id="prevCardBtn" style="text-align:center;padding:10px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;">Reservar entradas</div>
+              <div id="prevCardHeader" style="font-size:12px;font-weight:700;">Manijas Producciones</div>
+              <h3 id="prevCardTitle" style="margin:4px 0 6px;font-size:20px;">Muestra de Contenido / CV</h3>
+              <p id="prevCardText" style="margin:0;font-size:14px;line-height:1.5;opacity:0.9;">Así se visualizarán los textos, reseñas, fichas de obras y el Currículum Vitae de cada integrante con la tipografía y textura elegidas.</p>
             </div>
           </div>
         </div>
@@ -431,27 +422,192 @@
   </div>
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const FUENTES_30 = [
+      { label: '01. Moderna Limpia (System Sans)', val: "system-ui, -apple-system, sans-serif" },
+      { label: '02. Dramática Teatral (Playfair Display)', val: "'Playfair Display', Georgia, serif" },
+      { label: '03. Programa de Mano (Cormorant Garamond)', val: "'Cormorant Garamond', Georgia, serif" },
+      { label: '04. Afiche Condensada (Oswald)', val: "'Oswald', sans-serif" },
+      { label: '05. Literaria Clásica (Lora)', val: "'Lora', Georgia, serif" },
+      { label: '06. Contemporánea Geométrica (Montserrat)', val: "'Montserrat', sans-serif" },
+      { label: '07. Tragedia Clásica (Cinzel)', val: "'Cinzel', Georgia, serif" },
+      { label: '08. Cartelera Impacto (Anton)', val: "'Anton', sans-serif" },
+      { label: '09. Marquesina Alta (Bebas Neue)', val: "'Bebas Neue', sans-serif" },
+      { label: '10. Editorial Romana (Libre Baskerville)', val: "'Libre Baskerville', Georgia, serif" },
+      { label: '11. Libro Antiguo (EB Garamond)', val: "'EB Garamond', Georgia, serif" },
+      { label: '12. Dramaturgia Impresa (Crimson Text)', val: "'Crimson Text', Georgia, serif" },
+      { label: '13. Crónica Escénica (Merriweather)', val: "'Merriweather', Georgia, serif" },
+      { label: '14. Guion & Ensayo (PT Serif)', val: "'PT Serif', Georgia, serif" },
+      { label: '15. Poética Humanista (Alegreya)', val: "'Alegreya', Georgia, serif" },
+      { label: '16. Sutil & Refinada (Spectral)', val: "'Spectral', Georgia, serif" },
+      { label: '17. Prensa Cultural (Bitter)', val: "'Bitter', Georgia, serif" },
+      { label: '18. Afiche Vintage (Abril Fatface)', val: "'Abril Fatface', Georgia, serif" },
+      { label: '19. Titular Robusto (Archivo Black)', val: "'Archivo Black', sans-serif" },
+      { label: '20. Minimalista Pura (Inter)', val: "'Inter', sans-serif" },
+      { label: '21. Vanguardia Limpia (DM Sans)', val: "'DM Sans', sans-serif" },
+      { label: '22. Experimental Técnica (Space Grotesk)', val: "'Space Grotesk', sans-serif" },
+      { label: '23. Art Déco Escénica (Josefin Sans)', val: "'Josefin Sans', sans-serif" },
+      { label: '24. Elegante Fina (Raleway)', val: "'Raleway', sans-serif" },
+      { label: '25. Redondeada Cercana (Poppins)', val: "'Poppins', sans-serif" },
+      { label: '26. Amable & Clara (Nunito)', val: "'Nunito', sans-serif" },
+      { label: '27. Lectura Fluida (Open Sans)', val: "'Open Sans', sans-serif" },
+      { label: '28. Neutra Moderna (Lato)', val: "'Lato', sans-serif" },
+      { label: '29. Técnica Precisa (Roboto)', val: "'Roboto', sans-serif" },
+      { label: '30. Editorial Limpia (Fira Sans)', val: "'Fira Sans', sans-serif" }
+    ];
+
+    const TEXTURAS_30 = [
+      { id: 'none', label: '01. Liso (sin textura)' },
+      { id: 'terciopelo', label: '02. Telón Terciopelo Rojo' },
+      { id: 'terciopelo_azul', label: '03. Telón Terciopelo Noche' },
+      { id: 'papel', label: '04. Papel Artesanal Granulado' },
+      { id: 'papel_kraft', label: '05. Papel Kraft Escenográfico' },
+      { id: 'ladrillo', label: '06. Pared de Ladrillo Sala' },
+      { id: 'madera', label: '07. Tablas de Escenario' },
+      { id: 'parquet', label: '08. Parquet Salón Ensayo' },
+      { id: 'grilla', label: '09. Parrilla de Iluminación' },
+      { id: 'hormigon', label: '10. Hormigón Espacio Alternativo' },
+      { id: 'lienzo', label: '11. Lienzo Crudo Pintado' },
+      { id: 'arpillera', label: '12. Trama Arpillera / Telar' },
+      { id: 'marmol', label: '13. Vetas de Mármol Oscuro' },
+      { id: 'metal', label: '14. Chapa Industrial Perforada' },
+      { id: 'acustico', label: '15. Panel Acústico Piramidal' },
+      { id: 'cortina_pliegue', label: '16. Bambalina Plisada' },
+      { id: 'foco_cenital', label: '17. Haz de Luz Cenital' },
+      { id: 'foco_cruzado', label: '18. Reflectores Cruzados' },
+      { id: 'partitura', label: '19. Líneas de Partitura' },
+      { id: 'cuaderno', label: '20. Cuaderno de Dirección' },
+      { id: 'diagonales', label: '21. Trama Diagonal Sutil' },
+      { id: 'rombos', label: '22. Rombos Arlequín' },
+      { id: 'damero', label: '23. Damero Teatral' },
+      { id: 'ondas', label: '24. Ondas Sonoras / Acústica' },
+      { id: 'estrellas', label: '25. Polvo en Suspensión (Foco)' },
+      { id: 'carbonilla', label: '26. Boceto a Carbonilla' },
+      { id: 'bruma', label: '27. Humo / Máquina de Niebla' },
+      { id: 'mosaico', label: '28. Mosaico Hall Antiguo' },
+      { id: 'rayas_finas', label: '29. Sastrería Teatral (Rayas)' },
+      { id: 'marco_dorado', label: '30. Filigrana Clásica' }
+    ];
+
+    const SECCIONES_DEFAULT = {
+      global: {
+        titulo: '',
+        subtitulo: '',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 70
+      },
+      hero: {
+        titulo: 'Teatro independiente, cuerpo y escena viva',
+        subtitulo: 'Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 55
+      },
+      funciones: {
+        titulo: 'Próximas funciones',
+        subtitulo: 'Seleccioná tu función y reservá tus entradas online.',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 70
+      },
+      compania: {
+        titulo: 'Sobre Manijas Producciones',
+        subtitulo: 'Identidad, búsqueda escénica y trayectoria del grupo.',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 70
+      },
+      integrantes: {
+        titulo: 'Quiénes integramos el grupo',
+        subtitulo: 'Equipo artístico, dirección, actuación y producción.',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 70
+      },
+      producidos: {
+        titulo: 'Espectáculos producidos',
+        subtitulo: 'Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 70
+      },
+      contacto: {
+        titulo: 'Contacto y Redes Sociales',
+        subtitulo: 'Seguinos para enterarte de ensayos, estrenos y funciones especiales.',
+        fuenteTitulos: "system-ui, -apple-system, sans-serif",
+        fuenteCuerpo: "system-ui, -apple-system, sans-serif",
+        colorFondo: '#0a0a0a',
+        colorCard: '#151515',
+        colorAcento: '#fbbf24',
+        colorBoton: '#dc2626',
+        colorTexto: '#f5f5f5',
+        textura: 'none',
+        bgImage: '',
+        overlay: 70
+      }
+    };
+
     let ADMIN_PASS = sessionStorage.getItem('manijas_pass') || '';
     let datosCache = { eventos: [], reservas: [], perfil: {}, integrantes: [], archivo: [], rendiciones: [] };
     let html5QrCode = null;
     let camaraActiva = false;
     let rendicionActual = {};
+    let seccionesDraft = JSON.parse(JSON.stringify(SECCIONES_DEFAULT));
+    let cvArchivoTemporal = { nombre: '', data: '' };
 
-    const ESTETICA_DEFAULT = {
-      heroTitulo: 'Teatro independiente, cuerpo y escena viva',
-      heroSub: 'Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.',
-      fuenteTitulos: 'system-ui, -apple-system, sans-serif',
-      fuenteCuerpo: 'system-ui, -apple-system, sans-serif',
-      colorFondo: '#0a0a0a',
-      colorCard: '#151515',
-      colorAcento: '#fbbf24',
-      colorBoton: '#dc2626',
-      colorTexto: '#f5f5f5',
-      textura: 'none',
-      bgImage: '',
-      overlay: 70
-    };
-    let esteticaDraft = { ...ESTETICA_DEFAULT };
+    function poblarSelectsEstetica() {
+      const optsFuentes = FUENTES_30.map(f => `<option value="${f.val}">${f.label}</option>`).join('');
+      document.getElementById('secFuenteTitulos').innerHTML = optsFuentes;
+      document.getElementById('secFuenteCuerpo').innerHTML = optsFuentes;
+      document.getElementById('secTextura').innerHTML = TEXTURAS_30.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+    }
+    poblarSelectsEstetica();
 
     if (ADMIN_PASS) cargarPanel();
 
@@ -488,13 +644,76 @@
         renderArchivoAdmin();
         inicializarRendiciones();
         inicializarHistorialFiltro();
-        cargarEditorEstetica();
+        inicializarEditorSecciones();
       } catch (e) {
         status.textContent = 'Error de conexión: ' + e.message;
       }
     }
 
-    // --- EDITOR VISUAL DE ESTÉTICA Y PORTADA ---
+    // --- LECTURA DE CV EN WORD (.DOCX) O PDF (.PDF) ---
+    async function procesarArchivoCV(input) {
+      const status = document.getElementById('intCvFileStatus');
+      const file = input.files && input.files[0];
+      cvArchivoTemporal = { nombre: '', data: '' };
+      if (!file) { status.textContent = ''; return; }
+
+      if (file.size > 4 * 1024 * 1024) {
+        status.style.color = '#f87171';
+        status.textContent = 'El archivo supera los 4 MB. Subí un Word o PDF más liviano.';
+        input.value = '';
+        return;
+      }
+
+      status.style.color = '#fbbf24';
+      status.textContent = 'Leyendo documento ' + file.name + '...';
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = e => resolve(e.target.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+
+        let textoExtraido = '';
+        const lower = file.name.toLowerCase();
+
+        if (lower.endsWith('.docx')) {
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          textoExtraido = (result.value || '').trim();
+        } else if (lower.endsWith('.pdf')) {
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const paginas = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            paginas.push(content.items.map(item => item.str).join(' '));
+          }
+          textoExtraido = paginas.join('\n\n').trim();
+        } else {
+          throw new Error('Formato no soportado. Subí un archivo .docx (Word) o .pdf.');
+        }
+
+        cvArchivoTemporal = { nombre: file.name, data: dataUrl };
+        if (textoExtraido) {
+          document.getElementById('intCv').value = textoExtraido;
+        }
+        status.style.color = '#4ade80';
+        status.textContent = '✅ Archivo "' + file.name + '" cargado y texto extraído listo para publicar.';
+      } catch (e) {
+        status.style.color = '#f87171';
+        status.textContent = 'No se pudo leer el archivo: ' + e.message;
+      }
+    }
+
+    // --- MOTOR DE 30 TEXTURAS CSS ---
+    function hexToRgb(hex) {
+      const clean = String(hex || '#0a0a0a').replace('#', '');
+      const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
     function obtenerEstiloFondoCSS(cfg) {
       const alpha = Math.max(0, Math.min(0.95, Number(cfg.overlay ?? 70) / 100));
       const rgb = hexToRgb(cfg.colorFondo || '#0a0a0a');
@@ -509,168 +728,192 @@
         };
       }
 
-      const tex = cfg.textura || 'none';
-      if (tex === 'terciopelo') {
-        return {
-          backgroundColor: cfg.colorFondo,
-          backgroundImage: `${velo}, repeating-linear-gradient(90deg, rgba(140,15,35,0.45) 0px, rgba(60,5,15,0.65) 18px, rgba(140,15,35,0.45) 36px)`,
-          backgroundSize: 'auto',
-          backgroundPosition: 'top left'
-        };
-      }
-      if (tex === 'papel') {
-        return {
-          backgroundColor: cfg.colorFondo,
-          backgroundImage: `${velo}, radial-gradient(rgba(255,245,220,0.12) 1px, transparent 0), radial-gradient(rgba(210,180,140,0.09) 1px, transparent 0)`,
-          backgroundSize: '22px 22px',
-          backgroundPosition: '0 0, 11px 11px'
-        };
-      }
-      if (tex === 'ladrillo') {
-        return {
-          backgroundColor: cfg.colorFondo,
-          backgroundImage: `${velo}, linear-gradient(335deg, rgba(160,65,45,0.28) 23px, transparent 23px), linear-gradient(155deg, rgba(140,55,38,0.28) 23px, transparent 23px)`,
-          backgroundSize: '58px 58px',
-          backgroundPosition: '0px 2px, 4px 35px'
-        };
-      }
-      if (tex === 'madera') {
-        return {
-          backgroundColor: cfg.colorFondo,
-          backgroundImage: `${velo}, repeating-linear-gradient(0deg, rgba(120,75,35,0.25) 0px, rgba(70,40,18,0.35) 28px, rgba(20,10,5,0.5) 30px)`,
-          backgroundSize: 'auto',
-          backgroundPosition: 'top left'
-        };
-      }
-      if (tex === 'grilla') {
-        return {
-          backgroundColor: cfg.colorFondo,
-          backgroundImage: `${velo}, linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)`,
-          backgroundSize: '32px 32px',
-          backgroundPosition: 'top left'
-        };
-      }
+      const mapaTexturas = {
+        none: { img: 'none', size: 'auto', pos: '0 0' },
+        terciopelo: { img: `${velo}, repeating-linear-gradient(90deg, rgba(160,15,35,0.6) 0px, rgba(50,4,12,0.8) 18px, rgba(160,15,35,0.6) 36px)`, size: 'auto', pos: '0 0' },
+        terciopelo_azul: { img: `${velo}, repeating-linear-gradient(90deg, rgba(20,45,110,0.6) 0px, rgba(8,18,48,0.85) 20px, rgba(20,45,110,0.6) 40px)`, size: 'auto', pos: '0 0' },
+        papel: { img: `${velo}, radial-gradient(rgba(255,245,220,0.18) 1px, transparent 0), radial-gradient(rgba(210,180,140,0.14) 1px, transparent 0)`, size: '20px 20px', pos: '0 0, 10px 10px' },
+        papel_kraft: { img: `${velo}, repeating-linear-gradient(45deg, rgba(180,140,90,0.14) 0 2px, transparent 2px 6px), radial-gradient(rgba(140,100,60,0.2) 1px, transparent 0)`, size: '18px 18px', pos: '0 0' },
+        ladrillo: { img: `${velo}, linear-gradient(335deg, rgba(165,65,45,0.35) 23px, transparent 23px), linear-gradient(155deg, rgba(145,55,38,0.35) 23px, transparent 23px)`, size: '58px 58px', pos: '0 2px, 4px 35px' },
+        madera: { img: `${velo}, repeating-linear-gradient(0deg, rgba(130,80,38,0.35) 0px, rgba(70,40,18,0.45) 28px, rgba(15,8,4,0.65) 30px)`, size: 'auto', pos: '0 0' },
+        parquet: { img: `${velo}, repeating-linear-gradient(45deg, rgba(120,75,35,0.25) 0 14px, rgba(60,35,15,0.35) 14px 28px)`, size: 'auto', pos: '0 0' },
+        grilla: { img: `${velo}, linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)`, size: '30px 30px', pos: '0 0' },
+        hormigon: { img: `${velo}, radial-gradient(circle at 20% 30%, rgba(255,255,255,0.12), transparent 40%), radial-gradient(circle at 80% 70%, rgba(180,180,180,0.12), transparent 45%)`, size: '140px 140px', pos: '0 0' },
+        lienzo: { img: `${velo}, repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 4px)`, size: '8px 8px', pos: '0 0' },
+        arpillera: { img: `${velo}, repeating-linear-gradient(45deg, rgba(190,155,100,0.15) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(190,155,100,0.15) 0 2px, transparent 2px 5px)`, size: '12px 12px', pos: '0 0' },
+        marmol: { img: `${velo}, linear-gradient(125deg, transparent 35%, rgba(255,255,255,0.12) 45%, transparent 55%), linear-gradient(45deg, transparent 60%, rgba(200,200,200,0.09) 70%, transparent 80%)`, size: '260px 260px', pos: '0 0' },
+        metal: { img: `${velo}, radial-gradient(rgba(255,255,255,0.18) 2px, transparent 2px)`, size: '16px 16px', pos: '0 0' },
+        acustico: { img: `${velo}, linear-gradient(135deg, rgba(255,255,255,0.09) 25%, transparent 25%), linear-gradient(225deg, rgba(255,255,255,0.09) 25%, transparent 25%)`, size: '24px 24px', pos: '0 0' },
+        cortina_pliegue: { img: `${velo}, repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0px, rgba(0,0,0,0.4) 12px, rgba(255,255,255,0.1) 24px)`, size: 'auto', pos: '0 0' },
+        foco_cenital: { img: `${velo}, radial-gradient(ellipse at 50% 0%, rgba(255,230,150,0.45), transparent 68%)`, size: '100% 100%', pos: '0 0' },
+        foco_cruzado: { img: `${velo}, radial-gradient(circle at 15% 10%, rgba(255,210,130,0.32), transparent 55%), radial-gradient(circle at 85% 10%, rgba(130,180,255,0.32), transparent 55%)`, size: '100% 100%', pos: '0 0' },
+        partitura: { img: `${velo}, repeating-linear-gradient(0deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 8px, transparent 8px 26px)`, size: 'auto', pos: '0 0' },
+        cuaderno: { img: `${velo}, repeating-linear-gradient(0deg, rgba(120,170,255,0.14) 0 1px, transparent 1px 28px)`, size: 'auto', pos: '0 0' },
+        diagonales: { img: `${velo}, repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 14px)`, size: 'auto', pos: '0 0' },
+        rombos: { img: `${velo}, linear-gradient(45deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.08) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.08) 75%)`, size: '36px 36px', pos: '0 0, 0 18px, 18px -18px, -18px 0' },
+        damero: { img: `${velo}, conic-gradient(rgba(255,255,255,0.08) 90deg, transparent 90deg 180deg, rgba(255,255,255,0.08) 180deg 270deg, transparent 270deg)`, size: '44px 44px', pos: '0 0' },
+        ondas: { img: `${velo}, repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08) 0 2px, transparent 2px 18px)`, size: 'auto', pos: '0 0' },
+        estrellas: { img: `${velo}, radial-gradient(rgba(255,235,180,0.35) 1px, transparent 0), radial-gradient(rgba(255,255,255,0.25) 1.5px, transparent 0)`, size: '64px 64px', pos: '0 0, 32px 32px' },
+        carbonilla: { img: `${velo}, repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 5px), repeating-linear-gradient(65deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 7px)`, size: 'auto', pos: '0 0' },
+        bruma: { img: `${velo}, radial-gradient(ellipse at 30% 60%, rgba(200,210,230,0.22), transparent 55%), radial-gradient(ellipse at 75% 40%, rgba(200,210,230,0.18), transparent 50%)`, size: '100% 100%', pos: '0 0' },
+        mosaico: { img: `${velo}, linear-gradient(90deg, rgba(255,255,255,0.09) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,0.09) 1px, transparent 1px)`, size: '48px 24px', pos: '0 0' },
+        rayas_finas: { img: `${velo}, repeating-linear-gradient(90deg, rgba(255,255,255,0.09) 0 1px, transparent 1px 12px)`, size: 'auto', pos: '0 0' },
+        marco_dorado: { img: `${velo}, radial-gradient(circle at 0 0, rgba(251,191,36,0.22) 12px, transparent 13px), radial-gradient(circle at 100% 100%, rgba(251,191,36,0.22) 12px, transparent 13px)`, size: '48px 48px', pos: '0 0' }
+      };
+
+      const t = mapaTexturas[cfg.textura || 'none'] || mapaTexturas.none;
       return {
         backgroundColor: cfg.colorFondo,
-        backgroundImage: 'none',
-        backgroundSize: 'auto',
-        backgroundPosition: 'top left'
+        backgroundImage: t.img,
+        backgroundSize: t.size,
+        backgroundPosition: t.pos
       };
     }
 
-    function hexToRgb(hex) {
-      const clean = String(hex || '#0a0a0a').replace('#', '');
-      const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
-
-    function cargarEditorEstetica() {
-      const saved = (datosCache.perfil && datosCache.perfil.estetica) || {};
-      esteticaDraft = { ...ESTETICA_DEFAULT, ...saved };
-
-      document.getElementById('estHeroTitulo').value = esteticaDraft.heroTitulo || ESTETICA_DEFAULT.heroTitulo;
-      document.getElementById('estHeroSub').value = esteticaDraft.heroSub || ESTETICA_DEFAULT.heroSub;
-      document.getElementById('estFuenteTitulos').value = esteticaDraft.fuenteTitulos;
-      document.getElementById('estFuenteCuerpo').value = esteticaDraft.fuenteCuerpo;
-      document.getElementById('estColorFondo').value = esteticaDraft.colorFondo;
-      document.getElementById('estColorCard').value = esteticaDraft.colorCard;
-      document.getElementById('estColorAcento').value = esteticaDraft.colorAcento;
-      document.getElementById('estColorBoton').value = esteticaDraft.colorBoton;
-      document.getElementById('estColorTexto').value = esteticaDraft.colorTexto;
-      document.getElementById('estOverlay').value = esteticaDraft.overlay;
-      document.getElementById('estOverlayVal').textContent = esteticaDraft.overlay;
-
-      document.querySelectorAll('.tex-btn').forEach(b => {
-        b.classList.toggle('selected', b.dataset.tex === esteticaDraft.textura);
+    function inicializarEditorSecciones() {
+      const savedSecciones = (datosCache.perfil && datosCache.perfil.secciones) || {};
+      seccionesDraft = JSON.parse(JSON.stringify(SECCIONES_DEFAULT));
+      Object.keys(SECCIONES_DEFAULT).forEach(k => {
+        if (savedSecciones[k]) {
+          seccionesDraft[k] = { ...SECCIONES_DEFAULT[k], ...savedSecciones[k] };
+        }
       });
-
-      actualizarVistaPreviaEstetica();
+      cargarControlesDeSeccion();
     }
 
-    function seleccionarTextura(tex, btn) {
-      esteticaDraft.textura = tex;
-      esteticaDraft.bgImage = '';
-      document.getElementById('estBgFile').value = '';
-      document.querySelectorAll('.tex-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      actualizarVistaPreviaEstetica();
+    function cargarControlesDeSeccion() {
+      const secKey = document.getElementById('estSeccionSelect').value;
+      const cfg = seccionesDraft[secKey] || SECCIONES_DEFAULT[secKey];
+
+      const grupoTextos = document.getElementById('grupoTextosSeccion');
+      grupoTextos.style.display = secKey === 'global' ? 'none' : 'grid';
+
+      document.getElementById('lblSecTitulo').textContent = secKey === 'hero'
+        ? 'Frase / Título principal de portada'
+        : 'Título de la sección';
+      document.getElementById('lblSecSub').textContent = secKey === 'hero'
+        ? 'Bajada / Subtítulo de portada'
+        : 'Subtítulo de la sección';
+      document.getElementById('lblFuenteCuerpo').textContent = secKey === 'integrantes'
+        ? 'Tipografía de Textos y Currículum Vitae (CV) (30 opciones)'
+        : 'Tipografía de Textos y Lectura (30 opciones)';
+
+      document.getElementById('secTituloInput').value = cfg.titulo || '';
+      document.getElementById('secSubInput').value = cfg.subtitulo || '';
+      document.getElementById('secFuenteTitulos').value = cfg.fuenteTitulos;
+      document.getElementById('secFuenteCuerpo').value = cfg.fuenteCuerpo;
+      document.getElementById('secTextura').value = cfg.textura || 'none';
+      document.getElementById('secColorFondo').value = cfg.colorFondo;
+      document.getElementById('secColorCard').value = cfg.colorCard;
+      document.getElementById('secColorAcento').value = cfg.colorAcento;
+      document.getElementById('secColorTexto').value = cfg.colorTexto;
+      document.getElementById('secColorBoton').value = cfg.colorBoton;
+      document.getElementById('secOverlay').value = cfg.overlay ?? 70;
+      document.getElementById('secOverlayVal').textContent = cfg.overlay ?? 70;
+      document.getElementById('secBgFile').value = '';
+
+      actualizarVistaPreviaSeccion();
     }
 
-    async function cargarImagenFondo(input) {
+    function alCambiarTexturaSelect() {
+      const secKey = document.getElementById('estSeccionSelect').value;
+      seccionesDraft[secKey].bgImage = '';
+      document.getElementById('secBgFile').value = '';
+      sincronizarDraftDesdeUI();
+    }
+
+    async function cargarImagenSeccion(input) {
       if (!input.files || !input.files[0]) return;
-      esteticaDraft.bgImage = await comprimirImagen(input.files[0], 1280, 0.78);
-      esteticaDraft.textura = 'none';
-      document.querySelectorAll('.tex-btn').forEach(b => b.classList.remove('selected'));
-      actualizarVistaPreviaEstetica();
+      const secKey = document.getElementById('estSeccionSelect').value;
+      seccionesDraft[secKey].bgImage = await comprimirImagen(input.files[0], 1280, 0.78);
+      seccionesDraft[secKey].textura = 'none';
+      document.getElementById('secTextura').value = 'none';
+      actualizarVistaPreviaSeccion();
     }
 
-    function quitarImagenFondo() {
-      esteticaDraft.bgImage = '';
-      document.getElementById('estBgFile').value = '';
-      actualizarVistaPreviaEstetica();
+    function quitarImagenSeccion() {
+      const secKey = document.getElementById('estSeccionSelect').value;
+      seccionesDraft[secKey].bgImage = '';
+      document.getElementById('secBgFile').value = '';
+      actualizarVistaPreviaSeccion();
     }
 
-    function actualizarVistaPreviaEstetica() {
-      esteticaDraft.heroTitulo = document.getElementById('estHeroTitulo').value;
-      esteticaDraft.heroSub = document.getElementById('estHeroSub').value;
-      esteticaDraft.fuenteTitulos = document.getElementById('estFuenteTitulos').value;
-      esteticaDraft.fuenteCuerpo = document.getElementById('estFuenteCuerpo').value;
-      esteticaDraft.colorFondo = document.getElementById('estColorFondo').value;
-      esteticaDraft.colorCard = document.getElementById('estColorCard').value;
-      esteticaDraft.colorAcento = document.getElementById('estColorAcento').value;
-      esteticaDraft.colorBoton = document.getElementById('estColorBoton').value;
-      esteticaDraft.colorTexto = document.getElementById('estColorTexto').value;
-      esteticaDraft.overlay = Number(document.getElementById('estOverlay').value);
+    function sincronizarDraftDesdeUI() {
+      const secKey = document.getElementById('estSeccionSelect').value;
+      const cfg = seccionesDraft[secKey];
+      cfg.titulo = document.getElementById('secTituloInput').value;
+      cfg.subtitulo = document.getElementById('secSubInput').value;
+      cfg.fuenteTitulos = document.getElementById('secFuenteTitulos').value;
+      cfg.fuenteCuerpo = document.getElementById('secFuenteCuerpo').value;
+      cfg.textura = document.getElementById('secTextura').value;
+      cfg.colorFondo = document.getElementById('secColorFondo').value;
+      cfg.colorCard = document.getElementById('secColorCard').value;
+      cfg.colorAcento = document.getElementById('secColorAcento').value;
+      cfg.colorTexto = document.getElementById('secColorTexto').value;
+      cfg.colorBoton = document.getElementById('secColorBoton').value;
+      cfg.overlay = Number(document.getElementById('secOverlay').value);
+      actualizarVistaPreviaSeccion();
+    }
 
+    function actualizarVistaPreviaSeccion() {
+      const secKey = document.getElementById('estSeccionSelect').value;
+      const cfg = seccionesDraft[secKey];
       const stage = document.getElementById('previewStage');
-      const bgStyle = obtenerEstiloFondoCSS(esteticaDraft);
+      const bgStyle = obtenerEstiloFondoCSS(cfg);
+
       stage.style.backgroundColor = bgStyle.backgroundColor;
       stage.style.backgroundImage = bgStyle.backgroundImage;
       stage.style.backgroundSize = bgStyle.backgroundSize;
       stage.style.backgroundPosition = bgStyle.backgroundPosition;
-      stage.style.color = esteticaDraft.colorTexto;
-      stage.style.fontFamily = esteticaDraft.fuenteCuerpo;
+      stage.style.color = cfg.colorTexto;
+      stage.style.fontFamily = cfg.fuenteCuerpo;
 
-      document.getElementById('prevBrand').style.color = esteticaDraft.colorAcento;
-      document.getElementById('prevBrand').style.fontFamily = esteticaDraft.fuenteTitulos;
+      const sel = document.getElementById('estSeccionSelect');
+      document.getElementById('prevBadgeSec').textContent = 'VISTA PREVIA · ' + (sel.options[sel.selectedIndex]?.text || '');
 
-      const heroTitle = document.getElementById('prevHeroTitle');
-      heroTitle.textContent = esteticaDraft.heroTitulo || ESTETICA_DEFAULT.heroTitulo;
-      heroTitle.style.color = esteticaDraft.colorTexto;
-      heroTitle.style.fontFamily = esteticaDraft.fuenteTitulos;
+      const tEl = document.getElementById('prevSecTitle');
+      tEl.textContent = secKey === 'global' ? 'Manijas Producciones · Fondo General' : (cfg.titulo || SECCIONES_DEFAULT[secKey].titulo);
+      tEl.style.color = secKey === 'hero' ? cfg.colorTexto : cfg.colorAcento;
+      tEl.style.fontFamily = cfg.fuenteTitulos;
 
-      const heroSub = document.getElementById('prevHeroSub');
-      heroSub.textContent = esteticaDraft.heroSub;
-      heroSub.style.fontFamily = esteticaDraft.fuenteCuerpo;
+      const sEl = document.getElementById('prevSecSub');
+      sEl.textContent = secKey === 'global' ? 'Este fondo y paleta se aplican como base en toda la web.' : (cfg.subtitulo || '');
+      sEl.style.fontFamily = cfg.fuenteCuerpo;
 
-      document.getElementById('prevHeroBtn').style.background = esteticaDraft.colorBoton;
+      const btn = document.getElementById('prevSecBtn');
+      btn.style.background = cfg.colorBoton;
+      btn.style.display = (secKey === 'hero' || secKey === 'funciones') ? 'inline-block' : 'none';
 
       const card = document.getElementById('prevCard');
-      card.style.background = esteticaDraft.colorCard;
+      card.style.background = cfg.colorCard;
 
-      document.getElementById('prevMeta').style.color = esteticaDraft.colorAcento;
+      document.getElementById('prevCardHeader').style.color = cfg.colorAcento;
       const cardTitle = document.getElementById('prevCardTitle');
-      cardTitle.style.color = esteticaDraft.colorAcento;
-      cardTitle.style.fontFamily = esteticaDraft.fuenteTitulos;
+      cardTitle.style.color = cfg.colorAcento;
+      cardTitle.style.fontFamily = cfg.fuenteTitulos;
+      cardTitle.textContent = secKey === 'integrantes' ? 'Integrante · Rol artístico' : 'Muestra de Tarjeta de la Sección';
 
-      document.getElementById('prevCardText').style.fontFamily = esteticaDraft.fuenteCuerpo;
-      document.getElementById('prevCardBtn').style.background = esteticaDraft.colorBoton;
+      const cardText = document.getElementById('prevCardText');
+      cardText.style.fontFamily = cfg.fuenteCuerpo;
+      cardText.textContent = secKey === 'integrantes'
+        ? 'Currículum Vitae: Formación académica, investigación escénica, dirección y actuación en teatro independiente.'
+        : 'Así se verá la combinación de tipografía, textura y colores en esta sección antes de publicar.';
     }
 
-    function restaurarEsteticaDefault() {
-      esteticaDraft = { ...ESTETICA_DEFAULT };
-      datosCache.perfil = { ...(datosCache.perfil || {}), estetica: esteticaDraft };
-      cargarEditorEstetica();
+    function restaurarSeccionActual() {
+      const secKey = document.getElementById('estSeccionSelect').value;
+      seccionesDraft[secKey] = JSON.parse(JSON.stringify(SECCIONES_DEFAULT[secKey]));
+      cargarControlesDeSeccion();
     }
 
     async function aplicarYGuardarEstetica() {
-      actualizarVistaPreviaEstetica();
+      sincronizarDraftDesdeUI();
       const msg = document.getElementById('estMsg');
-      msg.textContent = 'Guardando cambios...';
+      msg.textContent = 'Publicando cambios...';
 
       const perfilActualizado = {
         ...(datosCache.perfil || {}),
-        estetica: esteticaDraft
+        secciones: seccionesDraft
       };
 
       const res = await fetch('/api/admin', {
@@ -684,7 +927,7 @@
         return;
       }
       datosCache.perfil = data.perfil;
-      msg.textContent = '✅ Estética y textos de portada publicados en la web.';
+      msg.textContent = '✅ Cambios publicados en la web.';
       setTimeout(() => { msg.textContent = ''; }, 4500);
     }
 
@@ -712,11 +955,7 @@
         opts += `<option value="${ev.id}">${ev.titulo} — ${ev.fecha} (${ev.hora}hs) · ${ubic}</option>`;
       });
       sel.innerHTML = opts;
-      if (evs.length > 0) {
-        sel.value = evs[0].id;
-      } else {
-        sel.value = 'TODOS';
-      }
+      sel.value = evs.length > 0 ? evs[0].id : 'TODOS';
       alCambiarEventoRendicion();
     }
 
@@ -751,7 +990,6 @@
       const puertaCant = Math.max(0, Number(document.getElementById('rendPuertaCant').value || 0));
       const puertaPrecio = Math.max(0, Number(document.getElementById('rendPuertaPrecio').value || 0));
       const puertaMonto = puertaCant * puertaPrecio;
-
       const recaudacionTotal = webMonto + puertaMonto;
 
       const gastosConcepto = document.getElementById('rendGastosConcepto').value.trim();
@@ -770,7 +1008,6 @@
       document.getElementById('rendPuertaCantLbl').textContent = puertaCant;
       document.getElementById('rendPuertaMonto').textContent = formatoPesos(puertaMonto);
       document.getElementById('rendRecaudacionTotal').textContent = formatoPesos(recaudacionTotal);
-
       document.getElementById('rendTotalGastos').textContent = formatoPesos(totalGastos);
       document.getElementById('rendNeto').textContent = formatoPesos(neto);
       document.getElementById('rendProductora70').textContent = formatoPesos(productora70);
@@ -863,7 +1100,6 @@
       XLSX.writeFile(libro, 'Rendicion_' + nombreLimpio + '_' + hoy + '.xlsx');
     }
 
-    // --- HISTORIAL DE RENDICIONES ---
     function inicializarHistorialFiltro() {
       const sel = document.getElementById('histFiltroObra');
       const lista = datosCache.rendiciones || [];
@@ -941,7 +1177,6 @@
       }
     }
 
-    // --- EXCEL COMPRADORES ---
     function descargarExcel() {
       const reservas = datosCache.reservas || [];
       if (!reservas.length) {
@@ -969,12 +1204,7 @@
       });
 
       const hoja = XLSX.utils.json_to_sheet(filas);
-      hoja['!cols'] = [
-        { wch: 30 },
-        { wch: 18 },
-        { wch: 42 },
-        { wch: 22 }
-      ];
+      hoja['!cols'] = [{ wch: 30 }, { wch: 18 }, { wch: 42 }, { wch: 22 }];
       const libro = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(libro, hoja, 'Compradores');
 
@@ -1206,6 +1436,8 @@
         nombre,
         rol: document.getElementById('intRol').value.trim(),
         cv: document.getElementById('intCv').value.trim(),
+        cvArchivoNombre: cvArchivoTemporal.nombre,
+        cvArchivoData: cvArchivoTemporal.data,
         foto
       };
       const res = await fetch('/api/admin', {
@@ -1221,6 +1453,9 @@
         document.getElementById('intRol').value = '';
         document.getElementById('intCv').value = '';
         document.getElementById('intFotoFile').value = '';
+        document.getElementById('intCvFile').value = '';
+        document.getElementById('intCvFileStatus').textContent = '';
+        cvArchivoTemporal = { nombre: '', data: '' };
       }
     }
 
@@ -1235,7 +1470,8 @@
           <div style="display:flex;gap:12px;align-items:center;">
             ${i.foto ? `<img src="${i.foto}" class="thumb" />` : ''}
             <div>
-              <strong style="color:#fbbf24;">${i.nombre}</strong> · <span style="color:#ccc;font-size:13px;">${i.rol}</span><br/>
+              <strong style="color:#fbbf24;">${i.nombre}</strong> · <span style="color:#ccc;font-size:13px;">${i.rol}</span>
+              ${i.cvArchivoNombre ? `<span style="font-size:12px;color:#60a5fa;margin-left:8px;">📄 ${i.cvArchivoNombre}</span>` : ''}<br/>
               <small style="color:#999;">${(i.cv || '').slice(0, 120)}...</small>
             </div>
           </div>
@@ -1465,7 +1701,7 @@
       btn.classList.add('active');
       if (nombre === 'rendiciones') recalcularRendicion();
       if (nombre === 'historial') renderHistorialRendiciones();
-      if (nombre === 'estetica') actualizarVistaPreviaEstetica();
+      if (nombre === 'estetica') actualizarVistaPreviaSeccion();
     }
 
     function salir() {
