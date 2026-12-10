@@ -1,184 +1,214 @@
-import { redis, checkAdminAuth } from './_redis.js';
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'manijas2026';
 
-export const config = {
-  api: {
-    bodyParser: {
-      sizeLimit: '15mb',
+async function redis(cmd, ...args) {
+  const res = await fetch(UPSTASH_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${UPSTASH_TOKEN}`,
+      'Content-Type': 'application/json'
     },
-  },
-};
+    body: JSON.stringify([cmd, ...args])
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data.result;
+}
 
 export default async function handler(req, res) {
-  if (!checkAdminAuth(req)) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-pass');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
+  const pass = req.headers['x-admin-pass'] || req.body?.password;
+  if (pass !== ADMIN_PASS) {
     return res.status(401).json({ error: 'Contraseña incorrecta' });
   }
 
   try {
-    if (req.method === 'GET') {
-      const eventos = (await redis.get('manijas:eventos')) || [];
-      const reservas = (await redis.get('manijas:reservas')) || [];
-      const perfil = (await redis.get('manijas:perfil')) || {};
-      const integrantes = (await redis.get('manijas:integrantes')) || [];
-      const archivo = (await redis.get('manijas:archivo')) || [];
-      const rendiciones = (await redis.get('manijas:rendiciones')) || [];
-      return res.status(200).json({ eventos, reservas, perfil, integrantes, archivo, rendiciones });
+    const { action, payload } = req.body || {};
+
+    if (action === 'getData') {
+      const [evRaw, resRaw, mpAlias, adminWa, perfilRaw, intRaw, archRaw] = await Promise.all([
+        redis('GET', 'manijas:eventos'),
+        redis('GET', 'manijas:reservas'),
+        redis('GET', 'manijas:mp_alias'),
+        redis('GET', 'manijas:admin_wa'),
+        redis('GET', 'manijas:perfil'),
+        redis('GET', 'manijas:integrantes'),
+        redis('GET', 'manijas:archivo')
+      ]);
+      return res.status(200).json({
+        eventos: evRaw ? JSON.parse(evRaw) : [],
+        reservas: resRaw ? JSON.parse(resRaw) : [],
+        mpAlias: mpAlias || '',
+        adminWa: adminWa || '',
+        perfil: perfilRaw ? JSON.parse(perfilRaw) : {},
+        integrantes: intRaw ? JSON.parse(intRaw) : [],
+        archivo: archRaw ? JSON.parse(archRaw) : []
+      });
     }
 
-    if (req.method === 'POST') {
-      const { action, evento, id, perfil, integrante, obra, rendicion } = req.body;
-      let eventos = (await redis.get('manijas:eventos')) || [];
-      let reservas = (await redis.get('manijas:reservas')) || [];
-      let integrantes = (await redis.get('manijas:integrantes')) || [];
-      let archivo = (await redis.get('manijas:archivo')) || [];
-      let rendiciones = (await redis.get('manijas:rendiciones')) || [];
-
-      if (action === 'crear_evento') {
-        const sala = (evento.sala || evento.lugar || '').trim();
-        const direccion = (evento.direccion || '').trim();
-        const ciudad = (evento.ciudad || '').trim();
-        const ubicacionCompleta = [sala, direccion, ciudad].filter(Boolean).join(' · ');
-
-        const nuevo = {
-          id: Date.now().toString(),
-          titulo: evento.titulo,
-          grupo: evento.grupo || 'Manijas Producciones',
-          director: evento.director || '',
-          afiche: evento.afiche || '',
-          sinopsis: evento.sinopsis || '',
-          web: evento.web || '',
-          instagram: evento.instagram || '',
-          facebook: evento.facebook || '',
-          alternativa: evento.alternativa || '',
-          fecha: evento.fecha,
-          hora: evento.hora,
-          sala,
-          direccion,
-          ciudad,
-          mapsUrl: (evento.mapsUrl || '').trim(),
-          lugar: ubicacionCompleta,
-          precio: Number(evento.precio || 0),
-          cupo: Number(evento.cupo || 0),
-          vendidas: 0,
-        };
-        eventos.push(nuevo);
-        await redis.set('manijas:eventos', eventos);
-        return res.status(200).json({ ok: true, eventos });
-      }
-
-      if (action === 'editar_cupo') {
-        eventos = eventos.map((e) =>
-          e.id === id ? { ...e, cupo: Number(evento.cupo) } : e
-        );
-        await redis.set('manijas:eventos', eventos);
-        return res.status(200).json({ ok: true, eventos });
-      }
-
-      if (action === 'eliminar_evento') {
-        eventos = eventos.filter((e) => e.id !== id);
-        reservas = reservas.filter((r) => r.eventoId !== id);
-        await redis.set('manijas:eventos', eventos);
-        await redis.set('manijas:reservas', reservas);
-        return res.status(200).json({ ok: true, eventos, reservas });
-      }
-
-      if (action === 'guardar_rendicion') {
-        const nuevaRend = {
-          id: Date.now().toString(),
-          fechaGuardado: new Date().toLocaleDateString('es-AR'),
-          ...rendicion,
-        };
-        rendiciones.unshift(nuevaRend);
-        await redis.set('manijas:rendiciones', rendiciones);
-        return res.status(200).json({ ok: true, rendiciones });
-      }
-
-      if (action === 'eliminar_rendicion') {
-        rendiciones = rendiciones.filter((r) => r.id !== id);
-        await redis.set('manijas:rendiciones', rendiciones);
-        return res.status(200).json({ ok: true, rendiciones });
-      }
-
-      if (action === 'guardar_perfil') {
-        await redis.set('manijas:perfil', perfil);
-        return res.status(200).json({ ok: true, perfil });
-      }
-
-      if (action === 'agregar_integrante') {
-        const nuevoInt = {
-          id: Date.now().toString(),
-          nombre: integrante.nombre,
-          rol: integrante.rol || '',
-          titulos: integrante.titulos || '',
-          foto: integrante.foto || '',
-          cv: integrante.cv || '',
-          cvArchivoNombre: integrante.cvArchivoNombre || '',
-          cvArchivoData: integrante.cvArchivoData || '',
-        };
-        integrantes.push(nuevoInt);
-        await redis.set('manijas:integrantes', integrantes);
-        return res.status(200).json({ ok: true, integrantes });
-      }
-
-      if (action === 'eliminar_integrante') {
-        integrantes = integrantes.filter((i) => i.id !== id);
-        await redis.set('manijas:integrantes', integrantes);
-        return res.status(200).json({ ok: true, integrantes });
-      }
-
-      if (action === 'agregar_obra_archivo') {
-        const nuevaObra = {
-          id: Date.now().toString(),
-          titulo: obra.titulo,
-          anio: obra.anio || '',
-          director: obra.director || '',
-          sinopsis: obra.sinopsis || '',
-          fotos: obra.fotos || [],
-          video: obra.video || '',
-        };
-        archivo.unshift(nuevaObra);
-        await redis.set('manijas:archivo', archivo);
-        return res.status(200).json({ ok: true, archivo });
-      }
-
-      if (action === 'eliminar_obra_archivo') {
-        archivo = archivo.filter((o) => o.id !== id);
-        await redis.set('manijas:archivo', archivo);
-        return res.status(200).json({ ok: true, archivo });
-      }
-
-      if (action === 'confirmar_pago') {
-        reservas = reservas.map((r) =>
-          r.id === id ? { ...r, estado: 'Pagada' } : r
-        );
-        await redis.set('manijas:reservas', reservas);
-        return res.status(200).json({ ok: true, reservas });
-      }
-
-      if (action === 'validar_acceso') {
-        reservas = reservas.map((r) =>
-          r.id === id ? { ...r, ingresado: true, estado: 'Ingresado' } : r
-        );
-        await redis.set('manijas:reservas', reservas);
-        return res.status(200).json({ ok: true, reservas });
-      }
-
-      if (action === 'eliminar_reserva') {
-        const target = reservas.find((r) => r.id === id);
-        if (target) {
-          eventos = eventos.map((e) =>
-            e.id === target.eventoId
-              ? { ...e, vendidas: Math.max(0, Number(e.vendidas || 0) - Number(target.cantidad || 1)) }
-              : e
-          );
-          await redis.set('manijas:eventos', eventos);
-        }
-        reservas = reservas.filter((r) => r.id !== id);
-        await redis.set('manijas:reservas', reservas);
-        return res.status(200).json({ ok: true, eventos, reservas });
-      }
+    if (action === 'saveConfig') {
+      await redis('SET', 'manijas:mp_alias', payload.mpAlias || '');
+      await redis('SET', 'manijas:admin_wa', payload.adminWa || '');
+      return res.status(200).json({ ok: true });
     }
 
-    return res.status(400).json({ error: 'Acción inválida' });
+    if (action === 'savePerfil') {
+      const prevRaw = await redis('GET', 'manijas:perfil');
+      const prev = prevRaw ? JSON.parse(prevRaw) : {};
+      const actualizado = { ...prev, ...payload };
+      await redis('SET', 'manijas:perfil', JSON.stringify(actualizado));
+      return res.status(200).json({ ok: true, perfil: actualizado });
+    }
+
+    if (action === 'addIntegrante') {
+      const raw = await redis('GET', 'manijas:integrantes');
+      const lista = raw ? JSON.parse(raw) : [];
+      lista.push({
+        id: 'int_' + Date.now(),
+        nombre: payload.nombre || '',
+        rol: payload.rol || '',
+        titulos: payload.titulos || '',
+        cv: payload.cv || '',
+        foto: payload.foto || '',
+        cvArchivoNombre: payload.cvArchivoNombre || '',
+        cvArchivoData: payload.cvArchivoData || ''
+      });
+      await redis('SET', 'manijas:integrantes', JSON.stringify(lista));
+      return res.status(200).json({ ok: true, integrantes: lista });
+    }
+
+    if (action === 'updateIntegrante') {
+      const raw = await redis('GET', 'manijas:integrantes');
+      const lista = raw ? JSON.parse(raw) : [];
+      const idx = lista.findIndex(i => i.id === payload.id);
+      if (idx === -1) return res.status(404).json({ error: 'Integrante no encontrado' });
+
+      lista[idx] = {
+        ...lista[idx],
+        nombre: payload.nombre !== undefined ? payload.nombre : lista[idx].nombre,
+        rol: payload.rol !== undefined ? payload.rol : lista[idx].rol,
+        titulos: payload.titulos !== undefined ? payload.titulos : lista[idx].titulos,
+        cv: payload.cv !== undefined ? payload.cv : lista[idx].cv,
+        foto: payload.foto !== undefined ? payload.foto : lista[idx].foto,
+        cvArchivoNombre: payload.cvArchivoNombre !== undefined ? payload.cvArchivoNombre : lista[idx].cvArchivoNombre,
+        cvArchivoData: payload.cvArchivoData !== undefined ? payload.cvArchivoData : lista[idx].cvArchivoData
+      };
+      await redis('SET', 'manijas:integrantes', JSON.stringify(lista));
+      return res.status(200).json({ ok: true, integrantes: lista });
+    }
+
+    if (action === 'deleteIntegrante') {
+      const raw = await redis('GET', 'manijas:integrantes');
+      const lista = raw ? JSON.parse(raw) : [];
+      const filtrada = lista.filter(i => i.id !== payload.id);
+      await redis('SET', 'manijas:integrantes', JSON.stringify(filtrada));
+      return res.status(200).json({ ok: true, integrantes: filtrada });
+    }
+
+    if (action === 'addArchivo') {
+      const raw = await redis('GET', 'manijas:archivo');
+      const lista = raw ? JSON.parse(raw) : [];
+      lista.unshift({
+        id: 'arc_' + Date.now(),
+        titulo: payload.titulo || '',
+        anio: payload.anio || '',
+        director: payload.director || '',
+        sinopsis: payload.sinopsis || '',
+        fotos: Array.isArray(payload.fotos) ? payload.fotos : [],
+        video: payload.video || ''
+      });
+      await redis('SET', 'manijas:archivo', JSON.stringify(lista));
+      return res.status(200).json({ ok: true, archivo: lista });
+    }
+
+    if (action === 'deleteArchivo') {
+      const raw = await redis('GET', 'manijas:archivo');
+      const lista = raw ? JSON.parse(raw) : [];
+      const filtrada = lista.filter(o => o.id !== payload.id);
+      await redis('SET', 'manijas:archivo', JSON.stringify(filtrada));
+      return res.status(200).json({ ok: true, archivo: filtrada });
+    }
+
+    if (action === 'createEvento') {
+      const raw = await redis('GET', 'manijas:eventos');
+      const eventos = raw ? JSON.parse(raw) : [];
+      const nuevo = {
+        id: 'ev_' + Date.now(),
+        grupo: payload.grupo || 'Manijas Producciones',
+        titulo: payload.titulo,
+        director: payload.director || '',
+        sinopsis: payload.sinopsis || '',
+        web: payload.web || '',
+        instagram: payload.instagram || '',
+        facebook: payload.facebook || '',
+        alternativa: payload.alternativa || '',
+        fecha: payload.fecha,
+        hora: payload.hora,
+        sala: payload.sala || payload.lugar || '',
+        direccion: payload.direccion || '',
+        ciudad: payload.ciudad || '',
+        mapsUrl: payload.mapsUrl || '',
+        lugar: payload.sala || payload.lugar || '',
+        precio: Number(payload.precio),
+        cupo: Number(payload.cupo),
+        afiche: payload.afiche || '',
+        vendidas: 0
+      };
+      eventos.push(nuevo);
+      await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+      return res.status(200).json({ ok: true, eventos });
+    }
+
+    if (action === 'updateCupo') {
+      const raw = await redis('GET', 'manijas:eventos');
+      const eventos = raw ? JSON.parse(raw) : [];
+      const ev = eventos.find(e => e.id === payload.id);
+      if (ev) ev.cupo = Number(payload.cupo);
+      await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+      return res.status(200).json({ ok: true, eventos });
+    }
+
+    if (action === 'deleteEvento') {
+      const raw = await redis('GET', 'manijas:eventos');
+      const eventos = raw ? JSON.parse(raw) : [];
+      const filtrados = eventos.filter(e => e.id !== payload.id);
+      await redis('SET', 'manijas:eventos', JSON.stringify(filtrados));
+      return res.status(200).json({ ok: true, eventos: filtrados });
+    }
+
+    if (action === 'marcarPagado') {
+      const raw = await redis('GET', 'manijas:reservas');
+      const reservas = raw ? JSON.parse(raw) : [];
+      const r = reservas.find(x => x.codigo === payload.codigo);
+      if (r) r.estadoPago = 'pagado';
+      await redis('SET', 'manijas:reservas', JSON.stringify(reservas));
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'validarQR') {
+      const codigo = String(payload.codigo || '').trim().toUpperCase();
+      const raw = await redis('GET', 'manijas:reservas');
+      const reservas = raw ? JSON.parse(raw) : [];
+      const r = reservas.find(x => x.codigo === codigo);
+
+      if (!r) {
+        return res.status(404).json({ ok: false, motivo: 'CÓDIGO INEXISTENTE' });
+      }
+      if (r.ingresado) {
+        return res.status(200).json({ ok: false, motivo: 'YA INGRESÓ ANTERIORMENTE', reserva: r });
+      }
+      r.ingresado = true;
+      r.horaIngreso = new Date().toLocaleTimeString('es-AR');
+      await redis('SET', 'manijas:reservas', JSON.stringify(reservas));
+      return res.status(200).json({ ok: true, motivo: 'ACCESO PERMITIDO', reserva: r });
+    }
+
+    return res.status(400).json({ error: 'Acción no válida' });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
