@@ -56,8 +56,9 @@ export default async function handler(req, res) {
     await redis.set('manijas:reservas', reservas);
     await redis.set('manijas:eventos', eventos);
 
-    const mpAlias = (process.env.MP_ALIAS || '').trim();
-    const adminWa = (process.env.ADMIN_WHATSAPP || '').replace(/\D/g, '');
+    const perfil = (await redis.get('manijas:perfil')) || {};
+    const mpAlias = (perfil.mpAlias || process.env.MP_ALIAS || '').trim();
+    const adminWa = (perfil.whatsapp || process.env.ADMIN_WHATSAPP || '').replace(/\D/g, '');
     const siteUrl = (process.env.SITE_URL || 'https://manijas-producciones.vercel.app').replace(/\/$/, '');
     const qrLink = `${siteUrl}/?entrada=${codigo}`;
 

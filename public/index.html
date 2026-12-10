@@ -7,25 +7,60 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b0b0b; color: #f5f5f5; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; border-bottom: 1px solid #222; background: #111; }
-    .brand { font-weight: 800; letter-spacing: 1px; color: #fbbf24; font-size: 18px; }
-    .admin-link { color: #aaa; text-decoration: none; font-size: 14px; border: 1px solid #333; padding: 6px 12px; border-radius: 6px; }
-    .hero { text-align: center; padding: 56px 20px 40px; max-width: 780px; margin: 0 auto; }
-    .hero h1 { font-size: 38px; margin: 0 0 12px; line-height: 1.15; }
-    .hero p { color: #bdbdbd; font-size: 17px; margin: 0 0 24px; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #0a0a0a; color: #f5f5f5; }
+    header { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid #222; background: rgba(15,15,15,0.95); backdrop-filter: blur(8px); flex-wrap: wrap; gap: 12px; }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-logo { height: 42px; width: 42px; object-fit: cover; border-radius: 8px; border: 1px solid #333; display: none; }
+    .brand { font-weight: 800; letter-spacing: 1.2px; color: #fbbf24; font-size: 18px; }
+    nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    nav a { color: #d4d4d4; text-decoration: none; font-size: 14px; font-weight: 500; }
+    nav a:hover { color: #fbbf24; }
+    .admin-link { color: #aaa; text-decoration: none; font-size: 13px; border: 1px solid #333; padding: 6px 12px; border-radius: 6px; }
+
+    .hero { text-align: center; padding: 64px 20px 44px; max-width: 820px; margin: 0 auto; }
+    .hero-logo { max-height: 110px; max-width: 240px; object-fit: contain; margin: 0 auto 18px; display: none; border-radius: 12px; }
+    .hero h1 { font-size: 40px; margin: 0 0 14px; line-height: 1.15; }
+    .hero p { color: #bdbdbd; font-size: 17px; margin: 0 0 26px; line-height: 1.5; }
+
     .btn { background: #dc2626; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn:hover { background: #b91c1c; }
+    .btn-outline { background: transparent; border: 1px solid #444; color: #eee; padding: 9px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-outline:hover { border-color: #fbbf24; color: #fbbf24; }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
     .btn-wa:hover { background: #15803d; }
-    .section { max-width: 960px; margin: 0 auto; padding: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .card { background: #161616; border: 1px solid #2a2a2a; border-radius: 12px; padding: 22px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+
+    .section { max-width: 1040px; margin: 0 auto; padding: 36px 20px; border-top: 1px solid #1b1b1b; }
+    .sec-title { color: #fbbf24; font-size: 26px; margin: 0 0 8px; }
+    .sec-sub { color: #999; font-size: 15px; margin: 0 0 24px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card { background: #151515; border: 1px solid #282828; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .afiche-img { width: 100%; height: 280px; object-fit: cover; background: #1f1f1f; border-bottom: 1px solid #282828; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; width: fit-content; }
     .badge-ok { background: #14532d; color: #86efac; }
     .badge-out { background: #7f1d1d; color: #fca5a5; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal { background: #181818; border: 1px solid #333; border-radius: 14px; max-width: 460px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto; }
+    .meta-tag { font-size: 13px; color: #fbbf24; font-weight: 600; margin-top: 6px; }
+
+    .resena-box { background: #151515; border: 1px solid #282828; border-radius: 14px; padding: 28px; line-height: 1.7; color: #ddd; font-size: 16px; white-space: pre-line; }
+
+    .int-card { background: #151515; border: 1px solid #282828; border-radius: 14px; padding: 20px; text-align: center; }
+    .int-foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; margin: 0 auto 12px; display: block; background: #222; }
+    .cv-text { color: #bbb; font-size: 14px; line-height: 1.5; text-align: left; margin-top: 10px; white-space: pre-line; }
+
+    .obra-galeria { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-top: 12px; }
+    .obra-galeria img { height: 130px; width: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333; flex-shrink: 0; }
+    .obra-video { width: 100%; max-height: 260px; border-radius: 8px; margin-top: 12px; background: #000; }
+
+    .social-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .social-pill { background: #1c1c1c; border: 1px solid #333; color: #fff; padding: 10px 18px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+    .social-pill:hover { border-color: #fbbf24; color: #fbbf24; }
+
+    footer { text-align: center; padding: 32px 20px; color: #777; font-size: 13px; border-top: 1px solid #1b1b1b; margin-top: 40px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal { background: #181818; border: 1px solid #333; border-radius: 14px; max-width: 480px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto; }
     input, select { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 15px; }
     label { display: block; margin-top: 12px; font-size: 13px; color: #ccc; }
     #qrcode { background: #fff; padding: 12px; display: inline-block; border-radius: 8px; margin: 12px 0; }
@@ -33,23 +68,76 @@
 </head>
 <body>
   <header>
-    <div class="brand">MANIJAS PRODUCCIONES</div>
-    <a href="/admin.html" class="admin-link">Admin</a>
+    <a href="#" class="brand-wrap">
+      <img id="navLogo" class="brand-logo" alt="Logo Manijas Producciones" />
+      <span class="brand">MANIJAS PRODUCCIONES</span>
+    </a>
+    <nav>
+      <a href="#funciones">Cartelera</a>
+      <a href="#compania">La Compañía</a>
+      <a href="#integrantes">Integrantes</a>
+      <a href="#producidos">Espectáculos Producidos</a>
+      <a href="#contacto">Contacto</a>
+      <a href="/admin" class="admin-link">Admin</a>
+    </nav>
   </header>
 
   <section class="hero">
+    <img id="heroLogo" class="hero-logo" alt="Manijas Producciones" />
     <h1>Teatro independiente, cuerpo y escena viva</h1>
-    <p>Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
+    <p id="heroSub">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
     <a href="#funciones" class="btn">Ver próximas funciones</a>
   </section>
 
+  <!-- CARTELERA EN VENTA -->
   <section id="funciones" class="section">
-    <h2 style="color:#fbbf24;">Próximas funciones</h2>
+    <h2 class="sec-title">Próximas funciones</h2>
+    <p class="sec-sub">Seleccioná tu función y reservá tus entradas online.</p>
     <div id="cartelera" class="grid">
-      <div class="card">Cargando funciones...</div>
+      <div class="card"><div class="card-body">Cargando funciones...</div></div>
     </div>
   </section>
 
+  <!-- RESEÑA DE LA COMPAÑÍA -->
+  <section id="compania" class="section">
+    <h2 class="sec-title">Sobre Manijas Producciones</h2>
+    <p class="sec-sub">Identidad, búsqueda escénica y trayectoria del grupo.</p>
+    <div id="resenaCompania" class="resena-box">
+      Manijas Producciones es una compañía de teatro independiente dedicada a la investigación escénica, la dramaturgia contemporánea y la creación colectiva.
+    </div>
+  </section>
+
+  <!-- INTEGRANTES Y CV -->
+  <section id="integrantes" class="section">
+    <h2 class="sec-title">Quiénes integramos el grupo</h2>
+    <p class="sec-sub">Equipo artístico, dirección, actuación y producción.</p>
+    <div id="listaIntegrantesPublica" class="grid">
+      <div class="card"><div class="card-body" style="color:#999;">Próximamente ficha y currículum de cada integrante.</div></div>
+    </div>
+  </section>
+
+  <!-- ESPECTÁCULOS PRODUCIDOS -->
+  <section id="producidos" class="section">
+    <h2 class="sec-title">Espectáculos producidos</h2>
+    <p class="sec-sub">Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.</p>
+    <div id="listaArchivoPublica" class="grid">
+      <div class="card"><div class="card-body" style="color:#999;">Próximamente catálogo de obras producidas.</div></div>
+    </div>
+  </section>
+
+  <!-- CONTACTO Y REDES -->
+  <section id="contacto" class="section">
+    <h2 class="sec-title">Contacto y Redes Sociales</h2>
+    <p class="sec-sub">Seguinos para enterarte de ensayos, estrenos y funciones especiales.</p>
+    <div id="contactoInfo" style="color:#ccc;font-size:15px;margin-bottom:12px;"></div>
+    <div id="redesLinks" class="social-bar"></div>
+  </section>
+
+  <footer>
+    © 2026 Manijas Producciones · Teatro Independiente
+  </footer>
+
+  <!-- MODAL DE RESERVA -->
   <div id="modalReserva" class="modal-bg">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -63,6 +151,11 @@
         <input id="resNombre" placeholder="Ej: Juan Pérez" />
         <label>Tu WhatsApp (con código de área)</label>
         <input id="resTel" placeholder="Ej: 11 5555 4444" />
+        <label>Forma de pago</label>
+        <select id="resPago">
+          <option value="transferencia">Transferencia Mercado Pago</option>
+          <option value="puerta">Pago en puerta (efectivo/transferencia en sala)</option>
+        </select>
         <label>Cantidad de entradas</label>
         <select id="resCant" onchange="actualizarCamposAsistentes()"></select>
         <div id="camposAsistentes"></div>
@@ -75,7 +168,7 @@
         <p style="font-size:14px;color:#ccc;margin:0;">Código de entrada: <strong id="outCodigo" style="color:#fbbf24;font-size:18px;"></strong></p>
         <div id="qrcode"></div>
         <div id="outPagoInfo" style="background:#222;padding:12px;border-radius:8px;font-size:14px;text-align:left;margin-bottom:12px;"></div>
-        <a id="btnWhatsapp" href="#" target="_blank" class="btn btn-wa">Enviar comprobante y QR por WhatsApp</a>
+        <a id="btnWhatsapp" href="#" target="_blank" class="btn btn-wa">Enviar reserva y QR por WhatsApp</a>
       </div>
     </div>
   </div>
@@ -84,41 +177,122 @@
     let eventosList = [];
     let eventoActual = null;
 
-    async function cargarCartelera() {
+    async function cargarTodo() {
       const cont = document.getElementById('cartelera');
       try {
         const res = await fetch('/api/eventos');
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Error al cargar');
+
         eventosList = data.eventos || [];
+        renderCartelera();
+        renderPerfil(data.perfil || {});
+        renderIntegrantes(data.integrantes || []);
+        renderArchivo(data.archivo || []);
+      } catch (e) {
+        cont.innerHTML = `<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ${e.message}</div></div>`;
+      }
+    }
 
-        if (!eventosList.length) {
-          cont.innerHTML = '<div class="card">Próximamente anunciaremos nuevas funciones.</div>';
-          return;
-        }
+    function renderPerfil(p) {
+      if (p.logo) {
+        const navLogo = document.getElementById('navLogo');
+        const heroLogo = document.getElementById('heroLogo');
+        navLogo.src = p.logo;
+        navLogo.style.display = 'block';
+        heroLogo.src = p.logo;
+        heroLogo.style.display = 'block';
+      }
+      if (p.resena && p.resena.trim()) {
+        document.getElementById('resenaCompania').textContent = p.resena;
+      }
+      const contactoDiv = document.getElementById('contactoInfo');
+      let cHtml = '';
+      if (p.email) cHtml += `<div>📧 Email: <a href="mailto:${p.email}" style="color:#fbbf24;">${p.email}</a></div>`;
+      if (p.whatsapp) cHtml += `<div style="margin-top:4px;">📱 WhatsApp Producción: <strong>+${p.whatsapp.replace(/\D/g, '')}</strong></div>`;
+      contactoDiv.innerHTML = cHtml;
 
-        cont.innerHTML = eventosList.map(ev => {
-          const disp = Number(ev.cupo) - Number(ev.vendidas || 0);
-          const agotado = disp <= 0;
-          return `
-            <div class="card">
+      const redes = document.getElementById('redesLinks');
+      let rHtml = '';
+      if (p.instagram) rHtml += `<a href="${formatUrl(p.instagram, 'https://instagram.com/')}" target="_blank" class="social-pill">📸 Instagram</a>`;
+      if (p.facebook) rHtml += `<a href="${formatUrl(p.facebook, 'https://facebook.com/')}" target="_blank" class="social-pill">📘 Facebook</a>`;
+      if (p.youtube) rHtml += `<a href="${formatUrl(p.youtube, 'https://youtube.com/')}" target="_blank" class="social-pill">▶️ YouTube</a>`;
+      if (p.whatsapp) rHtml += `<a href="https://wa.me/${p.whatsapp.replace(/\D/g, '')}" target="_blank" class="social-pill">💬 WhatsApp</a>`;
+      redes.innerHTML = rHtml || '<span style="color:#888;font-size:14px;">Configurá los enlaces desde el panel Admin -> Compañía y Redes.</span>';
+    }
+
+    function formatUrl(val, prefix) {
+      const v = val.trim();
+      if (v.startsWith('http://') || v.startsWith('https://')) return v;
+      return prefix + v.replace(/^@/, '');
+    }
+
+    function renderCartelera() {
+      const cont = document.getElementById('cartelera');
+      if (!eventosList.length) {
+        cont.innerHTML = '<div class="card"><div class="card-body">Próximamente anunciaremos nuevas funciones.</div></div>';
+        return;
+      }
+
+      cont.innerHTML = eventosList.map(ev => {
+        const disp = Number(ev.cupo) - Number(ev.vendidas || 0);
+        const agotado = disp <= 0;
+        return `
+          <div class="card">
+            ${ev.afiche ? `<img src="${ev.afiche}" class="afiche-img" alt="${ev.titulo}" />` : ''}
+            <div class="card-body">
               <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}">
                 ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
               </span>
-              <h3 style="margin:12px 0 6px;font-size:21px;">${ev.titulo}</h3>
-              <p style="color:#ccc;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
-              <p style="color:#ccc;margin:4px 0;font-size:14px;">📍 ${ev.lugar}</p>
-              <p style="color:#fbbf24;font-weight:700;font-size:18px;margin:12px 0;">$${ev.precio}</p>
-              ${agotado
-                ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
-                : `<button class="btn" style="width:100%;" onclick="abrirReserva('${ev.id}')">Reservar entradas</button>`
-              }
+              <div class="meta-tag">${ev.grupo || 'Manijas Producciones'}</div>
+              <h3 style="margin:6px 0 6px;font-size:22px;">${ev.titulo}</h3>
+              ${ev.director ? `<p style="color:#ddd;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${ev.director}</strong></p>` : ''}
+              ${ev.sinopsis ? `<p style="color:#aaa;font-size:14px;line-height:1.45;margin:0 0 10px;">${ev.sinopsis}</p>` : ''}
+              <div style="margin-top:auto;">
+                <p style="color:#ccc;margin:4px 0;font-size:14px;">📅 ${ev.fecha} · ⏰ ${ev.hora} hs</p>
+                <p style="color:#ccc;margin:4px 0;font-size:14px;">📍 ${ev.lugar}</p>
+                <p style="color:#fbbf24;font-weight:700;font-size:19px;margin:12px 0;">$${ev.precio}</p>
+                ${agotado
+                  ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
+                  : `<button class="btn" style="width:100%;" onclick="abrirReserva('${ev.id}')">Reservar entradas</button>`
+                }
+              </div>
             </div>
-          `;
-        }).join('');
-      } catch (e) {
-        cont.innerHTML = `<div class="card" style="color:#f87171;">No se pudo conectar con la cartelera: ${e.message}</div>`;
-      }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderIntegrantes(lista) {
+      const cont = document.getElementById('listaIntegrantesPublica');
+      if (!lista.length) return;
+      cont.innerHTML = lista.map(i => `
+        <div class="int-card">
+          ${i.foto ? `<img src="${i.foto}" class="int-foto" alt="${i.nombre}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
+          <h3 style="margin:0;color:#fbbf24;font-size:19px;">${i.nombre}</h3>
+          ${i.rol ? `<div style="color:#ddd;font-size:13px;font-weight:600;margin-top:4px;">${i.rol}</div>` : ''}
+          ${i.cv ? `<div class="cv-text">${i.cv}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderArchivo(lista) {
+      const cont = document.getElementById('listaArchivoPublica');
+      if (!lista.length) return;
+      cont.innerHTML = lista.map(o => `
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;color:#fbbf24;font-size:20px;">${o.titulo}</h3>
+              ${o.anio ? `<span class="badge badge-ok">${o.anio}</span>` : ''}
+            </div>
+            ${o.director ? `<p style="color:#ddd;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${o.director}</strong></p>` : ''}
+            ${o.sinopsis ? `<p style="color:#bbb;font-size:14px;line-height:1.5;margin:8px 0;">${o.sinopsis}</p>` : ''}
+            ${(o.fotos && o.fotos.length) ? `<div class="obra-galeria">${o.fotos.map(f => `<img src="${f}" alt="${o.titulo}" />`).join('')}</div>` : ''}
+            ${o.video ? `<video src="${o.video}" controls playsinline class="obra-video"></video>` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
     function abrirReserva(id) {
@@ -155,7 +329,7 @@
     async function confirmarReserva() {
       const nombre = document.getElementById('resNombre').value.trim();
       const telefono = document.getElementById('resTel').value.trim();
-      const cant = Number(document.getElementById('resCant').value);
+      const metodoPago = document.getElementById('resPago').value;
       const err = document.getElementById('resError');
 
       if (!nombre || !telefono) {
@@ -176,7 +350,7 @@
         const res = await fetch('/api/reservar', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ eventoId: eventoActual.id, nombre, telefono, asistentes })
+          body: JSON.stringify({ eventoId: eventoActual.id, nombre, telefono, asistentes, metodoPago })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Error al reservar');
@@ -189,28 +363,34 @@
         qrBox.innerHTML = '';
         new QRCode(qrBox, { text: data.reserva.codigo, width: 160, height: 160 });
 
-        const aliasTxt = data.mpAlias ? `<br/>Alias Mercado Pago: <strong>${data.mpAlias}</strong>` : '';
+        const esPuerta = metodoPago === 'puerta';
+        const detallePago = esPuerta
+          ? `<br/>Modalidad: <strong style="color:#fbbf24;">Pago en puerta al ingresar</strong>`
+          : (data.mpAlias ? `<br/>Alias Mercado Pago: <strong>${data.mpAlias}</strong>` : '');
+
         document.getElementById('outPagoInfo').innerHTML = `
-          <strong>Total a abonar:</strong> $${data.reserva.total}${aliasTxt}<br/>
+          <strong>Total a abonar:</strong> $${data.reserva.total}${detallePago}<br/>
           <strong>Asistentes (${asistentes.length}):</strong> ${asistentes.join(', ')}
         `;
 
+        const textoPagoWa = esPuerta ? 'Modalidad: *Pago en puerta*' : 'Modalidad: *Transferencia Mercado Pago*';
         const textoWa = encodeURIComponent(
           `Hola Manijas Producciones! Reservé ${asistentes.length} entrada(s) para *${eventoActual.titulo}* (${eventoActual.fecha} ${eventoActual.hora}hs).\n` +
           `Código QR: *${data.reserva.codigo}*\n` +
+          `${textoPagoWa}\n` +
           `Asistentes: ${asistentes.join(', ')}\n` +
           `Total: $${data.reserva.total}`
         );
         const waDest = data.adminWa ? `https://wa.me/${data.adminWa}?text=${textoWa}` : `https://wa.me/?text=${textoWa}`;
         document.getElementById('btnWhatsapp').href = waDest;
 
-        cargarCartelera();
+        cargarTodo();
       } catch (e) {
         err.textContent = e.message;
       }
     }
 
-    cargarCartelera();
+    cargarTodo();
   </script>
 </body>
 </html>

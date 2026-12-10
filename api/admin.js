@@ -1,5 +1,13 @@
 import { redis, checkAdminAuth } from './_redis.js';
 
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: '12mb',
+    },
+  },
+};
+
 export default async function handler(req, res) {
   if (!checkAdminAuth(req)) {
     return res.status(401).json({ error: 'Contraseña incorrecta' });
@@ -9,18 +17,27 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const eventos = (await redis.get('manijas:eventos')) || [];
       const reservas = (await redis.get('manijas:reservas')) || [];
-      return res.status(200).json({ eventos, reservas });
+      const perfil = (await redis.get('manijas:perfil')) || {};
+      const integrantes = (await redis.get('manijas:integrantes')) || [];
+      const archivo = (await redis.get('manijas:archivo')) || [];
+      return res.status(200).json({ eventos, reservas, perfil, integrantes, archivo });
     }
 
     if (req.method === 'POST') {
-      const { action, evento, id } = req.body;
+      const { action, evento, id, perfil, integrante, obra } = req.body;
       let eventos = (await redis.get('manijas:eventos')) || [];
       let reservas = (await redis.get('manijas:reservas')) || [];
+      let integrantes = (await redis.get('manijas:integrantes')) || [];
+      let archivo = (await redis.get('manijas:archivo')) || [];
 
       if (action === 'crear_evento') {
         const nuevo = {
           id: Date.now().toString(),
           titulo: evento.titulo,
+          grupo: evento.grupo || 'Manijas Producciones',
+          director: evento.director || '',
+          afiche: evento.afiche || '',
+          sinopsis: evento.sinopsis || '',
           fecha: evento.fecha,
           hora: evento.hora,
           lugar: evento.lugar,
@@ -45,6 +62,51 @@ export default async function handler(req, res) {
         eventos = eventos.filter((e) => e.id !== id);
         await redis.set('manijas:eventos', eventos);
         return res.status(200).json({ ok: true, eventos });
+      }
+
+      if (action === 'guardar_perfil') {
+        await redis.set('manijas:perfil', perfil);
+        return res.status(200).json({ ok: true, perfil });
+      }
+
+      if (action === 'agregar_integrante') {
+        const nuevoInt = {
+          id: Date.now().toString(),
+          nombre: integrante.nombre,
+          rol: integrante.rol || '',
+          foto: integrante.foto || '',
+          cv: integrante.cv || '',
+        };
+        integrantes.push(nuevoInt);
+        await redis.set('manijas:integrantes', integrantes);
+        return res.status(200).json({ ok: true, integrantes });
+      }
+
+      if (action === 'eliminar_integrante') {
+        integrantes = integrantes.filter((i) => i.id !== id);
+        await redis.set('manijas:integrantes', integrantes);
+        return res.status(200).json({ ok: true, integrantes });
+      }
+
+      if (action === 'agregar_obra_archivo') {
+        const nuevaObra = {
+          id: Date.now().toString(),
+          titulo: obra.titulo,
+          anio: obra.anio || '',
+          director: obra.director || '',
+          sinopsis: obra.sinopsis || '',
+          fotos: obra.fotos || [],
+          video: obra.video || '',
+        };
+        archivo.unshift(nuevaObra);
+        await redis.set('manijas:archivo', archivo);
+        return res.status(200).json({ ok: true, archivo });
+      }
+
+      if (action === 'eliminar_obra_archivo') {
+        archivo = archivo.filter((o) => o.id !== id);
+        await redis.set('manijas:archivo', archivo);
+        return res.status(200).json({ ok: true, archivo });
       }
 
       if (action === 'confirmar_pago') {
