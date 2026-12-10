@@ -31,14 +31,16 @@ export default async function handler(req, res) {
     const { action, payload } = req.body || {};
 
     if (action === 'getData') {
-      const [evRaw, resRaw, mpAlias, adminWa, perfilRaw, intRaw, archRaw] = await Promise.all([
+      const [evRaw, resRaw, mpAlias, adminWa, perfilRaw, intRaw, archRaw, puertaRaw, gastosRaw] = await Promise.all([
         redis('GET', 'manijas:eventos'),
         redis('GET', 'manijas:reservas'),
         redis('GET', 'manijas:mp_alias'),
         redis('GET', 'manijas:admin_wa'),
         redis('GET', 'manijas:perfil'),
         redis('GET', 'manijas:integrantes'),
-        redis('GET', 'manijas:archivo')
+        redis('GET', 'manijas:archivo'),
+        redis('GET', 'manijas:ventas_puerta'),
+        redis('GET', 'manijas:gastos')
       ]);
       return res.status(200).json({
         eventos: evRaw ? JSON.parse(evRaw) : [],
@@ -47,7 +49,9 @@ export default async function handler(req, res) {
         adminWa: adminWa || '',
         perfil: perfilRaw ? JSON.parse(perfilRaw) : {},
         integrantes: intRaw ? JSON.parse(intRaw) : [],
-        archivo: archRaw ? JSON.parse(archRaw) : []
+        archivo: archRaw ? JSON.parse(archRaw) : [],
+        ventasPuerta: puertaRaw ? JSON.parse(puertaRaw) : [],
+        gastos: gastosRaw ? JSON.parse(gastosRaw) : []
       });
     }
 
@@ -239,6 +243,88 @@ export default async function handler(req, res) {
         await redis('SET', 'manijas:reservas', JSON.stringify(filtradas));
       }
       return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'addVentaPuerta') {
+      const [puertaRaw, evRaw] = await Promise.all([
+        redis('GET', 'manijas:ventas_puerta'),
+        redis('GET', 'manijas:eventos')
+      ]);
+      const lista = puertaRaw ? JSON.parse(puertaRaw) : [];
+      const eventos = evRaw ? JSON.parse(evRaw) : [];
+      const ev = eventos.find(e => e.id === payload.eventoId);
+      if (!ev) return res.status(404).json({ error: 'Función no encontrada' });
+
+      const cantidad = Number(payload.cantidad || 0);
+      const precioUnitario = payload.precioUnitario !== undefined && payload.precioUnitario !== ''
+        ? Number(payload.precioUnitario)
+        : Number(ev.precio || 0);
+      const total = cantidad * precioUnitario;
+
+      const nueva = {
+        id: 'vp_' + Date.now(),
+        eventoId: ev.id,
+        eventoTitulo: ev.titulo,
+        eventoFecha: ev.fecha,
+        cantidad,
+        precioUnitario,
+        total,
+        nota: payload.nota || 'Venta en puerta',
+        fechaCarga: new Date().toLocaleString('es-AR')
+      };
+      lista.unshift(nueva);
+
+      if (payload.descontarCupo !== false) {
+        ev.vendidas = Number(ev.vendidas || 0) + cantidad;
+        await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+      }
+      await redis('SET', 'manijas:ventas_puerta', JSON.stringify(lista));
+      return res.status(200).json({ ok: true, ventasPuerta: lista });
+    }
+
+    if (action === 'deleteVentaPuerta') {
+      const [puertaRaw, evRaw] = await Promise.all([
+        redis('GET', 'manijas:ventas_puerta'),
+        redis('GET', 'manijas:eventos')
+      ]);
+      const lista = puertaRaw ? JSON.parse(puertaRaw) : [];
+      const eventos = evRaw ? JSON.parse(evRaw) : [];
+      const target = lista.find(x => x.id === payload.id);
+      if (target) {
+        const ev = eventos.find(e => e.id === target.eventoId);
+        if (ev) {
+          ev.vendidas = Math.max(0, Number(ev.vendidas || 0) - Number(target.cantidad || 0));
+          await redis('SET', 'manijas:eventos', JSON.stringify(eventos));
+        }
+        const filtrada = lista.filter(x => x.id !== payload.id);
+        await redis('SET', 'manijas:ventas_puerta', JSON.stringify(filtrada));
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'addGasto') {
+      const raw = await redis('GET', 'manijas:gastos');
+      const lista = raw ? JSON.parse(raw) : [];
+      lista.unshift({
+        id: 'gst_' + Date.now(),
+        eventoId: payload.eventoId || 'general',
+        eventoTitulo: payload.eventoTitulo || 'General / Compañía',
+        tipoGasto: payload.tipoGasto || 'general', // 'general' | 'institucional'
+        entidad: payload.entidad || '', // 'SADAIC', 'CAPIF', 'AADI', u otro detalle
+        concepto: payload.concepto || '',
+        monto: Number(payload.monto || 0),
+        fecha: new Date().toLocaleDateString('es-AR')
+      });
+      await redis('SET', 'manijas:gastos', JSON.stringify(lista));
+      return res.status(200).json({ ok: true, gastos: lista });
+    }
+
+    if (action === 'deleteGasto') {
+      const raw = await redis('GET', 'manijas:gastos');
+      const lista = raw ? JSON.parse(raw) : [];
+      const filtrada = lista.filter(x => x.id !== payload.id);
+      await redis('SET', 'manijas:gastos', JSON.stringify(filtrada));
+      return res.status(200).json({ ok: true, gastos: filtrada });
     }
 
     if (action === 'validarQR') {
