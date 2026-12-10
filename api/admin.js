@@ -3,7 +3,7 @@ import { redis, checkAdminAuth } from './_redis.js';
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: '12mb',
+      sizeLimit: '15mb',
     },
   },
 };
@@ -110,6 +110,8 @@ export default async function handler(req, res) {
           rol: integrante.rol || '',
           foto: integrante.foto || '',
           cv: integrante.cv || '',
+          cvArchivoNombre: integrante.cvArchivoNombre || '',
+          cvArchivoData: integrante.cvArchivoData || '',
         };
         integrantes.push(nuevoInt);
         await redis.set('manijas:integrantes', integrantes);
