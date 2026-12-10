@@ -697,8 +697,14 @@
       <!-- PESTAÑA 8: AUSPICIANTES -->
       <div id="tab-auspiciantes" class="panel">
         <div class="box">
-          <h3 style="margin-top:0;color:#fbbf24;">Agregar auspiciante</h3>
-          <p style="font-size:13px;color:#aaa;margin-top:0;">Cargá el nombre, el logo y el enlace opcional a Instagram o web. Se mostrarán automáticamente en la página pública.</p>
+          <h3 id="formSpTitulo" style="margin-top:0;color:#fbbf24;">Agregar auspiciante</h3>
+          <p style="font-size:13px;color:#aaa;margin-top:0;">Cargá el nombre, logo, WhatsApp, dirección postal y web/Instagram. Aparecerán en la portada principal y mostrarán sus datos al hacer clic en el logo.</p>
+
+          <div id="editSpBanner" class="edit-banner">
+            <span>✏️ Editando auspiciante: <strong id="editSpNombreTag"></strong></span>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="cancelarEdicionSponsor()">Cancelar edición</button>
+          </div>
+
           <form id="form-sponsor">
             <div class="row">
               <div>
@@ -706,13 +712,30 @@
                 <input type="text" id="sp-nombre" placeholder="Ej: Parrilla El Encuentro" required />
               </div>
               <div>
-                <label>Link a Instagram o web (opcional)</label>
-                <input type="url" id="sp-link" placeholder="https://instagram.com/..." />
+                <label>WhatsApp de contacto (opcional, ej: 5493487554433)</label>
+                <input type="text" id="sp-whatsapp" placeholder="Ej: 5493487554433" />
               </div>
             </div>
-            <label>Logo (PNG con fondo transparente o JPG liviano) *</label>
+            <div class="row">
+              <div>
+                <label>Dirección postal (opcional)</label>
+                <input type="text" id="sp-direccion" placeholder="Ej: Justa Lima 450, Zárate" />
+              </div>
+              <div>
+                <label>Link a Instagram o web (opcional)</label>
+                <input type="text" id="sp-link" placeholder="https://instagram.com/..." />
+              </div>
+            </div>
+            <label id="spLogoLabel">Logo (PNG con fondo transparente o JPG liviano) *</label>
             <input type="file" id="sp-file" accept="image/*" required />
-            <button type="submit" id="btnGuardarSponsor" class="btn">+ Agregar Auspiciante</button>
+            <div id="spLogoActualBox" style="display:none;margin-bottom:10px;align-items:center;gap:10px;">
+              <img id="spLogoPreview" class="preview-img" style="margin:0;max-height:56px;background:#fff;padding:4px;" />
+              <span style="font-size:12px;color:#aaa;">Logo actual (subí un archivo nuevo solo si querés reemplazarlo)</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" id="btnGuardarSponsor" class="btn">+ Agregar Auspiciante</button>
+              <button type="button" id="btnCancelarSp" class="btn btn-sec" style="display:none;" onclick="cancelarEdicionSponsor()">Cancelar</button>
+            </div>
           </form>
         </div>
 
@@ -1933,27 +1956,42 @@
     }
 
     // --- GESTIÓN DE AUSPICIANTES ---
+    let sponsorsAdminList = [];
+    let editandoSponsorId = null;
+    let editandoSponsorLogoActual = '';
+
     async function listarSponsorsAdmin() {
       const lista = document.getElementById('lista-sponsors');
       if (!lista) return;
       try {
         const res = await fetch('/api/sponsors');
         const data = await res.json();
-        if (!Array.isArray(data) || !data.length) {
+        sponsorsAdminList = Array.isArray(data) ? data : [];
+        if (!sponsorsAdminList.length) {
           lista.innerHTML = '<p style="color:#888;">No hay auspiciantes cargados.</p>';
           return;
         }
-        lista.innerHTML = data.map(s => `
+        lista.innerHTML = sponsorsAdminList.map(s => `
           <div class="item">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:12px;">
-                <img src="${s.logoUrl}" alt="${s.nombre}" style="height:44px;width:68px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;" />
+                <img src="${s.logoUrl}" alt="${s.nombre}" style="height:48px;width:74px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;" />
                 <div>
                   <strong>${s.nombre}</strong><br/>
-                  ${s.link ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-size:13px;text-decoration:none;">${s.link}</a>` : '<span style="color:#888;font-size:12px;">Sin enlace externo</span>'}
+                  <span style="color:#bbb;font-size:12px;">
+                    ${s.whatsapp ? '📱 ' + s.whatsapp : ''}
+                    ${s.whatsapp && s.direccion ? ' · ' : ''}
+                    ${s.direccion ? '📍 ' + s.direccion : ''}
+                  </span>
+                  ${(s.whatsapp || s.direccion) && s.link ? '<br/>' : ''}
+                  ${s.link ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-size:12px;text-decoration:none;">${s.link}</a>` : ''}
+                  ${!s.whatsapp && !s.direccion && !s.link ? '<span style="color:#888;font-size:12px;">Sin datos de contacto adicionales</span>' : ''}
                 </div>
               </div>
-              <button type="button" class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarSponsor('${s.id}')">Eliminar</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-blue" style="padding:7px 12px;font-size:13px;" onclick="editarSponsor('${s.id}')">✏️ Editar</button>
+                <button type="button" class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarSponsor('${s.id}')">Eliminar</button>
+              </div>
             </div>
           </div>
         `).join('');
@@ -1962,61 +2000,130 @@
       }
     }
 
-    document.getElementById('form-sponsor').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById('sp-nombre').value.trim();
-      const link = document.getElementById('sp-link').value.trim();
-      const file = document.getElementById('sp-file').files[0];
-      const btn = document.getElementById('btnGuardarSponsor');
+    function editarSponsor(id) {
+      const sp = sponsorsAdminList.find(x => x.id === id);
+      if (!sp) return;
 
-      if (!nombre || !file) return;
-      btn.textContent = 'Subiendo logo...';
-      btn.disabled = true;
+      editandoSponsorId = sp.id;
+      editandoSponsorLogoActual = sp.logoUrl || '';
 
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const img = new Image();
-        img.onload = async function() {
-          try {
+      document.getElementById('formSpTitulo').textContent = 'Editar auspiciante';
+      document.getElementById('editSpNombreTag').textContent = sp.nombre;
+      document.getElementById('editSpBanner').style.display = 'flex';
+      document.getElementById('btnGuardarSponsor').textContent = 'Guardar cambios';
+      document.getElementById('btnCancelarSp').style.display = 'inline-block';
+
+      document.getElementById('sp-nombre').value = sp.nombre || '';
+      document.getElementById('sp-whatsapp').value = sp.whatsapp || '';
+      document.getElementById('sp-direccion').value = sp.direccion || '';
+      document.getElementById('sp-link').value = sp.link || '';
+
+      const fileInput = document.getElementById('sp-file');
+      fileInput.value = '';
+      fileInput.required = false;
+      document.getElementById('spLogoLabel').textContent = 'Reemplazar logo (opcional)';
+
+      if (editandoSponsorLogoActual) {
+        document.getElementById('spLogoPreview').src = editandoSponsorLogoActual;
+        document.getElementById('spLogoActualBox').style.display = 'flex';
+      } else {
+        document.getElementById('spLogoActualBox').style.display = 'none';
+      }
+
+      document.getElementById('tab-auspiciantes').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelarEdicionSponsor() {
+      editandoSponsorId = null;
+      editandoSponsorLogoActual = '';
+
+      document.getElementById('formSpTitulo').textContent = 'Agregar auspiciante';
+      document.getElementById('editSpBanner').style.display = 'none';
+      document.getElementById('btnGuardarSponsor').textContent = '+ Agregar Auspiciante';
+      document.getElementById('btnCancelarSp').style.display = 'none';
+
+      document.getElementById('form-sponsor').reset();
+      const fileInput = document.getElementById('sp-file');
+      fileInput.required = true;
+      document.getElementById('spLogoLabel').textContent = 'Logo (PNG con fondo transparente o JPG liviano) *';
+      document.getElementById('spLogoActualBox').style.display = 'none';
+    }
+
+    function procesarLogoSponsor(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const img = new Image();
+          img.onload = function() {
             const canvas = document.createElement('canvas');
             const maxW = 300;
             const scale = Math.min(1, maxW / img.width);
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const logoUrl = canvas.toDataURL('image/png', 0.85);
-
-            const res = await fetch('/api/sponsors', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${adminPass}`
-              },
-              body: JSON.stringify({ nombre, logoUrl, link })
-            });
-
-            if (!res.ok) {
-              const err = await res.json().catch(() => ({}));
-              throw new Error(err.error || 'No autorizado');
-            }
-
-            e.target.reset();
-            listarSponsorsAdmin();
-          } catch (err) {
-            alert('Error al guardar auspiciante: ' + err.message);
-          } finally {
-            btn.textContent = '+ Agregar Auspiciante';
-            btn.disabled = false;
-          }
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/png', 0.85));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
         };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('form-sponsor').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('sp-nombre').value.trim();
+      const whatsapp = document.getElementById('sp-whatsapp').value.trim();
+      const direccion = document.getElementById('sp-direccion').value.trim();
+      const link = document.getElementById('sp-link').value.trim();
+      const file = document.getElementById('sp-file').files[0];
+      const btn = document.getElementById('btnGuardarSponsor');
+
+      if (!nombre) return;
+      if (!editandoSponsorId && !file) return;
+
+      btn.textContent = editandoSponsorId ? 'Guardando...' : 'Subiendo logo...';
+      btn.disabled = true;
+
+      try {
+        let logoUrl = editandoSponsorLogoActual;
+        if (file) {
+          logoUrl = await procesarLogoSponsor(file);
+        }
+
+        const method = editandoSponsorId ? 'PUT' : 'POST';
+        const body = editandoSponsorId
+          ? { id: editandoSponsorId, nombre, logoUrl, link, whatsapp, direccion }
+          : { nombre, logoUrl, link, whatsapp, direccion };
+
+        const res = await fetch('/api/sponsors', {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${adminPass}`
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'No autorizado');
+        }
+
+        cancelarEdicionSponsor();
+        listarSponsorsAdmin();
+      } catch (err) {
+        alert('Error al guardar auspiciante: ' + err.message);
+      } finally {
+        btn.textContent = editandoSponsorId ? 'Guardar cambios' : '+ Agregar Auspiciante';
+        btn.disabled = false;
+      }
     });
 
     async function borrarSponsor(id) {
       if (!confirm('¿Eliminar este auspiciante?')) return;
+      if (editandoSponsorId === id) cancelarEdicionSponsor();
       const res = await fetch(`/api/sponsors?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${adminPass}` }
