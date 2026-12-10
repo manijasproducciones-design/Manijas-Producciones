@@ -6,7 +6,6 @@
   <title>Manijas Producciones · Teatro Independiente</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #090909; color: #f5f5f5; font-family: 'Montserrat', sans-serif; }
@@ -30,8 +29,9 @@
       background: linear-gradient(180deg, rgba(9,9,9,0.55) 0%, rgba(9,9,9,0.92) 100%);
     }
     .hero-content { position: relative; z-index: 2; max-width: 820px; }
+    /* Logo de Manijas más grande */
     .logo-manijas {
-      width: 240px;
+      width: 230px;
       max-width: 72vw;
       height: auto;
       object-fit: contain;
@@ -40,6 +40,7 @@
     }
     .titulo-principal { font-family: 'Cinzel', serif; font-size: clamp(28px, 5vw, 48px); margin: 0; color: #fbbf24; letter-spacing: 2px; }
 
+    /* Franja de Auspiciantes debajo de la portada principal */
     .auspiciantes-strip {
       background: #111111;
       border-bottom: 1px solid #262626;
@@ -55,6 +56,7 @@
       max-width: 960px;
       margin: 0 auto 16px;
     }
+    /* Tamaño más chico que el logo de Manijas */
     .ausp-logo-btn {
       background: #ffffff;
       border: 2px solid transparent;
@@ -66,9 +68,19 @@
       align-items: center;
       justify-content: center;
     }
-    .ausp-logo-btn:hover { transform: scale(1.08); border-color: #fbbf24; }
-    .ausp-logo-btn img { height: 52px; width: auto; max-width: 110px; object-fit: contain; display: block; }
+    .ausp-logo-btn:hover {
+      transform: scale(1.08);
+      border-color: #fbbf24;
+    }
+    .ausp-logo-btn img {
+      height: 54px;
+      width: auto;
+      max-width: 115px;
+      object-fit: contain;
+      display: block;
+    }
 
+    /* Tipografía animada para el mensaje de auspicio */
     @keyframes brilloTextoAuspicio {
       0% { background-position: 0% 50%; transform: scale(1); }
       50% { background-position: 100% 50%; transform: scale(1.025); }
@@ -100,16 +112,17 @@
     .btn { background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; font-size: 13px; }
     .btn-wa { background: #16a34a; }
     .btn-sec { background: #262626; border: 1px solid #444; }
-    input { background: #202020; border: 1px solid #333; color: #fff; padding: 9px 11px; border-radius: 8px; font-size: 13px; width: 100%; margin-bottom: 8px; }
 
+    /* Comentarios en la presentación del espectáculo */
     .comentarios-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid #2a2a2a; }
     .comentario-item { background: #1d1d1d; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; font-size: 13px; }
     .com-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .com-form input { margin-bottom: 0; }
+    .com-form input { background: #202020; border: 1px solid #333; color: #fff; padding: 9px 11px; border-radius: 8px; font-size: 13px; }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.84); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-    .modal-card { background: #181818; border: 1px solid #383838; border-radius: 14px; max-width: 440px; width: 100%; padding: 22px; text-align: center; max-height: 90vh; overflow-y: auto; }
-    .modal-card img.ausp-big { max-height: 85px; max-width: 190px; background: #fff; padding: 8px; border-radius: 10px; margin-bottom: 12px; }
+    /* Modal Auspiciante */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-card { background: #181818; border: 1px solid #383838; border-radius: 14px; max-width: 400px; width: 100%; padding: 22px; text-align: center; }
+    .modal-card img { max-height: 85px; max-width: 190px; background: #fff; padding: 8px; border-radius: 10px; margin-bottom: 12px; }
     .modal-links { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
   </style>
 </head>
@@ -123,6 +136,7 @@
     </div>
   </section>
 
+  <!-- SECCIÓN AUSPICIANTES DEBAJO DE LA PORTADA PRINCIPAL -->
   <section class="auspiciantes-strip">
     <div id="contenedorLogosAuspiciantes" class="auspiciantes-logos"></div>
     <div>
@@ -144,42 +158,18 @@
     <div id="listaEquipo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;"></div>
   </main>
 
+  <!-- MODAL DATOS DEL AUSPICIANTES AL HACER CLIC EN SU LOGO -->
   <div id="modalAusp" class="modal-bg" onclick="if(event.target===this) cerrarModalAusp()">
     <div class="modal-card">
-      <img id="modalAuspLogo" class="ausp-big" src="" alt="Logo auspiciante" />
+      <img id="modalAuspLogo" src="" alt="Logo auspiciante" />
       <h3 id="modalAuspNombre" style="margin:0;color:#fbbf24;"></h3>
       <div id="modalAuspLinks" class="modal-links"></div>
       <button class="btn btn-sec" style="margin-top:14px;width:100%;" onclick="cerrarModalAusp()">Cerrar</button>
     </div>
   </div>
 
-  <div id="modalReserva" class="modal-bg" onclick="if(event.target===this) cerrarModalReserva()">
-    <div class="modal-card" style="text-align:left;">
-      <h3 id="resTituloObra" style="margin-top:0;color:#fbbf24;">Reservar Entradas</h3>
-      <div id="pasoFormReserva">
-        <input type="hidden" id="resEventoId" />
-        <label style="font-size:12px;color:#bbb;">Tu nombre y apellido *</label>
-        <input id="resNombre" oninput="actualizarCamposAsistentes()" />
-        <label style="font-size:12px;color:#bbb;">Tu WhatsApp *</label>
-        <input id="resTelefono" placeholder="Ej: 3487..." />
-        <label style="font-size:12px;color:#bbb;">Cantidad de entradas *</label>
-        <input id="resCantidad" type="number" min="1" max="10" value="1" oninput="actualizarCamposAsistentes()" />
-        <div id="contenedorAsistentes"></div>
-        <button class="btn" style="width:100%;margin-top:8px;" onclick="confirmarReserva()">Confirmar Reserva y Generar QR</button>
-      </div>
-      <div id="pasoQrReserva" style="display:none;text-align:center;">
-        <h4 style="color:#4ade80;margin:6px 0;">¡Reserva Registrada!</h4>
-        <div id="codigoGeneradoTxt" style="font-size:20px;font-weight:900;color:#fbbf24;margin-bottom:10px;"></div>
-        <div id="qrBox" style="background:#fff;padding:12px;border-radius:10px;display:inline-block;"></div>
-        <p id="infoAliasMp" style="font-size:13px;color:#ddd;margin-top:10px;"></p>
-        <div id="botonesPostReserva" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
-      </div>
-      <button class="btn btn-sec" style="margin-top:12px;width:100%;" onclick="cerrarModalReserva()">Cerrar</button>
-    </div>
-  </div>
-
   <script>
-    let datosPublicos = { eventos: [], perfil: {}, integrantes: [], archivo: [], auspiciantes: [], comentarios: [], adminWa: '', mpAlias: '' };
+    let datosPublicos = { eventos: [], perfil: {}, integrantes: [], archivo: [], auspiciantes: [], comentarios: [], adminWa: '' };
 
     async function cargarWeb() {
       const res = await fetch('/api/publico');
@@ -192,13 +182,16 @@
 
     function renderPortadaYAuspiciantes() {
       const p = datosPublicos.perfil || {};
-      if (p.portada) document.getElementById('heroPortada').style.backgroundImage = `url('${p.portada}')`;
+      if (p.portada) {
+        document.getElementById('heroPortada').style.backgroundImage = `url('${p.portada}')`;
+      }
       if (p.logo) {
         const img = document.getElementById('imgLogoManijas');
         img.src = p.logo;
         img.style.display = 'inline-block';
       }
 
+      // Solo se visualiza el logo de cada auspiciante
       const ausps = datosPublicos.auspiciantes || [];
       document.getElementById('contenedorLogosAuspiciantes').innerHTML = ausps.map(a => `
         <button class="ausp-logo-btn" title="${a.nombre}" onclick="abrirModalAusp('${a.id}')">
@@ -206,6 +199,7 @@
         </button>
       `).join('');
 
+      // Mensaje animado editable + link a WhatsApp de Manijas
       const msg = p.mensajeAuspicio || 'Si querés sumarte a apoyar nuestros proyectos auspiciándolos, contactate acá';
       const linkEl = document.getElementById('linkAuspiciarManijas');
       linkEl.textContent = msg;
@@ -223,7 +217,9 @@
 
       const waNum = String(a.whatsapp || '').replace(/\D/g, '');
       let botones = '';
-      if (waNum) botones += `<a class="btn btn-wa" href="https://wa.me/${waNum}" target="_blank">💬 Contactar por WhatsApp</a>`;
+      if (waNum) {
+        botones += `<a class="btn btn-wa" href="https://wa.me/${waNum}" target="_blank">💬 Contactar por WhatsApp</a>`;
+      }
       if (a.web) {
         const urlWeb = a.web.startsWith('http') ? a.web : 'https://' + a.web;
         botones += `<a class="btn btn-sec" href="${urlWeb}" target="_blank">🌐 Visitar Página Web</a>`;
@@ -236,7 +232,9 @@
       document.getElementById('modalAusp').style.display = 'flex';
     }
 
-    function cerrarModalAusp() { document.getElementById('modalAusp').style.display = 'none'; }
+    function cerrarModalAusp() {
+      document.getElementById('modalAusp').style.display = 'none';
+    }
 
     function bloqueComentariosHTML(obraId) {
       const coms = (datosPublicos.comentarios || []).filter(c => c.obraId === obraId);
@@ -282,6 +280,8 @@
       const evs = datosPublicos.eventos || [];
       document.getElementById('listaCartelera').innerHTML = evs.map(ev => {
         const agotadas = Number(ev.vendidas || 0) >= Number(ev.cupo || 0);
+        const waLimpio = String(datosPublicos.adminWa || '').replace(/\D/g, '');
+        const msgRes = encodeURIComponent(`Hola Manijas! Quiero reservar entradas para "${ev.titulo}" del ${ev.fecha}.`);
         return `
           <div class="card-obra">
             <div class="obra-top">
@@ -294,7 +294,7 @@
                 <p style="font-size:15px;font-weight:700;color:#4ade80;">Entrada: $${Number(ev.precio || 0).toLocaleString('es-AR')}</p>
                 ${agotadas
                   ? '<span class="btn" style="background:#555;cursor:default;">ENTRADAS AGOTADAS</span>'
-                  : `<button class="btn" onclick="abrirModalReserva('${ev.id}')">🎟️ Reservar / Comprar Entrada</button>`
+                  : (waLimpio ? `<a class="btn btn-wa" href="https://wa.me/${waLimpio}?text=${msgRes}" target="_blank">🎟️ Reservar Entradas</a>` : '')
                 }
               </div>
             </div>
@@ -302,68 +302,6 @@
           </div>
         `;
       }).join('') || '<p style="color:#888;">Próximamente nuevas funciones en cartelera.</p>';
-    }
-
-    function abrirModalReserva(eventoId) {
-      const ev = (datosPublicos.eventos || []).find(x => x.id === eventoId);
-      if (!ev) return;
-      document.getElementById('resEventoId').value = ev.id;
-      document.getElementById('resTituloObra').textContent = `Entradas: ${ev.titulo}`;
-      document.getElementById('pasoFormReserva').style.display = 'block';
-      document.getElementById('pasoQrReserva').style.display = 'none';
-      document.getElementById('resCantidad').value = 1;
-      actualizarCamposAsistentes();
-      document.getElementById('modalReserva').style.display = 'flex';
-    }
-
-    function cerrarModalReserva() { document.getElementById('modalReserva').style.display = 'none'; }
-
-    function actualizarCamposAsistentes() {
-      const cant = Math.max(1, Math.min(10, Number(document.getElementById('resCantidad').value || 1)));
-      const titular = document.getElementById('resNombre').value;
-      let html = '';
-      for (let i = 1; i <= cant; i++) {
-        html += `<label style="font-size:11px;color:#aaa;">Nombre completo asistente ${i}</label>
-                 <input class="asistente-input" value="${i === 1 ? titular : ''}" placeholder="Nombre y apellido" />`;
-      }
-      document.getElementById('contenedorAsistentes').innerHTML = html;
-    }
-
-    async function confirmarReserva() {
-      const eventoId = document.getElementById('resEventoId').value;
-      const nombre = document.getElementById('resNombre').value.trim();
-      const telefono = document.getElementById('resTelefono').value.trim();
-      const cantidad = Number(document.getElementById('resCantidad').value || 1);
-      const asistentes = Array.from(document.querySelectorAll('.asistente-input')).map(el => el.value.trim() || nombre);
-
-      if (!nombre || !telefono) return alert('Completá tu nombre y WhatsApp.');
-
-      const res = await fetch('/api/reservar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ eventoId, nombre, telefono, cantidad, asistentes })
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error || 'Error al reservar');
-
-      const r = data.reserva;
-      document.getElementById('pasoFormReserva').style.display = 'none';
-      document.getElementById('pasoQrReserva').style.display = 'block';
-      document.getElementById('codigoGeneradoTxt').textContent = r.codigo;
-      document.getElementById('qrBox').innerHTML = '';
-      new QRCode(document.getElementById('qrBox'), { text: r.codigo, width: 170, height: 170 });
-
-      document.getElementById('infoAliasMp').textContent = datosPublicos.mpAlias
-        ? `Total: $${Number(r.total).toLocaleString('es-AR')} · Alias MP: ${datosPublicos.mpAlias}`
-        : `Total a abonar: $${Number(r.total).toLocaleString('es-AR')}`;
-
-      const waAdmin = String(data.adminWa || datosPublicos.adminWa || '').replace(/\D/g, '');
-      const textoWa = encodeURIComponent(`Hola Manijas! Reservé ${r.cantidad} entrada(s) para "${r.eventoTitulo}" (${r.eventoFecha}). Código: ${r.codigo} · Titular: ${r.nombre}`);
-      let btns = '';
-      if (data.initPoint) btns += `<a class="btn" href="${data.initPoint}" target="_blank">💳 Pagar con Mercado Pago</a>`;
-      if (waAdmin) btns += `<a class="btn btn-wa" href="https://wa.me/${waAdmin}?text=${textoWa}" target="_blank">📲 Enviar comprobante por WhatsApp</a>`;
-      document.getElementById('botonesPostReserva').innerHTML = btns;
-      cargarWeb();
     }
 
     function renderProducidos() {
