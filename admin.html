@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administración · Manijas Producciones</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0d0d0d; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; }
+    header { background: #141414; padding: 14px 22px; border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 1120px; margin: 22px auto; padding: 0 16px 60px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn { background: #1c1c1c; color: #ccc; border: 1px solid #333; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .tab-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .box { background: #161616; border: 1px solid #292929; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .alerta-vencida { background: #451a03; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    input, textarea, select { width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 14px; }
+    label { font-size: 12px; color: #bbb; font-weight: 600; }
+    .btn { background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-green { background: #16a34a; }
+    .btn-amber { background: #d97706; }
+    .btn-sec { background: #262626; border: 1px solid #444; }
+    .card-item { background: #1d1d1d; border: 1px solid #2e2e2e; border-radius: 10px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #1c1c1c; border: 1px solid #303030; border-radius: 10px; padding: 14px; }
+    .kpi small { color: #aaa; display: block; font-size: 12px; }
+    .kpi strong { font-size: 20px; color: #fbbf24; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #292929; text-align: left; }
+    th { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong style="color:#fbbf24;">MANIJAS · ADMINISTRACIÓN</strong>
+    <a href="/" style="color:#ccc;text-decoration:none;font-size:13px;">← Volver a la web pública</a>
+  </header>
+
+  <main>
+    <div id="loginBox" class="box" style="max-width:400px;margin:70px auto;">
+      <h2 style="margin-top:0;">Acceso Producción</h2>
+      <input id="passInput" type="password" placeholder="Contraseña de administrador" />
+      <button class="btn" style="width:100%;" onclick="ingresar()">Entrar</button>
+      <div id="loginErr" style="color:#f87171;font-size:13px;margin-top:10px;"></div>
+    </div>
+
+    <div id="panelAdmin" style="display:none;">
+      <div id="contenedorAlertasVencidas"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="verTab('tabFunciones', this)">Funciones y Cupos</button>
+        <button class="tab-btn" onclick="verTab('tabReservas', this)">Reservas y Entradas</button>
+        <button class="tab-btn" onclick="verTab('tabRendicion', this)">Rendición y Reparto</button>
+        <button class="tab-btn" onclick="verTab('tabAuspiciantes', this)">Auspiciantes</button>
+        <button class="tab-btn" onclick="verTab('tabProducidos', this)">Espectáculos Producidos</button>
+        <button class="tab-btn" onclick="verTab('tabIntegrantes', this)">Integrantes</button>
+        <button class="tab-btn" onclick="verTab('tabIdentidad', this)">Identidad y Config</button>
+      </div>
+
+      <div id="tabFunciones" class="tab-content">
+        <div class="box">
+          <h3 id="tituloFormFuncion" style="margin-top:0;">Nueva Función en Cartelera</h3>
+          <input type="hidden" id="evEditId" />
+          <div class="grid-2">
+            <div><label>Título de la obra *</label><input id="evTitulo" /></div>
+            <div><label>Compañía / Grupo</label><input id="evGrupo" value="Manijas Producciones" /></div>
+            <div><label>Dirección</label><input id="evDirector" /></div>
+            <div><label>Fecha *</label><input id="evFecha" type="date" /></div>
+            <div><label>Hora *</label><input id="evHora" type="time" /></div>
+            <div><label>Sala / Teatro *</label><input id="evSala" /></div>
+            <div><label>Dirección de la sala</label><input id="evDireccion" /></div>
+            <div><label>Ciudad</label><input id="evCiudad" value="Zárate" /></div>
+            <div><label>Link Google Maps</label><input id="evMaps" /></div>
+            <div><label>Precio entrada ($) *</label><input id="evPrecio" type="number" /></div>
+            <div><label>Cupo total *</label><input id="evCupo" type="number" /></div>
+            <div><label>Afiche / Imagen (subir archivo)</label><input id="evAficheFile" type="file" accept="image/*" /></div>
+          </div>
+          <label>Sinopsis</label>
+          <textarea id="evSinopsis" rows="3"></textarea>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="guardarFuncion()">Guardar Función</button>
+            <button id="btnCancelarEditEv" class="btn btn-sec" style="display:none;" onclick="limpiarFormFuncion()">Cancelar edición</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Funciones Activas</h3>
+          <div id="listaFunciones"></div>
+        </div>
+      </div>
+
+      <div id="tabReservas" class="tab-content" style="display:none;">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">Reservas y Entradas Vendidas</h3>
+            <a href="/puerta" target="_blank" class="btn btn-sec" style="text-decoration:none;">🎟️ Abrir Pantalla Control de Puerta</a>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Código</th><th>Función</th><th>Titular / Asistentes</th><th>Cant.</th><th>Total</th><th>Pago</th><th>Ingreso</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="tablaReservas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabRendicion" class="tab-content" style="display:none;">
+        <div class="box">
+          <h3 style="margin-top:0;">Rendición de Bordereaux y Reparto (70% Elenco / 30% Sala)</h3>
+          <label>Filtrar por función:</label>
+          <select id="filtroRendicion" onchange="renderRendicion()"></select>
+          <div id="kpisRendicion" class="kpi-grid"></div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <h4 style="margin-top:0;">Registrar Venta en Puerta</h4>
+            <label>Función</label><select id="vpEvento"></select>
+            <label>Cantidad de entradas</label><input id="vpCant" type="number" min="1" value="1" />
+            <label>Precio unitario ($ - dejar vacío para usar precio de función)</label><input id="vpPrecio" type="number" />
+            <label>Nota</label><input id="vpNota" value="Venta en puerta" />
+            <button class="btn btn-green" onclick="agregarVentaPuerta()">Registrar Venta Puerta</button>
+          </div>
+          <div class="box">
+            <h4 style="margin-top:0;">Registrar Gasto / Deducción</h4>
+            <label>Función asociada</label><select id="gstEvento"></select>
+            <label>Tipo de gasto</label>
+            <select id="gstTipo">
+              <option value="general">Gasto General / Producción</option>
+              <option value="institucional">Gasto Institucional (ARGENTORES / AADET / Municipalidad / SADAIC)</option>
+            </select>
+            <label>Entidad / Comprobante</label><input id="gstEntidad" placeholder="Ej: Argentores, Municipalidad, Imprenta..." />
+            <label>Concepto</label><input id="gstConcepto" />
+            <label>Monto ($)</label><input id="gstMonto" type="number" />
+            <button class="btn" onclick="agregarGasto()">Registrar Gasto</button>
+          </div>
+        </div>
+        <div class="box">
+          <h4 style="margin-top:0;">Detalle de Ventas en Puerta y Gastos</h4>
+          <div id="detalleMovimientos"></div>
+        </div>
+      </div>
+
+      <div id="tabAuspiciantes" class="tab-content" style="display:none;">
+        <div class="box">
+          <h3 id="tituloFormAusp" style="margin-top:0;">Cargar Nuevo Auspiciante</h3>
+          <input type="hidden" id="ausEditId" />
+          <div class="grid-2">
+            <div><label>Nombre de la empresa / comercio *</label><input id="ausNombre" placeholder="Ej: Café Literario Zárate" /></div>
+            <div><label>Logo de la empresa (archivo imagen) *</label><input id="ausLogoFile" type="file" accept="image/*" /></div>
+            <div><label>WhatsApp de contacto (con código país, ej: 5493487...)</label><input id="ausWa" placeholder="5493487000000" /></div>
+            <div><label>Link a página web</label><input id="ausWeb" placeholder="https://..." /></div>
+            <div><label>Link a Instagram</label><input id="ausIg" placeholder="https://instagram.com/..." /></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="btn" onclick="guardarAuspiciante()">Guardar Auspiciante</button>
+            <button id="btnCancelarEditAus" class="btn btn-sec" style="display:none;" onclick="limpiarFormAusp()">Cancelar edición</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Auspiciantes Cargados (se muestran debajo de la portada)</h3>
+          <div id="listaAuspiciantes"></div>
+        </div>
+      </div>
+
+      <div id="tabProducidos" class="tab-content" style="display:none;">
+        <div class="box">
+          <h3 style="margin-top:0;">Agregar Espectáculo Producido (Archivo Histórico)</h3>
+          <div class="grid-3">
+            <div><label>Título *</label><input id="arcTitulo" /></div>
+            <div><label>Año</label><input id="arcAnio" placeholder="2026" /></div>
+            <div><label>Dirección</label><input id="arcDirector" /></div>
+          </div>
+          <label>Sinopsis / Ficha</label><textarea id="arcSinopsis" rows="3"></textarea>
+          <label>Fotos de la obra (podés seleccionar varias)</label><input id="arcFotosFile" type="file" accept="image/*" multiple />
+          <label>Link de video (YouTube)</label><input id="arcVideo" />
+          <button class="btn" onclick="guardarArchivo()">Agregar a Espectáculos Producidos</button>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Espectáculos Producidos y Comentarios del Público</h3>
+          <div id="listaArchivo"></div>
+        </div>
+      </div>
+
+      <div id="tabIntegrantes" class="tab-content" style="display:none;">
+        <div class="box">
+          <h3 id="tituloFormInt" style="margin-top:0;">Cargar Integrante</h3>
+          <input type="hidden" id="intEditId" />
+          <div class="grid-2">
+            <div><label>Nombre completo *</label><input id="intNombre" /></div>
+            <div><label>Rol en la compañía *</label><input id="intRol" /></div>
+            <div><label>Títulos / Formación</label><input id="intTitulos" /></div>
+            <div><label>Foto de perfil</label><input id="intFotoFile" type="file" accept="image/*" /></div>
+          </div>
+          <label>Biografía / CV breve</label><textarea id="intCv" rows="3"></textarea>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="guardarIntegrante()">Guardar Integrante</button>
+            <button id="btnCancelarEditInt" class="btn btn-sec" style="display:none;" onclick="limpiarFormInt()">Cancelar edición</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Integrantes del Equipo</h3>
+          <div id="listaIntegrantes"></div>
+        </div>
+      </div>
+
+      <div id="tabIdentidad" class="tab-content" style="display:none;">
+        <div class="box">
+          <h3 style="margin-top:0;">Identidad de Manijas y Mensaje de Auspiciantes</h3>
+          <div class="grid-2">
+            <div><label>Logo de Manijas Producciones</label><input id="cfgLogoFile" type="file" accept="image/*" /></div>
+            <div><label>Imagen de Portada Principal</label><input id="cfgPortadaFile" type="file" accept="image/*" /></div>
+            <div><label>WhatsApp oficial de Manijas (para reservas y auspiciantes)</label><input id="cfgAdminWa" placeholder="5493487000000" /></div>
+            <div><label>Alias / CVU Mercado Pago</label><input id="cfgMpAlias" /></div>
+          </div>
+          <label>Texto animado de convocatoria a auspiciantes (editable):</label>
+          <input id="cfgMensajeAuspicio" placeholder="Si querés sumarte a apoyar nuestros proyectos auspiciándolos, contactate acá" />
+          <label>Historia / Manifiesto de la compañía</label>
+          <textarea id="cfgHistoria" rows="4"></textarea>
+          <button class="btn" onclick="guardarIdentidad()">Guardar Identidad y Configuración</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let adminPass = sessionStorage.getItem('manijas_admin_pass') || '';
+    let state = { eventos: [], reservas: [], mpAlias: '', adminWa: '', perfil: {}, integrantes: [], archivo: [], ventasPuerta: [], gastos: [], auspiciantes: [], comentarios: [] };
+
+    async function api(action, payload = {}) {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+        body: JSON.stringify({ action, payload })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function ingresar() {
+      adminPass = document.getElementById('passInput').value.trim();
+      try {
+        await cargarTodo();
+        sessionStorage.setItem('manijas_admin_pass', adminPass);
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('panelAdmin').style.display = 'block';
+      } catch (e) {
+        document.getElementById('loginErr').textContent = e.message;
+      }
+    }
+
+    function verTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).style.display = 'block';
+      btn.classList.add('active');
+    }
+
+    async function cargarTodo() {
+      const data = await api('getData');
+      state = data;
+      verificarFuncionesVencidas();
+      renderFunciones();
+      renderReservas();
+      cargarSelectsRendicion();
+      renderRendicion();
+      renderAuspiciantes();
+      renderArchivo();
+      renderIntegrantes();
+      cargarFormIdentidad();
+    }
+
+    function verificarFuncionesVencidas() {
+      const hoy = new Date().toISOString().slice(0, 10);
+      const vencidas = (state.eventos || []).filter(e => e.fecha && e.fecha < hoy && !e.avisoVencidaIgnorado);
+      const box = document.getElementById('contenedorAlertasVencidas');
+      if (!vencidas.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = vencidas.map(ev => `
+        <div class="alerta-vencida">
+          <div>
+            <strong style="color:#fde68a;font-size:15px;">📅 La fecha de función ya pasó: "${ev.titulo}" (${ev.fecha})</strong><br/>
+            <span style="font-size:13px;color:#fef3c7;">¿Querés pasar esta obra directamente a la sección <strong>Espectáculos Producidos</strong>?</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-green" onclick="pasarAProducidos('${ev.id}')">Sí, pasar a Espectáculos Producidos</button>
+            <button class="btn btn-sec" onclick="ignorarVencida('${ev.id}')">Mantener en cartelera</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function pasarAProducidos(id) {
+      await api('pasarAProducidos', { id });
+      await cargarTodo();
+      alert('La obra fue trasladada a Espectáculos Producidos.');
+    }
+
+    async function ignorarVencida(id) {
+      await api('ignorarVencida', { id });
+      await cargarTodo();
+    }
+
+    function renderFunciones() {
+      const cont = document.getElementById('listaFunciones');
+      cont.innerHTML = (state.eventos || []).map(ev => {
+        const coms = (state.comentarios || []).filter(c => c.obraId === ev.id);
+        return `
+          <div class="card-item">
+            <div>
+              <strong style="color:#fbbf24;">${ev.titulo}</strong> · ${ev.fecha} ${ev.hora}hs (${ev.sala || ev.lugar})<br/>
+              <span style="font-size:12px;color:#bbb;">Precio: $${ev.precio} · Vendidas: ${ev.vendidas || 0}/${ev.cupo} · Comentarios: ${coms.length}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-amber" onclick="pasarAProducidos('${ev.id}')">Pasar a Producidos</button>
+              <button class="btn btn-sec" onclick="editarFuncion('${ev.id}')">Editar</button>
+              <button class="btn" onclick="borrarFuncion('${ev.id}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:#888;">No hay funciones cargadas.</p>';
+    }
+
+    async function guardarFuncion() {
+      const id = document.getElementById('evEditId').value;
+      const file = document.getElementById('evAficheFile').files[0];
+      const payload = {
+        id,
+        titulo: document.getElementById('evTitulo').value,
+        grupo: document.getElementById('evGrupo').value,
+        director: document.getElementById('evDirector').value,
+        fecha: document.getElementById('evFecha').value,
+        hora: document.getElementById('evHora').value,
+        sala: document.getElementById('evSala').value,
+        direccion: document.getElementById('evDireccion').value,
+        ciudad: document.getElementById('evCiudad').value,
+        mapsUrl: document.getElementById('evMaps').value,
+        precio: document.getElementById('evPrecio').value,
+        cupo: document.getElementById('evCupo').value,
+        sinopsis: document.getElementById('evSinopsis').value
+      };
+      if (file) payload.afiche = await fileToBase64(file);
+      await api(id ? 'updateEvento' : 'createEvento', payload);
+      limpiarFormFuncion();
+      await cargarTodo();
+    }
+
+    function editarFuncion(id) {
+      const ev = state.eventos.find(e => e.id === id);
+      if (!ev) return;
+      document.getElementById('evEditId').value = ev.id;
+      document.getElementById('tituloFormFuncion').textContent = 'Editando Función: ' + ev.titulo;
+      document.getElementById('evTitulo').value = ev.titulo || '';
+      document.getElementById('evGrupo').value = ev.grupo || '';
+      document.getElementById('evDirector').value = ev.director || '';
+      document.getElementById('evFecha').value = ev.fecha || '';
+      document.getElementById('evHora').value = ev.hora || '';
+      document.getElementById('evSala').value = ev.sala || ev.lugar || '';
+      document.getElementById('evDireccion').value = ev.direccion || '';
+      document.getElementById('evCiudad').value = ev.ciudad || '';
+      document.getElementById('evMaps').value = ev.mapsUrl || '';
+      document.getElementById('evPrecio').value = ev.precio || '';
+      document.getElementById('evCupo').value = ev.cupo || '';
+      document.getElementById('evSinopsis').value = ev.sinopsis || '';
+      document.getElementById('btnCancelarEditEv').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limpiarFormFuncion() {
+      document.getElementById('evEditId').value = '';
+      document.getElementById('tituloFormFuncion').textContent = 'Nueva Función en Cartelera';
+      ['evTitulo', 'evDirector', 'evFecha', 'evHora', 'evSala', 'evDireccion', 'evMaps', 'evPrecio', 'evCupo', 'evSinopsis'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('evAficheFile').value = '';
+      document.getElementById('btnCancelarEditEv').style.display = 'none';
+    }
+
+    async function borrarFuncion(id) {
+      if (!confirm('¿Eliminar esta función?')) return;
+      await api('deleteEvento', { id });
+      await cargarTodo();
+    }
+
+    function renderReservas() {
+      document.getElementById('tablaReservas').innerHTML = (state.reservas || []).map(r => `
+        <tr>
+          <td><strong style="color:#fbbf24;">${r.codigo}</strong></td>
+          <td>${r.eventoTitulo} (${r.eventoFecha})</td>
+          <td><strong>${r.nombre}</strong><br/><small style="color:#aaa;">${(r.asistentes || []).join(', ')}</small></td>
+          <td>${r.cantidad}</td>
+          <td>$${Number(r.total || 0).toLocaleString('es-AR')}</td>
+          <td>${r.estadoPago === 'pagado' ? '<span style="color:#4ade80;font-weight:700;">PAGA</span>' : '<span style="color:#fbbf24;">Pendiente</span>'}</td>
+          <td>${r.ingresado ? '✔ ' + r.horaIngreso : 'No'}</td>
+          <td>
+            ${r.estadoPago !== 'pagado' ? `<button class="btn btn-green" style="padding:5px 8px;font-size:11px;" onclick="marcarPagado('${r.codigo}')">Marcar Paga</button>` : ''}
+            <button class="btn" style="padding:5px 8px;font-size:11px;" onclick="borrarReserva('${r.codigo}')">Borrar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function marcarPagado(codigo) {
+      await api('marcarPagado', { codigo });
+      await cargarTodo();
+    }
+
+    async function borrarReserva(codigo) {
+      if (!confirm('¿Eliminar reserva?')) return;
+      await api('deleteReserva', { codigo });
+      await cargarTodo();
+    }
+
+    function cargarSelectsRendicion() {
+      const opts = (state.eventos || []).map(e => `<option value="${e.id}">${e.titulo} (${e.fecha})</option>`).join('');
+      document.getElementById('filtroRendicion').innerHTML = '<option value="todas">Todas las funciones</option>' + opts;
+      document.getElementById('vpEvento').innerHTML = opts;
+      document.getElementById('gstEvento').innerHTML = '<option value="general">General / Compañía</option>' + opts;
+    }
+
+    function renderRendicion() {
+      const evId = document.getElementById('filtroRendicion').value || 'todas';
+      const resFiltradas = (state.reservas || []).filter(r => r.estadoPago === 'pagado' && (evId === 'todas' || r.eventoId === evId));
+      const vpFiltradas = (state.ventasPuerta || []).filter(v => evId === 'todas' || v.eventoId === evId);
+      const gstFiltrados = (state.gastos || []).filter(g => evId === 'todas' || g.eventoId === evId);
+
+      const totalWeb = resFiltradas.reduce((a, b) => a + Number(b.total || 0), 0);
+      const totalPuerta = vpFiltradas.reduce((a, b) => a + Number(b.total || 0), 0);
+      const recaudacionBruta = totalWeb + totalPuerta;
+      const totalGastos = gstFiltrados.reduce((a, b) => a + Number(b.monto || 0), 0);
+      const neto = recaudacionBruta - totalGastos;
+      const elenco70 = neto * 0.70;
+      const sala30 = neto * 0.30;
+
+      document.getElementById('kpisRendicion').innerHTML = `
+        <div class="kpi"><small>Recaudación Bruta</small><strong>$${recaudacionBruta.toLocaleString('es-AR')}</strong></div>
+        <div class="kpi"><small>Gastos y Deducciones</small><strong style="color:#f87171;">-$${totalGastos.toLocaleString('es-AR')}</strong></div>
+        <div class="kpi"><small>Neto a Repartir</small><strong style="color:#4ade80;">$${neto.toLocaleString('es-AR')}</strong></div>
+        <div class="kpi"><small>Elenco / Compañía (70%)</small><strong>$${elenco70.toLocaleString('es-AR')}</strong></div>
+        <div class="kpi"><small>Sala (30%)</small><strong>$${sala30.toLocaleString('es-AR')}</strong></div>
+      `;
+
+      document.getElementById('detalleMovimientos').innerHTML =
+        vpFiltradas.map(v => `<div class="card-item"><div><strong>[Venta Puerta]</strong> ${v.eventoTitulo} · ${v.cantidad} entr. · $${Number(v.total).toLocaleString('es-AR')} (${v.nota})</div><button class="btn" onclick="borrarVP('${v.id}')">Borrar</button></div>`).join('') +
+        gstFiltrados.map(g => `<div class="card-item"><div><strong>[Gasto ${g.tipoGasto}]</strong> ${g.eventoTitulo} · ${g.entidad} - ${g.concepto}: -$${Number(g.monto).toLocaleString('es-AR')}</div><button class="btn" onclick="borrarGasto('${g.id}')">Borrar</button></div>`).join('');
+    }
+
+    async function agregarVentaPuerta() {
+      await api('addVentaPuerta', {
+        eventoId: document.getElementById('vpEvento').value,
+        cantidad: document.getElementById('vpCant').value,
+        precioUnitario: document.getElementById('vpPrecio').value,
+        nota: document.getElementById('vpNota').value
+      });
+      await cargarTodo();
+    }
+
+    async function borrarVP(id) {
+      await api('deleteVentaPuerta', { id });
+      await cargarTodo();
+    }
+
+    async function agregarGasto() {
+      const sel = document.getElementById('gstEvento');
+      await api('addGasto', {
+        eventoId: sel.value,
+        eventoTitulo: sel.options[sel.selectedIndex]?.text || 'General',
+        tipoGasto: document.getElementById('gstTipo').value,
+        entidad: document.getElementById('gstEntidad').value,
+        concepto: document.getElementById('gstConcepto').value,
+        monto: document.getElementById('gstMonto').value
+      });
+      await cargarTodo();
+    }
+
+    async function borrarGasto(id) {
+      await api('deleteGasto', { id });
+      await cargarTodo();
+    }
+
+    function renderAuspiciantes() {
+      document.getElementById('listaAuspiciantes').innerHTML = (state.auspiciantes || []).map(a => `
+        <div class="card-item">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${a.logo ? `<img src="${a.logo}" style="width:52px;height:52px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;" />` : ''}
+            <div>
+              <strong style="color:#fbbf24;">${a.nombre}</strong><br/>
+              <span style="font-size:12px;color:#bbb;">WhatsApp: ${a.whatsapp || '-'} · Web: ${a.web || '-'} · IG: ${a.instagram || '-'}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sec" onclick="editarAuspiciante('${a.id}')">Editar</button>
+            <button class="btn" onclick="borrarAuspiciante('${a.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#888;">Todavía no hay auspiciantes cargados.</p>';
+    }
+
+    async function guardarAuspiciante() {
+      const id = document.getElementById('ausEditId').value;
+      const nombre = document.getElementById('ausNombre').value.trim();
+      const file = document.getElementById('ausLogoFile').files[0];
+      if (!nombre) return alert('Ingresá el nombre de la empresa auspiciante.');
+      if (!id && !file) return alert('Subí el logo de la empresa.');
+
+      const payload = {
+        id,
+        nombre,
+        whatsapp: document.getElementById('ausWa').value.trim(),
+        web: document.getElementById('ausWeb').value.trim(),
+        instagram: document.getElementById('ausIg').value.trim()
+      };
+      if (file) payload.logo = await fileToBase64(file);
+
+      await api(id ? 'updateAuspiciante' : 'addAuspiciante', payload);
+      limpiarFormAusp();
+      await cargarTodo();
+    }
+
+    function editarAuspiciante(id) {
+      const a = (state.auspiciantes || []).find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('ausEditId').value = a.id;
+      document.getElementById('tituloFormAusp').textContent = 'Editando Auspiciante: ' + a.nombre;
+      document.getElementById('ausNombre').value = a.nombre || '';
+      document.getElementById('ausWa').value = a.whatsapp || '';
+      document.getElementById('ausWeb').value = a.web || '';
+      document.getElementById('ausIg').value = a.instagram || '';
+      document.getElementById('btnCancelarEditAus').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limpiarFormAusp() {
+      document.getElementById('ausEditId').value = '';
+      document.getElementById('tituloFormAusp').textContent = 'Cargar Nuevo Auspiciante';
+      ['ausNombre', 'ausWa', 'ausWeb', 'ausIg'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ausLogoFile').value = '';
+      document.getElementById('btnCancelarEditAus').style.display = 'none';
+    }
+
+    async function borrarAuspiciante(id) {
+      if (!confirm('¿Eliminar este auspiciante?')) return;
+      await api('deleteAuspiciante', { id });
+      await cargarTodo();
+    }
+
+    function renderArchivo() {
+      document.getElementById('listaArchivo').innerHTML = (state.archivo || []).map(o => {
+        const coms = (state.comentarios || []).filter(c => c.obraId === o.id);
+        return `
+          <div class="card-item" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><strong style="color:#fbbf24;">${o.titulo}</strong> (${o.anio || ''}) · Dir: ${o.director || '-'}</div>
+              <button class="btn" onclick="borrarArchivo('${o.id}')">Eliminar obra</button>
+            </div>
+            ${coms.length ? `
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid #333;">
+                <strong style="font-size:12px;color:#aaa;">Comentarios del público (${coms.length}):</strong>
+                ${coms.map(c => `<div style="font-size:12px;margin-top:4px;display:flex;justify-content:space-between;"><span>💬 <strong>${c.autor}:</strong> ${c.texto}</span><button class="btn btn-sec" style="padding:2px 6px;font-size:11px;" onclick="borrarComentario('${c.id}')">Borrar</button></div>`).join('')}
+              </div>` : ''}
+          </div>
+        `;
+      }).join('') || '<p style="color:#888;">No hay espectáculos producidos aún.</p>';
+    }
+
+    async function guardarArchivo() {
+      const files = Array.from(document.getElementById('arcFotosFile').files || []);
+      const fotos = await Promise.all(files.map(f => fileToBase64(f)));
+      await api('addArchivo', {
+        titulo: document.getElementById('arcTitulo').value,
+        anio: document.getElementById('arcAnio').value,
+        director: document.getElementById('arcDirector').value,
+        sinopsis: document.getElementById('arcSinopsis').value,
+        fotos,
+        video: document.getElementById('arcVideo').value
+      });
+      ['arcTitulo', 'arcAnio', 'arcDirector', 'arcSinopsis', 'arcVideo'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('arcFotosFile').value = '';
+      await cargarTodo();
+    }
+
+    async function borrarArchivo(id) {
+      if (!confirm('¿Eliminar del archivo histórico?')) return;
+      await api('deleteArchivo', { id });
+      await cargarTodo();
+    }
+
+    async function borrarComentario(id) {
+      await api('deleteComentario', { id });
+      await cargarTodo();
+    }
+
+    function renderIntegrantes() {
+      document.getElementById('listaIntegrantes').innerHTML = (state.integrantes || []).map(i => `
+        <div class="card-item">
+          <div><strong style="color:#fbbf24;">${i.nombre}</strong> · ${i.rol}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sec" onclick="editarIntegrante('${i.id}')">Editar</button>
+            <button class="btn" onclick="borrarIntegrante('${i.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function guardarIntegrante() {
+      const id = document.getElementById('intEditId').value;
+      const file = document.getElementById('intFotoFile').files[0];
+      const payload = {
+        id,
+        nombre: document.getElementById('intNombre').value,
+        rol: document.getElementById('intRol').value,
+        titulos: document.getElementById('intTitulos').value,
+        cv: document.getElementById('intCv').value
+      };
+      if (file) payload.foto = await fileToBase64(file);
+      await api(id ? 'updateIntegrante' : 'addIntegrante', payload);
+      limpiarFormInt();
+      await cargarTodo();
+    }
+
+    function editarIntegrante(id) {
+      const i = state.integrantes.find(x => x.id === id);
+      if (!i) return;
+      document.getElementById('intEditId').value = i.id;
+      document.getElementById('tituloFormInt').textContent = 'Editando Integrante: ' + i.nombre;
+      document.getElementById('intNombre').value = i.nombre || '';
+      document.getElementById('intRol').value = i.rol || '';
+      document.getElementById('intTitulos').value = i.titulos || '';
+      document.getElementById('intCv').value = i.cv || '';
+      document.getElementById('btnCancelarEditInt').style.display = 'inline-block';
+    }
+
+    function limpiarFormInt() {
+      document.getElementById('intEditId').value = '';
+      document.getElementById('tituloFormInt').textContent = 'Cargar Integrante';
+      ['intNombre', 'intRol', 'intTitulos', 'intCv'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('intFotoFile').value = '';
+      document.getElementById('btnCancelarEditInt').style.display = 'none';
+    }
+
+    async function borrarIntegrante(id) {
+      await api('deleteIntegrante', { id });
+      await cargarTodo();
+    }
+
+    function cargarFormIdentidad() {
+      document.getElementById('cfgAdminWa').value = state.adminWa || '';
+      document.getElementById('cfgMpAlias').value = state.mpAlias || '';
+      document.getElementById('cfgHistoria').value = state.perfil?.historia || '';
+      document.getElementById('cfgMensajeAuspicio').value =
+        state.perfil?.mensajeAuspicio || 'Si querés sumarte a apoyar nuestros proyectos auspiciándolos, contactate acá';
+    }
+
+    async function guardarIdentidad() {
+      const logoFile = document.getElementById('cfgLogoFile').files[0];
+      const portadaFile = document.getElementById('cfgPortadaFile').files[0];
+      const perfilPayload = {
+        historia: document.getElementById('cfgHistoria').value,
+        mensajeAuspicio: document.getElementById('cfgMensajeAuspicio').value.trim() || 'Si querés sumarte a apoyar nuestros proyectos auspiciándolos, contactate acá'
+      };
+      if (logoFile) perfilPayload.logo = await fileToBase64(logoFile);
+      if (portadaFile) perfilPayload.portada = await fileToBase64(portadaFile);
+
+      await Promise.all([
+        api('saveConfig', {
+          adminWa: document.getElementById('cfgAdminWa').value.trim(),
+          mpAlias: document.getElementById('cfgMpAlias').value.trim()
+        }),
+        api('savePerfil', perfilPayload)
+      ]);
+      alert('Identidad y configuración guardadas.');
+      await cargarTodo();
+    }
+
+    if (adminPass) {
+      document.getElementById('passInput').value = adminPass;
+      ingresar();
+    }
+  </script>
+</body>
+</html>
