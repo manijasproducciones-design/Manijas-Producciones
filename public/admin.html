@@ -60,6 +60,7 @@
         <button class="tab-btn" onclick="verTab('tabIdentidad', this)">Identidad y Config</button>
       </div>
 
+      <!-- TAB FUNCIONES -->
       <div id="tabFunciones" class="tab-content">
         <div class="box">
           <h3 id="tituloFormFuncion" style="margin-top:0;">Nueva Función en Cartelera</h3>
@@ -91,6 +92,7 @@
         </div>
       </div>
 
+      <!-- TAB RESERVAS -->
       <div id="tabReservas" class="tab-content" style="display:none;">
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -108,6 +110,7 @@
         </div>
       </div>
 
+      <!-- TAB RENDICIÓN -->
       <div id="tabRendicion" class="tab-content" style="display:none;">
         <div class="box">
           <h3 style="margin-top:0;">Rendición de Bordereaux y Reparto (70% Elenco / 30% Sala)</h3>
@@ -144,6 +147,7 @@
         </div>
       </div>
 
+      <!-- TAB AUSPICIANTES -->
       <div id="tabAuspiciantes" class="tab-content" style="display:none;">
         <div class="box">
           <h3 id="tituloFormAusp" style="margin-top:0;">Cargar Nuevo Auspiciante</h3>
@@ -166,6 +170,7 @@
         </div>
       </div>
 
+      <!-- TAB ESPECTÁCULOS PRODUCIDOS -->
       <div id="tabProducidos" class="tab-content" style="display:none;">
         <div class="box">
           <h3 style="margin-top:0;">Agregar Espectáculo Producido (Archivo Histórico)</h3>
@@ -185,6 +190,7 @@
         </div>
       </div>
 
+      <!-- TAB INTEGRANTES -->
       <div id="tabIntegrantes" class="tab-content" style="display:none;">
         <div class="box">
           <h3 id="tituloFormInt" style="margin-top:0;">Cargar Integrante</h3>
@@ -207,6 +213,7 @@
         </div>
       </div>
 
+      <!-- TAB IDENTIDAD Y CONFIG -->
       <div id="tabIdentidad" class="tab-content" style="display:none;">
         <div class="box">
           <h3 style="margin-top:0;">Identidad de Manijas y Mensaje de Auspiciantes</h3>
@@ -283,6 +290,7 @@
       cargarFormIdentidad();
     }
 
+    // --- CONSULTA AUTOMÁTICA DE FUNCIONES PASADAS ---
     function verificarFuncionesVencidas() {
       const hoy = new Date().toISOString().slice(0, 10);
       const vencidas = (state.eventos || []).filter(e => e.fecha && e.fecha < hoy && !e.avisoVencidaIgnorado);
@@ -316,6 +324,7 @@
       await cargarTodo();
     }
 
+    // --- FUNCIONES ---
     function renderFunciones() {
       const cont = document.getElementById('listaFunciones');
       cont.innerHTML = (state.eventos || []).map(ev => {
@@ -395,6 +404,7 @@
       await cargarTodo();
     }
 
+    // --- RESERVAS ---
     function renderReservas() {
       document.getElementById('tablaReservas').innerHTML = (state.reservas || []).map(r => `
         <tr>
@@ -424,6 +434,7 @@
       await cargarTodo();
     }
 
+    // --- RENDICIÓN ---
     function cargarSelectsRendicion() {
       const opts = (state.eventos || []).map(e => `<option value="${e.id}">${e.titulo} (${e.fecha})</option>`).join('');
       document.getElementById('filtroRendicion').innerHTML = '<option value="todas">Todas las funciones</option>' + opts;
@@ -491,6 +502,7 @@
       await cargarTodo();
     }
 
+    // --- AUSPICIANTES ---
     function renderAuspiciantes() {
       document.getElementById('listaAuspiciantes').innerHTML = (state.auspiciantes || []).map(a => `
         <div class="card-item">
@@ -557,6 +569,7 @@
       await cargarTodo();
     }
 
+    // --- ESPECTÁCULOS PRODUCIDOS ---
     function renderArchivo() {
       document.getElementById('listaArchivo').innerHTML = (state.archivo || []).map(o => {
         const coms = (state.comentarios || []).filter(c => c.obraId === o.id);
@@ -603,6 +616,7 @@
       await cargarTodo();
     }
 
+    // --- INTEGRANTES ---
     function renderIntegrantes() {
       document.getElementById('listaIntegrantes').innerHTML = (state.integrantes || []).map(i => `
         <div class="card-item">
@@ -656,6 +670,7 @@
       await cargarTodo();
     }
 
+    // --- IDENTIDAD Y CONFIG ---
     function cargarFormIdentidad() {
       document.getElementById('cfgAdminWa').value = state.adminWa || '';
       document.getElementById('cfgMpAlias').value = state.mpAlias || '';
