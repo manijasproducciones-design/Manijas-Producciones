@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alegreya:wght@400;700&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bitter:wght@400;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;700&family=Crimson+Text:wght@400;700&family=DM+Sans:wght@400;700&family=EB+Garamond:wght@400;700&family=Fira+Sans:wght@400;700&family=Inter:wght@400;700&family=Josefin+Sans:wght@400;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&family=Oswald:wght@500;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;700&family=Raleway:wght@400;700&family=Roboto:wght@400;700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@400;700&family=Spectral:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #0c0c0c; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; }
@@ -80,7 +81,7 @@
   <div id="loginBox" style="max-width:380px;margin:60px auto;padding:0 16px;">
     <div class="box">
       <h3 style="margin-top:0;">Acceso Producción</h3>
-      <input id="passInput" type="password" placeholder="Contraseña de administrador" />
+      <input id="passInput" type="password" placeholder="Contraseña de administrador" onkeydown="if(event.key==='Enter') ingresar()" />
       <button class="btn" style="width:100%;" onclick="ingresar()">Entrar</button>
       <div id="loginErr" style="color:#f87171;font-size:13px;margin-top:8px;"></div>
     </div>
@@ -228,9 +229,15 @@
       <!-- PESTAÑA 2: RESERVAS -->
       <div id="tab-reservas" class="panel">
         <div class="box">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <h3 style="margin:0;">Reservas y asistentes</h3>
-            <button class="btn btn-sec" onclick="cargarDatos()">Actualizar</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="filtroReservaEvento" style="margin:0;width:auto;min-width:210px;" onchange="filtrarReservasVista()">
+                <option value="todas">Todas las funciones</option>
+              </select>
+              <button class="btn btn-sec" onclick="cargarDatos()">Actualizar</button>
+              <button class="btn btn-green" onclick="exportarReservasExcel()">📥 Descargar Excel</button>
+            </div>
           </div>
           <div id="listaReservas"></div>
         </div>
@@ -403,6 +410,17 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="box no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;color:#fbbf24;">📚 Historial de rendiciones archivadas (eventos borrados o reiniciados a $0)</h3>
+              <span style="font-size:12px;color:#aaa;">Al borrar o reiniciar un evento, su rendición activa vuelve a $0 y queda guardada aquí.</span>
+            </div>
+            <button type="button" class="btn btn-sec" onclick="cargarHistorialRendiciones()">🔄 Actualizar historial</button>
+          </div>
+          <div id="historialRendicionesAdmin">Cargando historial...</div>
         </div>
       </div>
 
@@ -1047,8 +1065,14 @@
         headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
         body: JSON.stringify({ action, payload })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Error');
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch (_) {
+        throw new Error(rawText || 'Respuesta inválida del servidor');
+      }
+      if (!res.ok) throw new Error(data.error || 'Error en el servidor');
       return data;
     }
 
@@ -1084,6 +1108,7 @@
 
     async function ingresar() {
       adminPass = document.getElementById('passInput').value.trim();
+      document.getElementById('loginErr').textContent = '';
       try {
         await cargarDatos();
         sessionStorage.setItem('manijas_pass', adminPass);
@@ -1091,6 +1116,7 @@
         document.getElementById('appAdmin').style.display = 'block';
         listarSponsorsAdmin();
       } catch (e) {
+        sessionStorage.removeItem('manijas_pass');
         document.getElementById('loginErr').textContent = e.message;
       }
     }
@@ -1101,7 +1127,10 @@
       document.getElementById('tab-' + nombre).classList.add('active');
       btn.classList.add('active');
       if (nombre === 'vistaprevia') recargarPreviewPublica();
-      if (nombre === 'rendicion') renderRendicion();
+      if (nombre === 'rendicion') {
+        renderRendicion();
+        cargarHistorialRendiciones();
+      }
       if (nombre === 'auspiciantes') listarSponsorsAdmin();
     }
 
@@ -1112,6 +1141,105 @@
     function recargarPreviewPublica() {
       const iframe = document.getElementById('iframeWebPublica');
       iframe.src = '/?preview=' + Date.now();
+    }
+
+    function poblarFiltroReservas() {
+      const sel = document.getElementById('filtroReservaEvento');
+      if (!sel) return;
+      const prev = sel.value || 'todas';
+      sel.innerHTML = '<option value="todas">Todas las funciones (' + reservasAdminList.length + ')</option>' +
+        eventosAdminList.map(ev => `<option value="${ev.id}">${ev.titulo} · ${ev.fecha}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function obtenerReservasFiltradas() {
+      const evId = document.getElementById('filtroReservaEvento')?.value || 'todas';
+      if (evId === 'todas') return reservasAdminList;
+      return reservasAdminList.filter(r => r.eventoId === evId);
+    }
+
+    function filtrarReservasVista() {
+      const lista = obtenerReservasFiltradas();
+      document.getElementById('listaReservas').innerHTML = lista.map(r => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="color:#fbbf24;">${r.codigo}</strong> · <strong>${r.nombre}</strong> (${r.telefono})<br/>
+              <span style="font-size:13px;color:#bbb;">${r.eventoTitulo} (${r.eventoFecha}) · ${r.cantidad} entrada(s) · $${r.total}</span><br/>
+              <span style="font-size:13px;color:#ddd;">Asistentes: ${(r.asistentes || []).join(', ')}</span>
+            </div>
+            <div style="text-align:right;">
+              <span class="tag ${r.estadoPago === 'pagado' ? 'tag-ok' : 'tag-pend'}">
+                ${r.estadoPago === 'pagado' ? 'PAGADO' : (r.metodoPago === 'puerta' ? 'PAGA EN PUERTA' : 'PENDIENTE MP')}
+              </span>
+              <span class="tag ${r.ingresado ? 'tag-ok' : 'tag-pend'}">
+                ${r.ingresado ? 'INGRESÓ ' + r.horaIngreso : 'NO INGRESÓ'}
+              </span><br/>
+              <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;">
+                ${r.estadoPago !== 'pagado' ? `<button class="btn btn-green" style="padding:5px 10px;font-size:12px;" onclick="marcarPagado('${r.codigo}')">Marcar Pagado</button>` : ''}
+                <button class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="borrarReserva('${r.codigo}')">Anular</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#888;">Todavía no hay reservas para esta selección.</p>';
+    }
+
+    function exportarReservasExcel() {
+      const lista = obtenerReservasFiltradas();
+      if (!lista.length) return alert('No hay reservas para exportar.');
+      if (typeof XLSX === 'undefined') return alert('La librería de Excel todavía está cargando. Probá de nuevo en un segundo.');
+
+      const filasReservas = lista.map(r => ({
+        'Código': r.codigo || '',
+        'Función': r.eventoTitulo || '',
+        'Fecha Función': r.eventoFecha || '',
+        'Titular': r.nombre || '',
+        'WhatsApp': r.telefono || '',
+        'Cantidad Entradas': Number(r.cantidad || 0),
+        'Asistentes': Array.isArray(r.asistentes) ? r.asistentes.join(', ') : '',
+        'Total ($)': Number(r.total || 0),
+        'Modalidad': r.metodoPago === 'puerta' ? 'Paga en puerta' : 'Mercado Pago',
+        'Estado Pago': r.estadoPago === 'pagado' ? 'PAGADO' : 'PENDIENTE',
+        'Ingreso Sala': r.ingresado ? `SÍ (${r.horaIngreso || ''})` : 'NO'
+      }));
+
+      const filasAsistentes = [];
+      lista.forEach(r => {
+        const nombres = Array.isArray(r.asistentes) && r.asistentes.length ? r.asistentes : [r.nombre || 'Sin nombre'];
+        nombres.forEach((asistente, idx) => {
+          filasAsistentes.push({
+            'Código Reserva': r.codigo || '',
+            'Entrada N°': idx + 1,
+            'Nombre Asistente': asistente,
+            'Titular Compra': r.nombre || '',
+            'WhatsApp': r.telefono || '',
+            'Función': r.eventoTitulo || '',
+            'Fecha': r.eventoFecha || '',
+            'Estado Pago': r.estadoPago === 'pagado' ? 'PAGADO' : 'PENDIENTE',
+            'Ingresó': r.ingresado ? 'SÍ' : 'NO'
+          });
+        });
+      });
+
+      const wb = XLSX.utils.book_new();
+      const wsReservas = XLSX.utils.json_to_sheet(filasReservas);
+      const wsAsistentes = XLSX.utils.json_to_sheet(filasAsistentes);
+
+      wsReservas['!cols'] = [
+        { wch: 14 }, { wch: 24 }, { wch: 14 }, { wch: 24 }, { wch: 16 },
+        { wch: 16 }, { wch: 36 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 18 }
+      ];
+      wsAsistentes['!cols'] = [
+        { wch: 16 }, { wch: 12 }, { wch: 26 }, { wch: 24 }, { wch: 16 },
+        { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 10 }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsReservas, 'Reservas');
+      XLSX.utils.book_append_sheet(wb, wsAsistentes, 'Asistentes por Entrada');
+
+      const fechaArchivo = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `reservas_manijas_${fechaArchivo}.xlsx`);
     }
 
     async function cargarDatos() {
@@ -1158,49 +1286,33 @@
       document.getElementById('compWa').value = p.whatsapp || '';
       document.getElementById('compEmail').value = p.email || '';
 
-      document.getElementById('listaEventos').innerHTML = eventosAdminList.map(ev => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div>
-              <strong style="font-size:16px;">${ev.titulo}</strong> <span style="color:#fbbf24;font-size:13px;">(${ev.grupo || 'Manijas'})</span><br/>
-              <span style="color:#aaa;font-size:13px;">${ev.fecha} ${ev.hora}hs · ${ev.sala || ev.lugar} ${ev.direccion ? '(' + ev.direccion + ')' : ''} · $${ev.precio}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span>Vendidas: <strong>${ev.vendidas || 0}</strong> /</span>
-              <input type="number" value="${ev.cupo}" style="width:70px;display:inline-block;margin:0;" onchange="cambiarCupo('${ev.id}', this.value)" />
-              <button class="btn btn-blue" style="padding:6px 10px;font-size:13px;" onclick="editarEvento('${ev.id}')">✏️ Editar</button>
-              <button class="btn btn-sec" style="padding:6px 10px;font-size:13px;" onclick="borrarEvento('${ev.id}')">Borrar</button>
-            </div>
-          </div>
-        </div>
-      `).join('') || '<p style="color:#888;">No hay funciones creadas.</p>';
-
-      document.getElementById('listaReservas').innerHTML = reservasAdminList.map(r => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <div>
-              <strong style="color:#fbbf24;">${r.codigo}</strong> · <strong>${r.nombre}</strong> (${r.telefono})<br/>
-              <span style="font-size:13px;color:#bbb;">${r.eventoTitulo} (${r.eventoFecha}) · ${r.cantidad} entrada(s) · $${r.total}</span><br/>
-              <span style="font-size:13px;color:#ddd;">Asistentes: ${r.asistentes.join(', ')}</span>
-            </div>
-            <div style="text-align:right;">
-              <span class="tag ${r.estadoPago === 'pagado' ? 'tag-ok' : 'tag-pend'}">
-                ${r.estadoPago === 'pagado' ? 'PAGADO' : (r.metodoPago === 'puerta' ? 'PAGA EN PUERTA' : 'PENDIENTE MP')}
-              </span>
-              <span class="tag ${r.ingresado ? 'tag-ok' : 'tag-pend'}">
-                ${r.ingresado ? 'INGRESÓ ' + r.horaIngreso : 'NO INGRESÓ'}
-              </span><br/>
-              <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;">
-                ${r.estadoPago !== 'pagado' ? `<button class="btn btn-green" style="padding:5px 10px;font-size:12px;" onclick="marcarPagado('${r.codigo}')">Marcar Pagado</button>` : ''}
-                <button class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="borrarReserva('${r.codigo}')">Anular</button>
+      document.getElementById('listaEventos').innerHTML = eventosAdminList.map(ev => {
+        const tituloJs = String(ev.titulo || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="item">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong style="font-size:16px;">${ev.titulo}</strong> <span style="color:#fbbf24;font-size:13px;">(${ev.grupo || 'Manijas'})</span><br/>
+                <span style="color:#aaa;font-size:13px;">${ev.fecha} ${ev.hora}hs · ${ev.sala || ev.lugar || ''} ${ev.direccion ? '(' + ev.direccion + ')' : ''} · $${ev.precio}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span>Vendidas: <strong>${ev.vendidas || 0}</strong> /</span>
+                <input type="number" value="${ev.cupo}" style="width:70px;display:inline-block;margin:0;" onchange="cambiarCupo('${ev.id}', this.value)" />
+                <button class="btn btn-blue" style="padding:6px 10px;font-size:13px;" onclick="editarEvento('${ev.id}')">✏️ Editar</button>
+                <button class="btn btn-amber" style="padding:6px 10px;font-size:13px;" onclick="archivarYResetearEvento('${ev.id}', '${tituloJs}', 'reiniciar')">Rendición a $0</button>
+                <button class="btn btn-sec" style="padding:6px 10px;font-size:13px;" onclick="archivarYResetearEvento('${ev.id}', '${tituloJs}', 'borrar')">Borrar y archivar</button>
               </div>
             </div>
           </div>
-        </div>
-      `).join('') || '<p style="color:#888;">Todavía no hay reservas.</p>';
+        `;
+      }).join('') || '<p style="color:#888;">No hay funciones creadas. Rendición activa en $0.</p>';
+
+      poblarFiltroReservas();
+      filtrarReservasVista();
 
       poblarSelectoresRendicion();
       renderRendicion();
+      cargarHistorialRendiciones();
       renderListaIntegrantesAdmin();
 
       document.getElementById('listaArchivo').innerHTML = (data.archivo || []).map(o => `
@@ -1214,6 +1326,60 @@
           </div>
         </div>
       `).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
+    }
+
+    async function archivarYResetearEvento(eventoId, titulo, modo = 'borrar') {
+      const msg = modo === 'reiniciar'
+        ? `¿Guardar la rendición actual de "${titulo}" en el historial y volver la rendición activa a $0?`
+        : `¿Borrar el evento "${titulo}", guardar su rendición en el historial y dejar la rendición activa en $0?`;
+      if (!confirm(msg)) return;
+
+      try {
+        const res = await fetch('/api/borrar-evento', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+          body: JSON.stringify({ eventoId, titulo, modo, password: adminPass })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo archivar y borrar el evento');
+        await cargarDatos();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function cargarHistorialRendiciones() {
+      const box = document.getElementById('historialRendicionesAdmin');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/rendiciones');
+        if (!res.ok) return;
+        const data = await res.json();
+        const hist = Array.isArray(data.historial) ? data.historial : [];
+        if (!hist.length) {
+          box.innerHTML = '<p style="color:#888;margin:0;">Todavía no hay rendiciones archivadas.</p>';
+          return;
+        }
+        box.innerHTML = hist.map(h => `
+          <div class="item">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong style="color:#fbbf24;">${h.titulo || 'Evento'}</strong>
+                <span style="color:#aaa;font-size:12px;">(${h.fecha || ''} ${h.hora || ''}) · ${h.accion || 'Archivado'}</span><br/>
+                <span style="font-size:13px;">
+                  Acreditado MP: <strong style="color:#4ade80;">$${Number(h.totalAcreditadoMp || 0).toLocaleString('es-AR')}</strong> ·
+                  Total bruto: <strong>$${Number(h.totalBruto || 0).toLocaleString('es-AR')}</strong> ·
+                  Entradas: <strong>${Number(h.entradasVendidas || 0)}</strong> ·
+                  Rendición activa actual: <strong>$0</strong>
+                </span>
+              </div>
+              <span style="font-size:12px;color:#9ca3af;">
+                ${h.archivadoEn ? new Date(h.archivadoEn).toLocaleString('es-AR') : ''}
+              </span>
+            </div>
+          </div>
+        `).join('');
+      } catch (_) {}
     }
 
     function poblarSelectoresRendicion() {
@@ -1330,8 +1496,10 @@
     function obtenerDatosFiltradosRendicion() {
       const evId = document.getElementById('rendFiltroEvento').value || 'todas';
       const estPago = document.getElementById('rendFiltroPago').value || 'todos';
+      const idsActivos = new Set(eventosAdminList.map(e => e.id));
 
       const reservas = reservasAdminList.filter(r => {
+        if (!idsActivos.has(r.eventoId)) return false;
         if (evId !== 'todas' && r.eventoId !== evId) return false;
         if (estPago === 'pagado' && r.estadoPago !== 'pagado') return false;
         if (estPago === 'pendiente' && r.estadoPago === 'pagado') return false;
@@ -1339,12 +1507,14 @@
       });
 
       const ventasPuerta = ventasPuertaAdminList.filter(v => {
+        if (!idsActivos.has(v.eventoId)) return false;
         if (evId !== 'todas' && v.eventoId !== evId) return false;
         if (estPago === 'pendiente') return false;
         return true;
       });
 
       const gastos = gastosAdminList.filter(g => {
+        if (g.eventoId && g.eventoId !== 'general' && !idsActivos.has(g.eventoId)) return false;
         if (evId === 'todas') return true;
         return g.eventoId === evId;
       });
@@ -1367,8 +1537,6 @@
       let entradasWeb = 0;
       let montoWeb = 0;
       let montoWebCobrado = 0;
-      let montoWebPendiente = 0;
-      let entradasIngresadas = 0;
 
       reservas.forEach(r => {
         const cant = Number(r.cantidad || 0);
@@ -1376,8 +1544,6 @@
         entradasWeb += cant;
         montoWeb += tot;
         if (r.estadoPago === 'pagado') montoWebCobrado += tot;
-        else montoWebPendiente += tot;
-        if (r.ingresado) entradasIngresadas += cant;
       });
 
       let entradasPuerta = 0;
@@ -1411,7 +1577,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Total Recaudado Bruto</div>
           <div class="kpi-val" style="color:#4ade80;">$${totalRecaudado.toLocaleString('es-AR')}</div>
-          <div class="kpi-sub">Web: $${montoWeb.toLocaleString('es-AR')} + Puerta: $${montoPuerta.toLocaleString('es-AR')}</div>
+          <div class="kpi-sub">Web: $${montoWeb.toLocaleString('es-AR')} (Cobrado MP: $${montoWebCobrado.toLocaleString('es-AR')}) + Puerta: $${montoPuerta.toLocaleString('es-AR')}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Total Gastos Descontados</div>
@@ -1494,7 +1660,7 @@
           <td>${r.nombre} (${r.telefono})</td>
           <td>${r.cantidad}</td>
           <td>${r.metodoPago === 'puerta' ? 'Puerta' : 'Mercado Pago'}</td>
-          <td>${r.estadoPago === 'pagado' ? 'PAGADO' : 'PENDIENTE'}</td>
+          <td>${r.estadoPago === 'pagado' ? 'PAGADO (ACREDITADO)' : 'PENDIENTE'}</td>
           <td>${r.ingresado ? 'SÍ (' + r.horaIngreso + ')' : 'NO'}</td>
           <td><strong>$${Number(r.total || 0).toLocaleString('es-AR')}</strong></td>
         </tr>
@@ -1908,10 +2074,8 @@
     }
 
     async function borrarEvento(id) {
-      if (!confirm('¿Eliminar esta función?')) return;
-      if (editandoEventoId === id) cancelarEdicionEvento();
-      await apiAdmin('deleteEvento', { id });
-      cargarDatos();
+      const ev = eventosAdminList.find(e => e.id === id);
+      await archivarYResetearEvento(id, ev?.titulo || 'Evento', 'borrar');
     }
 
     async function guardarConfig() {
@@ -1946,7 +2110,7 @@
       try {
         const res = await apiAdmin('validarQR', { codigo });
         if (res.ok) {
-          box.innerHTML = `<div class="scan-ok"><h2 style="margin:0;">✅ ${res.motivo}</h2><p style="font-size:18px;margin:8px 0;">${res.reserva.nombre} (${res.reserva.cantidad} entradas)</p><p style="margin:0;">Asistentes: ${res.reserva.asistentes.join(', ')}</p></div>`;
+          box.innerHTML = `<div class="scan-ok"><h2 style="margin:0;">✅ ${res.motivo}</h2><p style="font-size:18px;margin:8px 0;">${res.reserva.nombre} (${res.reserva.cantidad} entradas)</p><p style="margin:0;">Asistentes: ${(res.reserva.asistentes || []).join(', ')}</p></div>`;
         } else {
           box.innerHTML = `<div class="scan-err"><h2 style="margin:0;">⛔ ${res.motivo}</h2><p style="margin:6px 0 0;">${res.reserva ? res.reserva.nombre + ' · Ingresó: ' + res.reserva.horaIngreso : ''}</p></div>`;
         }
