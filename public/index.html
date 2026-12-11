@@ -6,7 +6,7 @@
   <title>Manijas Producciones · Entradas y Funciones</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     :root {
       --bg-page: #0a0a0a;
@@ -369,24 +369,24 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 14px 18px;
+      padding: 15px 18px;
       border-radius: 10px;
-      border: 2px solid #fde047;
+      border: 2px solid #fef08a;
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
       color: #111111;
       font-size: 15px;
       font-weight: 900;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.35px;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 6px 24px rgba(251, 191, 36, 0.42);
+      box-shadow: 0 8px 28px rgba(251, 191, 36, 0.55);
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
     .btn-guardar-qr-destacado:hover {
-      transform: translateY(-1px);
+      transform: translateY(-1px) scale(1.01);
       filter: brightness(1.06);
-      box-shadow: 0 8px 28px rgba(251, 191, 36, 0.58);
+      box-shadow: 0 10px 32px rgba(251, 191, 36, 0.72);
     }
 
     .btn-guardar-qr-destacado:active {
@@ -849,7 +849,7 @@
           class="btn-guardar-qr-destacado"
           onclick="guardarQrEnDispositivo()"
         >
-          ⬇️ Guardar QR en el dispositivo
+          💾 Guardar QR en el dispositivo
         </button>
 
         <button
@@ -875,25 +875,130 @@
     function guardarQrEnDispositivo() {
       const canvas = document.querySelector('#qrCanvasContenedor canvas');
       const img = document.querySelector('#qrCanvasContenedor img');
+      const fuenteQr = canvas || img;
 
-      let dataUrl = '';
-      if (canvas && typeof canvas.toDataURL === 'function') {
-        dataUrl = canvas.toDataURL('image/png');
-      } else if (img && img.src) {
-        dataUrl = img.src;
-      }
-
-      if (!dataUrl) {
+      if (!fuenteQr) {
         alert('No se pudo generar la imagen del QR para descargar.');
         return;
       }
 
-      const codigoLimpio = String(reservaQrActual?.codigo || 'entrada-qr')
-        .replace(/[^a-zA-Z0-9_-]/g, '_');
+      const codigo = String(reservaQrActual?.codigo || 'ENTRADA-QR').trim();
+      const titulo = String(reservaQrActual?.eventoTitulo || 'Manijas Producciones').trim();
+      const fecha = String(reservaQrActual?.eventoFecha || '').trim();
+      const mensajePuntualidad = 'Importante: La función comienza puntual, una vez comenzada no se podrá ingresar.';
+      const mensajeAcceso = 'Acceso: Guarde el presente QR para presentar en la entrada.';
 
+      const ancho = 540;
+      const alto = 760;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = ancho;
+      outCanvas.height = alto;
+      const ctx = outCanvas.getContext('2d');
+
+      ctx.fillStyle = '#141414';
+      ctx.fillRect(0, 0, ancho, alto);
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, ancho - 28, alto - 28);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 23px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(titulo.slice(0, 38), ancho / 2, 58);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 15px system-ui, -apple-system, sans-serif';
+      if (fecha) {
+        ctx.fillText(fecha.slice(0, 48), ancho / 2, 84);
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 19px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`Código de entrada: ${codigo}`, ancho / 2, fecha ? 112 : 94);
+
+      const qrSize = 250;
+      const qrX = (ancho - qrSize) / 2;
+      const qrY = fecha ? 132 : 114;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(qrX - 14, qrY - 14, qrSize + 28, qrSize + 28);
+      ctx.drawImage(fuenteQr, qrX, qrY, qrSize, qrSize);
+
+      const boxX = 36;
+      const boxY = qrY + qrSize + 30;
+      const boxW = ancho - 72;
+      const boxH = 240;
+
+      ctx.fillStyle = '#241b08';
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      function escribirTextoAjustado(texto, x, y, maxWidth, lineHeight, color, weight = 'normal', size = 18) {
+        ctx.fillStyle = color;
+        ctx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = 'left';
+
+        const palabras = texto.split(' ');
+        let linea = '';
+        let posY = y;
+
+        for (let i = 0; i < palabras.length; i++) {
+          const prueba = linea + palabras[i] + ' ';
+          if (ctx.measureText(prueba).width > maxWidth && i > 0) {
+            ctx.fillText(linea.trim(), x, posY);
+            linea = palabras[i] + ' ';
+            posY += lineHeight;
+          } else {
+            linea = prueba;
+          }
+        }
+        if (linea.trim()) {
+          ctx.fillText(linea.trim(), x, posY);
+        }
+        return posY + lineHeight;
+      }
+
+      let cursorY = escribirTextoAjustado(
+        '⏰ Importante:',
+        boxX + 18,
+        boxY + 34,
+        boxW - 36,
+        24,
+        '#fbbf24',
+        'bold',
+        19
+      );
+
+      cursorY = escribirTextoAjustado(
+        mensajePuntualidad,
+        boxX + 18,
+        cursorY,
+        boxW - 36,
+        24,
+        '#fef3c7',
+        'bold',
+        17
+      );
+
+      cursorY += 10;
+      escribirTextoAjustado(
+        `📱 ${mensajeAcceso}`,
+        boxX + 18,
+        cursorY,
+        boxW - 36,
+        23,
+        '#fde68a',
+        'normal',
+        16
+      );
+
+      const codigoLimpio = codigo.replace(/[^a-zA-Z0-9_-]/g, '_');
       const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = `${codigoLimpio}.png`;
+      link.href = outCanvas.toDataURL('image/png');
+      link.download = `${codigoLimpio}-puntualidad.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
