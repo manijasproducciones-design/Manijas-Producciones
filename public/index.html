@@ -3,1495 +3,996 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manijas Producciones · Teatro Independiente</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alegreya:wght@400;700&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bitter:wght@400;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;700&family=Crimson+Text:wght@400;700&family=DM+Sans:wght@400;700&family=EB+Garamond:wght@400;700&family=Fira+Sans:wght@400;700&family=Inter:wght@400;700&family=Josefin+Sans:wght@400;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&family=Oswald:wght@500;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;700&family=Raleway:wght@400;700&family=Roboto:wght@400;700&family=Source+Sans+3:wght@400;700&family=Space+Grotesk:wght@400;700&family=Spectral:wght@400;700&display=swap" rel="stylesheet" />
+  <title>Manijas Producciones · Entradas y Funciones</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg-color: #0a0a0a;
-      --card-color: #151515;
-      --accent-color: #fbbf24;
-      --btn-color: #dc2626;
-      --text-color: #f5f5f5;
-      --font-title: system-ui, -apple-system, sans-serif;
-      --font-body: system-ui, -apple-system, sans-serif;
-    }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background-color: var(--bg-color); color: var(--text-color); font-family: var(--font-body); min-height: 100vh; }
 
-    header { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.12); background: rgba(12,12,12,0.88); backdrop-filter: blur(8px); flex-wrap: wrap; gap: 12px; }
-    .brand-wrap { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-    .brand-logo { height: 42px; width: 42px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); display: none; }
-    .brand { font-family: var(--font-title); font-weight: 800; letter-spacing: 1.2px; color: var(--accent-color); font-size: 18px; }
-    nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    nav a { color: var(--text-color); opacity: 0.85; text-decoration: none; font-size: 14px; font-weight: 500; }
-    nav a:hover { color: var(--accent-color); opacity: 1; }
-    .admin-link { color: var(--text-color); opacity: 0.75; text-decoration: none; font-size: 13px; border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; border-radius: 6px; }
-
-    .sec-band { width: 100%; border-top: 1px solid rgba(255,255,255,0.09); transition: background 0.2s; }
-    .sec-inner { max-width: 1040px; margin: 0 auto; padding: 44px 20px; }
-
-    .hero-band { width: 100%; }
-    .hero { text-align: center; padding: 56px 20px 52px; max-width: 960px; margin: 0 auto; }
-    .hero-logo { max-height: 220px; max-width: min(440px, 88vw); object-fit: contain; margin: 0 auto 22px; display: none; border-radius: 14px; }
-    .hero h1 { font-size: 42px; margin: 0 0 14px; line-height: 1.15; }
-    .hero p { opacity: 0.85; font-size: 17px; margin: 0 0 26px; line-height: 1.5; }
-
-    .hero-sponsors { margin-top: 42px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.14); }
-    .hero-sponsors-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--accent-color); opacity: 0.9; margin-bottom: 16px; font-weight: 700; }
-    .sponsors-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; }
-    .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; }
-    .sponsor-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 20px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
-    .sponsor-item:hover { transform: translateY(-2px); border-color: var(--accent-color); background: rgba(255,255,255,0.09); }
-    .sponsor-item img { max-height: 68px; max-width: 165px; object-fit: contain; display: block; }
-
-    @keyframes cartelPulso {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35);
-      }
-      50% {
-        transform: translateY(-3px) scale(1.03);
-        box-shadow: 0 8px 24px -4px rgba(251, 191, 36, 0.45);
-      }
+    :root {
+      --bg-page: #0a0a0a;
+      --bg-card: #151515;
+      --bg-input: #222222;
+      --text-main: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --accent: #fbbf24;
+      --btn-bg: #dc2626;
+      --btn-text: #ffffff;
+      --border: #2b2b2b;
     }
-    @keyframes brilloDeslizante {
-      0% { left: -120%; }
-      45%, 100% { left: 140%; }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
     }
-    .sumate-cartel {
-      position: relative;
+
+    header {
+      background: #121212;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand img {
+      height: 36px;
+      width: auto;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    nav {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    nav a {
+      color: #d4d4d4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    .hero {
+      max-width: 1080px;
+      margin: 24px auto 12px;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.14), rgba(251, 191, 36, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 38px);
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 0;
+      color: #d4d4d4;
+      max-width: 720px;
+      font-size: 15px;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px 56px;
+    }
+
+    section {
+      margin-top: 28px;
+    }
+
+    .sec-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .sec-sub {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .grid-eventos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card-evento {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       overflow: hidden;
-      min-height: 94px;
-      padding: 14px 22px;
-      border-radius: 12px;
-      border: 2px dashed var(--accent-color);
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(220, 38, 38, 0.18));
-      color: var(--text-color);
-      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-afiche {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #1f1f1f;
+      display: block;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-grupo {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .card-titulo {
+      margin: 4px 0 6px;
+      font-size: 19px;
+      color: #ffffff;
+    }
+
+    .card-meta {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .card-sinopsis {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .card-pie {
+      padding: 0 16px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .precio {
+      font-size: 18px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .cupo-info {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .badge-agotado {
+      display: inline-block;
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .btn {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-sec {
+      background: #262626;
+      color: #f5f5f5;
+      border: 1px solid #3f3f3f;
+    }
+
+    .panel-reserva {
+      background: var(--bg-card);
+      border: 1px solid #383838;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #d4d4d4;
+      margin-top: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #383838;
+      background: var(--bg-input);
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    .info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .sponsors-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .sponsor-chip {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 14px;
       display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .sponsor-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .sponsor-chip img {
+      height: 42px;
+      max-width: 120px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Modal emergente del QR */
+    .modal-qr-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-qr-overlay.abierto {
+      display: flex;
+    }
+
+    .modal-qr-box {
+      width: 100%;
+      max-width: 420px;
+      background: #141414;
+      color: #f5f5f5;
+      border: 1px solid #303030;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+
+    .modal-qr-visual {
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      text-align: center;
-      animation: cartelPulso 2.6s ease-in-out infinite;
-      transition: border-style 0.2s, background 0.2s;
+      background: #ffffff;
+      color: #111111;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0 14px;
     }
-    .sumate-cartel::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
-      transform: skewX(-22deg);
-      animation: brilloDeslizante 3.4s ease-in-out infinite;
+
+    .modal-qr-acciones {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
     }
-    .sumate-cartel:hover {
-      border-style: solid;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(220, 38, 38, 0.28));
-    }
-    .sumate-cartel-badge {
-      font-size: 11px;
-      font-weight: 800;
+
+    .btn-guardar-qr-destacado {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #111111;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--accent-color);
-    }
-    .sumate-cartel-texto {
-      font-size: 14.5px;
-      font-weight: 800;
-      line-height: 1.25;
-      max-width: 185px;
-    }
-
-    .btn { background: var(--btn-color); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; transition: filter 0.15s; }
-    .btn:hover { filter: brightness(0.88); }
-    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 7px; }
-    .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
-    .btn-qr-save { background: #2563eb; width: 100%; margin: 6px 0 8px; text-align: center; }
-    .btn-mp-pay { background: #009ee3; width: 100%; margin: 4px 0 8px; text-align: center; }
-    .btn-gestionar {
-      width: 100%;
-      margin-top: 8px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.22);
-      color: var(--text-color);
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 13.5px;
       cursor: pointer;
-      font-family: inherit;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .btn-gestionar:hover {
-      border-color: var(--accent-color);
-      background: rgba(255,255,255,0.12);
+      box-shadow: 0 6px 24px rgba(251, 191, 36, 0.42);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
-    .sec-title { color: var(--accent-color); font-size: 28px; margin: 0 0 8px; }
-    .sec-sub { opacity: 0.78; font-size: 15px; margin: 0 0 24px; }
+    .btn-guardar-qr-destacado:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 28px rgba(251, 191, 36, 0.58);
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-    .card { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
-    .afiche-img { width: 100%; height: 280px; object-fit: cover; background: #1f1f1f; border-bottom: 1px solid rgba(255,255,255,0.1); }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; width: fit-content; }
-    .badge-ok { background: #14532d; color: #86efac; }
-    .badge-out { background: #7f1d1d; color: #fca5a5; }
-    .meta-tag { font-size: 13px; color: var(--accent-color); font-weight: 600; margin-top: 6px; }
-    .obra-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
-    .obra-link-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-    .maps-btn { display: inline-flex; align-items: center; gap: 6px; background: #1e293b; border: 1px solid #3b82f6; color: #93c5fd; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; text-decoration: none; margin-top: 6px; width: fit-content; }
-    .maps-btn:hover { background: #1d4ed8; color: #fff; }
+    .btn-guardar-qr-destacado:active {
+      transform: translateY(0);
+    }
 
-    .comentarios-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
-    .comentarios-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .comentarios-titulo { font-size: 13.5px; font-weight: 700; color: var(--accent-color); }
-    .comentarios-toggle { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; }
-    .comentarios-toggle:hover { border-color: var(--accent-color); }
-    .comentarios-lista { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; margin-bottom: 12px; }
-    .comentario-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 9px 11px; font-size: 13px; }
-    .comentario-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12px; }
-    .comentario-autor { font-weight: 700; color: var(--accent-color); }
-    .comentario-fecha { opacity: 0.6; font-size: 11px; }
-    .comentario-texto { margin: 0; line-height: 1.45; white-space: pre-line; word-break: break-word; }
-    .comentario-form { display: flex; flex-direction: column; gap: 8px; }
-    .comentario-form input, .comentario-form textarea {
+    .btn-qr-whatsapp {
       width: 100%;
-      padding: 9px 11px;
-      margin-top: 0;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(0,0,0,0.35);
-      color: #fff;
-      font-size: 13px;
-      font-family: inherit;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .comentario-form textarea { min-height: 66px; resize: vertical; }
-    .comentario-msg { font-size: 12.5px; min-height: 16px; }
 
-    .resena-box { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px; line-height: 1.75; font-size: 16px; white-space: pre-line; }
+    .btn-qr-volver {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #3a3a3a;
+      background: #222222;
+      color: #f5f5f5;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-    .int-card { background: var(--card-color); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 22px; text-align: center; display: flex; flex-direction: column; align-items: center; }
-    .int-foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); margin: 0 auto 12px; display: block; background: #222; }
-    .int-titulos { opacity: 0.92; font-size: 13.5px; font-style: italic; line-height: 1.55; margin-top: 8px; white-space: pre-line; }
-    .cv-link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: auto; padding-top: 14px; background: none; border: none; color: var(--accent-color); text-decoration: underline; text-underline-offset: 4px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-    .cv-link-btn:hover { opacity: 0.85; }
-    .cv-modal-body { opacity: 0.92; font-size: 14.5px; line-height: 1.7; text-align: left; margin-top: 14px; white-space: pre-line; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 14px; }
-    .cv-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; padding: 9px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; }
-    .cv-download-btn:hover { border-color: #fbbf24; }
-
-    .obra-galeria { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-top: 12px; }
-    .obra-galeria img { height: 130px; width: 180px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
-    .obra-video { width: 100%; max-height: 260px; border-radius: 8px; margin-top: 12px; background: #000; }
-
-    .social-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-    .social-pill { background: var(--card-color); border: 1px solid rgba(255,255,255,0.2); color: inherit; padding: 10px 18px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-
-    footer { text-align: center; padding: 32px 20px; opacity: 0.65; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal { background: #181818; border: 1px solid #333; border-radius: 14px; max-width: 480px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto; color: #f5f5f5; font-family: system-ui, sans-serif; }
-    input, select { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; background: #222; color: #fff; font-size: 15px; }
-    label { display: block; margin-top: 12px; font-size: 13px; color: #ccc; }
-    #qrcode { background: #fff; padding: 12px; display: inline-block; border-radius: 8px; margin: 12px 0; }
-    .aviso-box { background: #261b0d; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; line-height: 1.5; color: #fde68a; margin-bottom: 12px; }
-    .aviso-box div + div { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(245, 158, 11, 0.25); }
-    .aviso-reintegro { background: #2a1215; border: 1px solid #ef4444; border-radius: 8px; padding: 12px; text-align: left; font-size: 13.5px; line-height: 1.5; color: #fecaca; margin: 12px 0; font-weight: 600; }
-    .estado-pagado-badge { display: none; background: #14532d; color: #86efac; border: 1px solid #22c55e; border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 8px 0 12px; }
-
-    .sp-modal-logo { max-height: 90px; max-width: 210px; object-fit: contain; background: #fff; padding: 10px 16px; border-radius: 10px; margin: 12px auto 16px; display: block; }
-    .sp-info-row { background: #222; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-align: left; font-size: 14px; }
-    .manijas-link-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px 16px; border-radius: 10px; background: #222; border: 1px solid #3a3a3a; color: #f5f5f5; text-decoration: none; font-weight: 700; font-size: 15px; margin-bottom: 10px; transition: border-color 0.2s, background 0.2s; }
-    .manijas-link-btn:hover { border-color: var(--accent-color); background: #2a2a2a; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <a href="#" class="brand-wrap">
-      <img id="navLogo" class="brand-logo" alt="Logo Manijas Producciones" />
-      <span class="brand">MANIJAS PRODUCCIONES</span>
+    <a class="brand" href="#top">
+      <img id="headerLogo" src="" alt="" style="display:none;" />
+      <span id="headerNombre">MANIJAS PRODUCCIONES</span>
     </a>
     <nav>
-      <a href="#funciones">Cartelera</a>
+      <a href="#funciones">Funciones</a>
       <a href="#compania">La Compañía</a>
       <a href="#integrantes">Integrantes</a>
-      <a href="#producidos">Espectáculos Producidos</a>
+      <a href="#producidos">Producidos</a>
       <a href="#contacto">Contacto</a>
-      <a href="/admin" class="admin-link">Admin</a>
+      <a href="/admin.html" style="color:var(--accent);">Admin</a>
     </nav>
   </header>
 
-  <div id="sec-hero" class="hero-band">
-    <section class="hero">
-      <img id="heroLogo" class="hero-logo" alt="Manijas Producciones" />
-      <h1 id="heroTitle">Teatro independiente, cuerpo y escena viva</h1>
-      <p id="heroSub">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
-      <a id="heroBtn" href="#funciones" class="btn">Ver próximas funciones</a>
+  <main id="top">
+    <div class="hero">
+      <h1 id="heroTitulo">Teatro independiente, cuerpo y escena viva</h1>
+      <p id="heroSubtitulo">Reservá tus entradas en segundos. Cargá los nombres de quienes asisten y recibí tu código QR listo para presentar en puerta.</p>
+    </div>
 
-      <div id="auspiciantes-section" class="hero-sponsors">
-        <div class="hero-sponsors-label">Acompañan este proyecto</div>
-        <div class="sponsors-row">
-          <div id="sponsors-grid" class="sponsors-grid"></div>
-          <button type="button" class="sumate-cartel" onclick="abrirModalManijasLinks()">
-            <span class="sumate-cartel-badge">✨ Auspiciá · Colaborá</span>
-            <span class="sumate-cartel-texto">Sumate a apoyar nuestros proyectos</span>
-          </button>
+    <!-- CARTELERA -->
+    <section id="funciones">
+      <h2 class="sec-title" id="secFuncionesTitulo">Próximas funciones</h2>
+      <p class="sec-sub" id="secFuncionesSub">Seleccioná una función disponible para reservar tus entradas.</p>
+      <div id="listaEventos" class="grid-eventos">
+        <p style="color:var(--text-muted);">Cargando funciones...</p>
+      </div>
+    </section>
+
+    <!-- FORMULARIO DE RESERVA -->
+    <section id="seccionReserva" style="display:none;">
+      <div class="panel-reserva">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 class="sec-title" style="margin:0;">Reservar entradas</h2>
+          <button type="button" class="btn btn-sec" onclick="cerrarFormularioReserva()">Cancelar</button>
         </div>
+        <p id="resEventoResumen" style="color:#fbbf24;font-weight:700;margin:8px 0 14px;"></p>
+
+        <form id="formReserva" onsubmit="confirmarReserva(event)">
+          <div class="row">
+            <div>
+              <label>Nombre y apellido del titular *</label>
+              <input id="resNombre" type="text" required placeholder="Ej: Lucía Fernández" />
+            </div>
+            <div>
+              <label>WhatsApp de contacto *</label>
+              <input id="resTelefono" type="tel" required placeholder="Ej: 5493487554433" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Cantidad de entradas *</label>
+              <select id="resCantidad" onchange="renderizarCamposAsistentes()"></select>
+            </div>
+            <div>
+              <label>Modalidad de pago</label>
+              <select id="resMetodo">
+                <option value="mp">Mercado Pago / Transferencia</option>
+                <option value="puerta">Pagar en puerta</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="camposAsistentes"></div>
+
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div style="font-size:17px;">
+              Total a abonar: <strong id="resTotal" style="color:#4ade80;">$0</strong>
+            </div>
+            <button type="submit" id="btnConfirmarReserva" class="btn">Generar reserva y QR</button>
+          </div>
+        </form>
       </div>
     </section>
-  </div>
 
-  <div id="sec-funciones" class="sec-band">
-    <section id="funciones" class="sec-inner">
-      <h2 id="funcionesTitle" class="sec-title">Próximas funciones</h2>
-      <p id="funcionesSub" class="sec-sub">Seleccioná tu función y reservá tus entradas online.</p>
-      <div id="cartelera" class="grid">
-        <div class="card"><div class="card-body">Cargando funciones...</div></div>
+    <!-- LA COMPAÑÍA -->
+    <section id="compania">
+      <h2 class="sec-title" id="secCompaniaTitulo">Sobre Manijas Producciones</h2>
+      <p class="sec-sub" id="secCompaniaSub">Identidad, búsqueda escénica y trayectoria del grupo.</p>
+      <div class="info-box">
+        <p id="compResenaTexto" style="margin:0;white-space:pre-line;">Manijas Producciones es un espacio de creación, investigación y producción teatral independiente.</p>
       </div>
     </section>
-  </div>
 
-  <div id="sec-compania" class="sec-band">
-    <section id="compania" class="sec-inner">
-      <h2 id="companiaTitle" class="sec-title">Sobre Manijas Producciones</h2>
-      <p id="companiaSub" class="sec-sub">Identidad, búsqueda escénica y trayectoria del grupo.</p>
-      <div id="resenaCompania" class="resena-box">
-        Manijas Producciones es una compañía de teatro independiente dedicada a la investigación escénica, la dramaturgia contemporánea y la creación colectiva.
+    <!-- INTEGRANTES -->
+    <section id="integrantes">
+      <h2 class="sec-title" id="secIntegrantesTitulo">Quiénes integramos el grupo</h2>
+      <p class="sec-sub" id="secIntegrantesSub">Equipo artístico, dirección, actuación y producción.</p>
+      <div id="listaIntegrantesPublico" class="grid-cards"></div>
+    </section>
+
+    <!-- ESPECTÁCULOS PRODUCIDOS -->
+    <section id="producidos">
+      <h2 class="sec-title" id="secProducidosTitulo">Espectáculos producidos</h2>
+      <p class="sec-sub" id="secProducidosSub">Archivo de obras estrenadas y registros escénicos.</p>
+      <div id="listaProducidosPublico" class="grid-cards"></div>
+    </section>
+
+    <!-- AUSPICIANTES -->
+    <section id="auspiciantesSec" style="display:none;">
+      <h2 class="sec-title">Auspiciantes</h2>
+      <p class="sec-sub">Comercios y espacios que acompañan la escena.</p>
+      <div id="listaSponsorsPublico" class="sponsors-wrap"></div>
+      <div id="detalleSponsorBox" style="display:none;margin-top:12px;" class="info-box"></div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto">
+      <h2 class="sec-title" id="secContactoTitulo">Contacto y Redes Sociales</h2>
+      <p class="sec-sub" id="secContactoSub">Seguinos para enterarte de ensayos, estrenos y funciones especiales.</p>
+      <div id="contactoDatos" class="info-box"></div>
+    </section>
+  </main>
+
+  <!-- MODAL EMERGENTE DEL QR (SIN LEYENDAS DE ALIAS NI ASISTENTES) -->
+  <div id="modalQrEmergente" class="modal-qr-overlay" role="dialog" aria-modal="true" aria-labelledby="qrModalTitulo">
+    <div class="modal-qr-box">
+      <h3 id="qrModalTitulo" style="margin:0 0 6px;color:#fbbf24;">¡Entrada lista!</h3>
+      <div id="qrModalSubtitulo" style="font-size:13px;color:#cbd5e1;"></div>
+
+      <div id="modalQrVisual" class="modal-qr-visual">
+        <div id="qrCanvasContenedor"></div>
+        <div id="qrCodigoTexto" style="margin-top:10px;font-weight:800;font-size:15px;letter-spacing:1px;"></div>
       </div>
-    </section>
-  </div>
 
-  <div id="sec-integrantes" class="sec-band">
-    <section id="integrantes" class="sec-inner">
-      <h2 id="integrantesTitle" class="sec-title">Quiénes integramos el grupo</h2>
-      <p id="integrantesSub" class="sec-sub">Equipo artístico, dirección, actuación y producción.</p>
-      <div id="listaIntegrantesPublica" class="grid">
-        <div class="card"><div class="card-body" style="opacity:0.7;">Próximamente ficha y currículum de cada integrante.</div></div>
-      </div>
-    </section>
-  </div>
-
-  <div id="sec-producidos" class="sec-band">
-    <section id="producidos" class="sec-inner">
-      <h2 id="producidosTitle" class="sec-title">Espectáculos producidos</h2>
-      <p id="producidosSub" class="sec-sub">Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.</p>
-      <div id="listaArchivoPublica" class="grid">
-        <div class="card"><div class="card-body" style="opacity:0.7;">Próximamente catálogo de obras producidas.</div></div>
-      </div>
-    </section>
-  </div>
-
-  <div id="sec-contacto" class="sec-band">
-    <section id="contacto" class="sec-inner">
-      <h2 id="contactoTitle" class="sec-title">Contacto y Redes Sociales</h2>
-      <p id="contactoSub" class="sec-sub">Seguinos para enterarte de ensayos, estrenos y funciones especiales.</p>
-      <div id="contactoInfo" style="font-size:15px;margin-bottom:12px;"></div>
-      <div id="redesLinks" class="social-bar"></div>
-    </section>
+      <div id="modalQrAcciones" class="modal-qr-acciones"></div>
+    </div>
   </div>
 
   <footer>
-    © 2026 Manijas Producciones · Teatro Independiente
+    Manijas Producciones · Sistema de reservas y acceso
   </footer>
 
-  <!-- MODAL DE DETALLE DE AUSPICIANTES -->
-  <div id="modalSponsor" class="modal-bg" onclick="if(event.target===this) cerrarModalSponsor()">
-    <div class="modal" style="max-width:440px;text-align:center;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aaa;">Auspiciante</span>
-        <button type="button" onclick="cerrarModalSponsor()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
-      </div>
-      <img id="spModalLogo" class="sp-modal-logo" alt="Logo auspiciante" />
-      <h3 id="spModalNombre" style="margin:0 0 14px;color:var(--accent-color);font-size:22px;"></h3>
-      <div id="spModalDetalle"></div>
-    </div>
-  </div>
-
-  <!-- MODAL DE LINKS DE MANIJAS PRODUCCIONES -->
-  <div id="modalManijasLinks" class="modal-bg" onclick="if(event.target===this) cerrarModalManijasLinks()">
-    <div class="modal" style="max-width:440px;text-align:center;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aaa;">Sumate al proyecto</span>
-        <button type="button" onclick="cerrarModalManijasLinks()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
-      </div>
-      <img id="manijasModalLogo" style="max-height:110px;max-width:220px;object-fit:contain;margin:10px auto;display:none;border-radius:10px;" alt="Manijas Producciones" />
-      <h3 style="margin:8px 0 6px;color:var(--accent-color);font-size:22px;">Manijas Producciones</h3>
-      <p style="font-size:14px;color:#ccc;margin:0 0 18px;line-height:1.45;">Contactanos para auspiciar nuestras obras, colaborar con la compañía o seguirnos en nuestras redes oficiales:</p>
-      <div id="manijasLinksLista"></div>
-    </div>
-  </div>
-
-  <!-- MODAL DE RESERVA + QR + PAGO AUTOMÁTICO -->
-  <div id="modalReserva" class="modal-bg" onclick="if(event.target===this) cerrarModal()">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="modalTitulo" style="margin:0;color:var(--accent-color);">Reservar entradas</h3>
-        <button type="button" onclick="cerrarModal()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
-      </div>
-      <p id="modalSub" style="color:#bbb;font-size:14px;margin:6px 0 14px;"></p>
-
-      <div id="formPaso1">
-        <label>Cantidad de entradas</label>
-        <select id="resCant" onchange="actualizarResumenYAsistentes()"></select>
-
-        <div id="resSubtotalBox" style="background:#222;border:1px solid rgba(251,191,36,0.35);border-radius:8px;padding:10px 14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;">
-          <span style="color:#ccc;">Total a abonar:</span>
-          <strong id="resSubtotalValor" style="color:var(--accent-color);font-size:18px;">$0</strong>
-        </div>
-
-        <label>Tu nombre y apellido (titular)</label>
-        <input id="resNombre" placeholder="Ej: Juan Pérez" oninput="actualizarResumenYAsistentes()" />
-
-        <label>Tu WhatsApp (con código de área)</label>
-        <input id="resTel" type="tel" placeholder="Ej: 3487 555555" />
-
-        <label>Forma de pago</label>
-        <select id="resPago" onchange="actualizarAvisoPagoPrevio()">
-          <option value="transferencia">Transferencia Mercado Pago</option>
-          <option value="puerta">Pago en puerta (efectivo/transferencia en sala)</option>
-        </select>
-
-        <div id="avisoPagoPrevio" style="display:none;background:#222;border:1px solid #383838;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13px;color:#e5e5e5;"></div>
-
-        <div id="camposAsistentes"></div>
-        <div id="resError" style="color:#f87171;font-size:14px;margin-top:10px;"></div>
-        <button id="btnConfirmarReserva" type="button" class="btn" style="width:100%;margin-top:16px;" onclick="confirmarReserva()">Confirmar y generar QR</button>
-      </div>
-
-      <div id="formPaso2" style="display:none;text-align:center;">
-        <h4 style="color:#4ade80;margin:0 0 6px;">¡Reserva lista!</h4>
-        <p style="font-size:14px;color:#ccc;margin:0;">Código de entrada: <strong id="outCodigo" style="color:#fbbf24;font-size:18px;"></strong></p>
-
-        <div id="estadoPagoBadge" class="estado-pagado-badge">
-          ✅ Entrada pagada automáticamente
-        </div>
-
-        <div id="qrcode"></div>
-
-        <button type="button" class="btn btn-qr-save" onclick="guardarQrImagen()">
-          💾 Guardar QR en el dispositivo
-        </button>
-
-        <button id="btnPagarAhora" type="button" class="btn btn-mp-pay" onclick="pagarAhoraMercadoPago()">
-          💳 Pagar ahora con Mercado Pago
-        </button>
-        <div id="pagoMpMsg" style="font-size:13px;color:#ccc;margin-bottom:8px;min-height:16px;"></div>
-
-        <div class="aviso-box">
-          <div>⏰ <strong>Importante:</strong> La función comienza puntual, una vez comenzada no se podrá ingresar.</div>
-          <div>📱 <strong>Acceso:</strong> Guarde el presente QR para presentar en la entrada.</div>
-        </div>
-
-        <div id="outPagoInfo" style="background:#222;padding:12px;border-radius:8px;font-size:14px;text-align:left;margin-bottom:12px;"></div>
-        <a id="btnWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">Enviar reserva y QR por WhatsApp</a>
-        <button type="button" class="btn" style="width:100%;margin-top:10px;background:#2a2a2a;" onclick="cerrarModal()">Listo, volver a la cartelera</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL GESTIONAR / ANULAR ENTRADA -->
-  <div id="modalGestionarEntrada" class="modal-bg" onclick="if(event.target===this) cerrarModalGestionar()">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;color:var(--accent-color);">Gestionar entrada</h3>
-        <button type="button" onclick="cerrarModalGestionar()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
-      </div>
-      <p id="gestionObraSub" style="color:#bbb;font-size:14px;margin:6px 0 12px;"></p>
-
-      <div class="aviso-reintegro">
-        ⚠️ Aviso: Si su entrada fue abonada no se reintegrará el dinero.
-      </div>
-
-      <label>Código de entrada / reserva</label>
-      <input id="gestionCodigo" placeholder="Ej: MP-123456" style="text-transform:uppercase;" />
-
-      <div id="gestionMsg" style="font-size:13.5px;margin-top:10px;min-height:18px;"></div>
-
-      <button id="btnAnularEntrada" type="button" class="btn" style="width:100%;margin-top:14px;" onclick="anularEntrada()">
-        Anular compra / reserva
-      </button>
-      <button type="button" class="btn" style="width:100%;margin-top:8px;background:#2a2a2a;" onclick="cerrarModalGestionar()">
-        Volver
-      </button>
-    </div>
-  </div>
-
-  <!-- MODAL DE CURRÍCULUM VITAE -->
-  <div id="modalCV" class="modal-bg" onclick="if(event.target===this) cerrarModalCV()">
-    <div id="modalCVBox" class="modal" style="max-width:620px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-        <div>
-          <h3 id="cvModalNombre" style="margin:0;color:var(--accent-color);font-size:22px;"></h3>
-          <div id="cvModalRol" style="font-size:13px;font-weight:600;opacity:0.9;margin-top:4px;"></div>
-          <div id="cvModalTitulos" class="int-titulos" style="margin-top:6px;"></div>
-        </div>
-        <button type="button" onclick="cerrarModalCV()" style="background:none;border:none;color:#aaa;font-size:26px;line-height:1;cursor:pointer;padding:0;">&times;</button>
-      </div>
-      <div id="cvModalTexto" class="cv-modal-body"></div>
-      <div id="cvModalDescarga" style="text-align:center;"></div>
-    </div>
-  </div>
-
   <script>
-    let eventosList = [];
-    let archivoList = [];
-    let integrantesList = [];
-    let sponsorsList = [];
-    let perfilGlobal = {};
-    let adminWaFallback = '';
-    let eventoActual = null;
-    let eventoGestionActual = null;
-    let ultimaReservaData = null;
-    let seccionesCfg = {};
-    let intervaloEstadoPago = null;
-    const comentariosCache = {};
-    const comentariosAbiertos = {};
+    window.CONFIG_PUBLICA = {
+      mpAlias: '',
+      adminWa: ''
+    };
 
-    function soloDigitos(txt) {
-      return String(txt || '').replace(/[^0-9]/g, '');
+    let eventosPublicos = [];
+    let eventoSeleccionado = null;
+    let reservaQrActual = null;
+
+    function formatPrecio(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR');
     }
 
-    function escapeHtml(txt) {
-      return String(txt || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    async function cargarDatosPublicos() {
+      let data = null;
 
-    function formatearFechaComentario(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    }
-
-    function obtenerIdItem(item, prefix, idx) {
-      if (item && item.id) return String(item.id);
-      const base = `${prefix}-${idx}-${item && item.titulo ? item.titulo : 'item'}`;
-      return base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    }
-
-    async function cargarComentariosItem(itemId, forzar = false) {
-      if (!itemId) return [];
-      if (!forzar && Array.isArray(comentariosCache[itemId])) {
-        return comentariosCache[itemId];
-      }
-      try {
-        const res = await fetch('/api/comentarios?itemId=' + encodeURIComponent(itemId));
-        if (!res.ok) return comentariosCache[itemId] || [];
-        const data = await res.json();
-        const lista = Array.isArray(data.comentarios) ? data.comentarios : [];
-        comentariosCache[itemId] = lista;
-        return lista;
-      } catch (e) {
-        return comentariosCache[itemId] || [];
-      }
-    }
-
-    function renderListaComentariosHtml(itemId) {
-      const lista = comentariosCache[itemId] || [];
-      if (!lista.length) {
-        return '<div style="opacity:0.65;font-size:12.5px;margin-bottom:10px;">Todavía no hay comentarios. ¡Dejá el primero!</div>';
-      }
-      return lista.map(c => `
-        <div class="comentario-item">
-          <div class="comentario-meta">
-            <span class="comentario-autor">${escapeHtml(c.autor)}</span>
-            <span class="comentario-fecha">${escapeHtml(formatearFechaComentario(c.fecha))}</span>
-          </div>
-          <p class="comentario-texto">${escapeHtml(c.texto)}</p>
-        </div>
-      `).join('');
-    }
-
-    function bloqueComentariosHtml(itemId, tipo, tituloObra) {
-      const safeId = escapeHtml(itemId);
-      const safeTipo = escapeHtml(tipo);
-      const abierto = Boolean(comentariosAbiertos[itemId]);
-      const lista = comentariosCache[itemId] || [];
-
-      return `
-        <div class="comentarios-box" id="box-com-${safeId}">
-          <div class="comentarios-header">
-            <span class="comentarios-titulo">💬 Comentarios (${lista.length})</span>
-            <button type="button" class="comentarios-toggle" onclick="toggleComentarios('${safeId}', '${safeTipo}')">
-              ${abierto ? 'Ocultar' : 'Ver / Dejar comentario'}
-            </button>
-          </div>
-          <div id="panel-com-${safeId}" style="display:${abierto ? 'block' : 'none'};">
-            <div id="lista-com-${safeId}" class="comentarios-lista">
-              ${renderListaComentariosHtml(itemId)}
-            </div>
-            <form class="comentario-form" onsubmit="enviarComentario(event, '${safeId}', '${safeTipo}')">
-              <input type="text" name="autor" maxlength="80" placeholder="Tu nombre" required />
-              <textarea name="texto" maxlength="600" placeholder="Escribí tu comentario sobre ${escapeHtml(tituloObra || 'esta obra')}..." required></textarea>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <span id="msg-com-${safeId}" class="comentario-msg"></span>
-                <button type="submit" class="btn btn-sm">Publicar comentario</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    async function toggleComentarios(itemId) {
-      comentariosAbiertos[itemId] = !comentariosAbiertos[itemId];
-      const panel = document.getElementById('panel-com-' + itemId);
-      const box = document.getElementById('box-com-' + itemId);
-      if (!panel || !box) return;
-
-      const btn = box.querySelector('.comentarios-toggle');
-      if (btn) btn.textContent = comentariosAbiertos[itemId] ? 'Ocultar' : 'Ver / Dejar comentario';
-      panel.style.display = comentariosAbiertos[itemId] ? 'block' : 'none';
-
-      if (comentariosAbiertos[itemId]) {
-        await cargarComentariosItem(itemId, true);
-        const listaEl = document.getElementById('lista-com-' + itemId);
-        const tituloEl = box.querySelector('.comentarios-titulo');
-        if (listaEl) listaEl.innerHTML = renderListaComentariosHtml(itemId);
-        if (tituloEl) tituloEl.textContent = `💬 Comentarios (${(comentariosCache[itemId] || []).length})`;
-      }
-    }
-
-    async function enviarComentario(event, itemId, tipo) {
-      event.preventDefault();
-      const form = event.target;
-      const autorInput = form.querySelector('input[name="autor"]');
-      const textoInput = form.querySelector('textarea[name="texto"]');
-      const btnSubmit = form.querySelector('button[type="submit"]');
-      const msgEl = document.getElementById('msg-com-' + itemId);
-
-      const autor = autorInput ? autorInput.value.trim() : '';
-      const texto = textoInput ? textoInput.value.trim() : '';
-
-      if (!autor || !texto) {
-        if (msgEl) {
-          msgEl.style.color = '#f87171';
-          msgEl.textContent = 'Completá nombre y comentario.';
-        }
-        return;
+      for (const endpoint of ['/api/public', '/api/eventos']) {
+        try {
+          const res = await fetch(endpoint);
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+        } catch (_) {}
       }
 
-      if (btnSubmit) btnSubmit.disabled = true;
-      if (msgEl) {
-        msgEl.style.color = '#ccc';
-        msgEl.textContent = 'Publicando...';
+      if (!data) {
+        try {
+          const local = JSON.parse(localStorage.getItem('manijas_public_cache') || 'null');
+          if (local) data = local;
+        } catch (_) {}
       }
 
-      try {
-        const res = await fetch('/api/comentarios', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ itemId, tipo, autor, texto })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'No se pudo publicar el comentario.');
+      data = data || {};
+      window.CONFIG_PUBLICA.mpAlias = data.mpAlias || '';
+      window.CONFIG_PUBLICA.adminWa = data.adminWa || '';
 
-        comentariosCache[itemId] = Array.isArray(data.comentarios)
-          ? data.comentarios
-          : [data.comentario, ...(comentariosCache[itemId] || [])];
-        comentariosAbiertos[itemId] = true;
-
-        if (autorInput) autorInput.value = '';
-        if (textoInput) textoInput.value = '';
-
-        const box = document.getElementById('box-com-' + itemId);
-        const listaEl = document.getElementById('lista-com-' + itemId);
-        const tituloEl = box ? box.querySelector('.comentarios-titulo') : null;
-        if (listaEl) listaEl.innerHTML = renderListaComentariosHtml(itemId);
-        if (tituloEl) tituloEl.textContent = `💬 Comentarios (${(comentariosCache[itemId] || []).length})`;
-
-        if (msgEl) {
-          msgEl.style.color = '#4ade80';
-          msgEl.textContent = '¡Comentario publicado!';
-        }
-      } catch (e) {
-        if (msgEl) {
-          msgEl.style.color = '#f87171';
-          msgEl.textContent = e.message;
-        }
-      } finally {
-        if (btnSubmit) btnSubmit.disabled = false;
-      }
+      aplicarPerfilPublico(data.perfil || {});
+      eventosPublicos = Array.isArray(data.eventos) ? data.eventos : [];
+      renderEventosPublicos();
+      renderIntegrantesPublicos(Array.isArray(data.integrantes) ? data.integrantes : []);
+      renderProducidosPublicos(Array.isArray(data.archivo) ? data.archivo : []);
+      cargarSponsorsPublicos();
     }
 
-    async function precargarComentarios(items) {
-      if (!Array.isArray(items) || !items.length) return;
-      await Promise.all(items.map(it => cargarComentariosItem(it.id, false)));
-      items.forEach(it => {
-        const box = document.getElementById('box-com-' + it.id);
-        const listaEl = document.getElementById('lista-com-' + it.id);
-        const tituloEl = box ? box.querySelector('.comentarios-titulo') : null;
-        if (listaEl) listaEl.innerHTML = renderListaComentariosHtml(it.id);
-        if (tituloEl) tituloEl.textContent = `💬 Comentarios (${(comentariosCache[it.id] || []).length})`;
+    function aplicarPerfilPublico(perfil) {
+      const root = document.documentElement;
+      const g = (perfil.secciones && perfil.secciones.global) || {};
+
+      if (g.colorFondo) root.style.setProperty('--bg-page', g.colorFondo);
+      if (g.colorCard) root.style.setProperty('--bg-card', g.colorCard);
+      if (g.colorAcento) root.style.setProperty('--accent', g.colorAcento);
+      if (g.colorBoton) root.style.setProperty('--btn-bg', g.colorBoton);
+      if (g.colorTexto) root.style.setProperty('--text-main', g.colorTexto);
+
+      if (perfil.logo) {
+        const img = document.getElementById('headerLogo');
+        img.src = perfil.logo;
+        img.style.display = 'block';
+      }
+
+      const hero = (perfil.secciones && perfil.secciones.hero) || {};
+      if (hero.titulo) document.getElementById('heroTitulo').textContent = hero.titulo;
+      if (hero.subtitulo) document.getElementById('heroSubtitulo').textContent = hero.subtitulo;
+
+      const secMap = [
+        ['funciones', 'secFuncionesTitulo', 'secFuncionesSub'],
+        ['compania', 'secCompaniaTitulo', 'secCompaniaSub'],
+        ['integrantes', 'secIntegrantesTitulo', 'secIntegrantesSub'],
+        ['producidos', 'secProducidosTitulo', 'secProducidosSub'],
+        ['contacto', 'secContactoTitulo', 'secContactoSub']
+      ];
+
+      secMap.forEach(([key, titId, subId]) => {
+        const cfg = perfil.secciones && perfil.secciones[key];
+        if (cfg?.titulo) document.getElementById(titId).textContent = cfg.titulo;
+        if (cfg?.subtitulo) document.getElementById(subId).textContent = cfg.subtitulo;
       });
+
+      if (perfil.resena) {
+        document.getElementById('compResenaTexto').textContent = perfil.resena;
+      }
+
+      const contactoItems = [];
+      if (perfil.instagram) contactoItems.push(`<div><strong>Instagram:</strong> ${perfil.instagram}</div>`);
+      if (perfil.facebook) contactoItems.push(`<div><strong>Facebook:</strong> ${perfil.facebook}</div>`);
+      if (perfil.youtube) contactoItems.push(`<div><strong>YouTube:</strong> ${perfil.youtube}</div>`);
+      if (perfil.whatsapp) contactoItems.push(`<div><strong>WhatsApp:</strong> ${perfil.whatsapp}</div>`);
+      if (perfil.email) contactoItems.push(`<div><strong>Email:</strong> ${perfil.email}</div>`);
+
+      document.getElementById('contactoDatos').innerHTML = contactoItems.length
+        ? contactoItems.join('')
+        : '<div style="color:var(--text-muted);">Consultá nuestras redes oficiales para más información.</div>';
     }
 
-    function hexToRgb(hex) {
-      const clean = String(hex || '#0a0a0a').replace('#', '');
-      const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
-
-    function obtenerEstiloFondoCSS(cfg) {
-      const alpha = Math.max(0, Math.min(0.95, Number(cfg.overlay ?? 70) / 100));
-      const rgb = hexToRgb(cfg.colorFondo || '#0a0a0a');
-      const velo = `linear-gradient(rgba(${rgb.r},${rgb.g},${rgb.b},${alpha}), rgba(${rgb.r},${rgb.g},${rgb.b},${alpha}))`;
-
-      if (cfg.bgImage) {
-        return {
-          backgroundColor: cfg.colorFondo,
-          backgroundImage: `${velo}, url("${cfg.bgImage}")`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center'
-        };
-      }
-
-      const mapaTexturas = {
-        none: { img: 'none', size: 'auto', pos: '0 0' },
-        terciopelo: { img: `${velo}, repeating-linear-gradient(90deg, rgba(160,15,35,0.6) 0px, rgba(50,4,12,0.8) 18px, rgba(160,15,35,0.6) 36px)`, size: 'auto', pos: '0 0' },
-        terciopelo_azul: { img: `${velo}, repeating-linear-gradient(90deg, rgba(20,45,110,0.6) 0px, rgba(8,18,48,0.85) 20px, rgba(20,45,110,0.6) 40px)`, size: 'auto', pos: '0 0' },
-        papel: { img: `${velo}, radial-gradient(rgba(255,245,220,0.18) 1px, transparent 0), radial-gradient(rgba(210,180,140,0.14) 1px, transparent 0)`, size: '20px 20px', pos: '0 0, 10px 10px' },
-        papel_kraft: { img: `${velo}, repeating-linear-gradient(45deg, rgba(180,140,90,0.14) 0 2px, transparent 2px 6px), radial-gradient(rgba(140,100,60,0.2) 1px, transparent 0)`, size: '18px 18px', pos: '0 0' },
-        ladrillo: { img: `${velo}, linear-gradient(335deg, rgba(165,65,45,0.35) 23px, transparent 23px), linear-gradient(155deg, rgba(145,55,38,0.35) 23px, transparent 23px)`, size: '58px 58px', pos: '0 2px, 4px 35px' },
-        madera: { img: `${velo}, repeating-linear-gradient(0deg, rgba(130,80,38,0.35) 0px, rgba(70,40,18,0.45) 28px, rgba(15,8,4,0.65) 30px)`, size: 'auto', pos: '0 0' },
-        parquet: { img: `${velo}, repeating-linear-gradient(45deg, rgba(120,75,35,0.25) 0 14px, rgba(60,35,15,0.35) 14px 28px)`, size: 'auto', pos: '0 0' },
-        grilla: { img: `${velo}, linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)`, size: '30px 30px', pos: '0 0' },
-        hormigon: { img: `${velo}, radial-gradient(circle at 20% 30%, rgba(255,255,255,0.12), transparent 40%), radial-gradient(circle at 80% 70%, rgba(180,180,180,0.12), transparent 45%)`, size: '140px 140px', pos: '0 0' },
-        lienzo: { img: `${velo}, repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 4px)`, size: '8px 8px', pos: '0 0' },
-        arpillera: { img: `${velo}, repeating-linear-gradient(45deg, rgba(190,155,100,0.15) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(190,155,100,0.15) 0 2px, transparent 2px 5px)`, size: '12px 12px', pos: '0 0' },
-        marmol: { img: `${velo}, linear-gradient(125deg, transparent 35%, rgba(255,255,255,0.12) 45%, transparent 55%), linear-gradient(45deg, transparent 60%, rgba(200,200,200,0.09) 70%, transparent 80%)`, size: '260px 260px', pos: '0 0' },
-        metal: { img: `${velo}, radial-gradient(rgba(255,255,255,0.18) 2px, transparent 2px)`, size: '16px 16px', pos: '0 0' },
-        acustico: { img: `${velo}, linear-gradient(135deg, rgba(255,255,255,0.09) 25%, transparent 25%), linear-gradient(225deg, rgba(255,255,255,0.09) 25%, transparent 25%)`, size: '24px 24px', pos: '0 0' },
-        cortina_pliegue: { img: `${velo}, repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0px, rgba(0,0,0,0.4) 12px, rgba(255,255,255,0.1) 24px)`, size: 'auto', pos: '0 0' },
-        foco_cenital: { img: `${velo}, radial-gradient(ellipse at 50% 0%, rgba(255,230,150,0.45), transparent 68%)`, size: '100% 100%', pos: '0 0' },
-        foco_cruzado: { img: `${velo}, radial-gradient(circle at 15% 10%, rgba(255,210,130,0.32), transparent 55%), radial-gradient(circle at 85% 10%, rgba(130,180,255,0.32), transparent 55%)`, size: '100% 100%', pos: '0 0' },
-        partitura: { img: `${velo}, repeating-linear-gradient(0deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 8px, transparent 8px 26px)`, size: 'auto', pos: '0 0' },
-        cuaderno: { img: `${velo}, repeating-linear-gradient(0deg, rgba(120,170,255,0.14) 0 1px, transparent 1px 28px)`, size: 'auto', pos: '0 0' },
-        diagonales: { img: `${velo}, repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 14px)`, size: 'auto', pos: '0 0' },
-        rombos: { img: `${velo}, linear-gradient(45deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.08) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.08) 75%)`, size: '36px 36px', pos: '0 0, 0 18px, 18px -18px, -18px 0' },
-        damero: { img: `${velo}, conic-gradient(rgba(255,255,255,0.08) 90deg, transparent 90deg 180deg, rgba(255,255,255,0.08) 180deg 270deg, transparent 270deg)`, size: '44px 44px', pos: '0 0' },
-        ondas: { img: `${velo}, repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08) 0 2px, transparent 2px 18px)`, size: 'auto', pos: '0 0' },
-        estrellas: { img: `${velo}, radial-gradient(rgba(255,235,180,0.35) 1px, transparent 0), radial-gradient(rgba(255,255,255,0.25) 1.5px, transparent 0)`, size: '64px 64px', pos: '0 0, 32px 32px' },
-        carbonilla: { img: `${velo}, repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 5px), repeating-linear-gradient(65deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 7px)`, size: 'auto', pos: '0 0' },
-        bruma: { img: `${velo}, radial-gradient(ellipse at 30% 60%, rgba(200,210,230,0.22), transparent 55%), radial-gradient(ellipse at 75% 40%, rgba(200,210,230,0.18), transparent 50%)`, size: '100% 100%', pos: '0 0' },
-        mosaico: { img: `${velo}, linear-gradient(90deg, rgba(255,255,255,0.09) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,0.09) 1px, transparent 1px)`, size: '48px 24px', pos: '0 0' },
-        rayas_finas: { img: `${velo}, repeating-linear-gradient(90deg, rgba(255,255,255,0.09) 0 1px, transparent 1px 12px)`, size: 'auto', pos: '0 0' },
-        marco_dorado: { img: `${velo}, radial-gradient(circle at 0 0, rgba(251,191,36,0.22) 12px, transparent 13px), radial-gradient(circle at 100% 100%, rgba(251,191,36,0.22) 12px, transparent 13px)`, size: '48px 48px', pos: '0 0' }
-      };
-
-      const t = mapaTexturas[cfg.textura || 'none'] || mapaTexturas.none;
-      return {
-        backgroundColor: cfg.colorFondo,
-        backgroundImage: t.img,
-        backgroundSize: t.size,
-        backgroundPosition: t.pos
-      };
-    }
-
-    function aplicarEstiloABanda(bandId, titleId, subId, cfg) {
-      if (!cfg) return;
-      const band = document.getElementById(bandId);
-      if (band) {
-        const bg = obtenerEstiloFondoCSS(cfg);
-        band.style.backgroundColor = bg.backgroundColor;
-        band.style.backgroundImage = bg.backgroundImage;
-        band.style.backgroundSize = bg.backgroundSize;
-        band.style.backgroundPosition = bg.backgroundPosition;
-        if (cfg.colorTexto) band.style.color = cfg.colorTexto;
-        if (cfg.fuenteCuerpo) band.style.fontFamily = cfg.fuenteCuerpo;
-        if (cfg.colorCard) band.style.setProperty('--card-color', cfg.colorCard);
-        if (cfg.colorAcento) band.style.setProperty('--accent-color', cfg.colorAcento);
-        if (cfg.colorBoton) band.style.setProperty('--btn-color', cfg.colorBoton);
-      }
-      const tEl = document.getElementById(titleId);
-      if (tEl) {
-        if (cfg.titulo && cfg.titulo.trim()) tEl.textContent = cfg.titulo.trim();
-        if (cfg.fuenteTitulos) tEl.style.fontFamily = cfg.fuenteTitulos;
-        if (bandId !== 'sec-hero' && cfg.colorAcento) tEl.style.color = cfg.colorAcento;
-        if (bandId === 'sec-hero' && cfg.colorTexto) tEl.style.color = cfg.colorTexto;
-      }
-      const sEl = document.getElementById(subId);
-      if (sEl) {
-        if (typeof cfg.subtitulo === 'string' && cfg.subtitulo.trim()) sEl.textContent = cfg.subtitulo.trim();
-        if (cfg.fuenteCuerpo) sEl.style.fontFamily = cfg.fuenteCuerpo;
-      }
-    }
-
-    function aplicarSeccionesPublicas(secciones) {
-      if (!secciones) return;
-      seccionesCfg = secciones;
-
-      if (secciones.global) {
-        const g = secciones.global;
-        const root = document.documentElement;
-        if (g.colorFondo) root.style.setProperty('--bg-color', g.colorFondo);
-        if (g.colorCard) root.style.setProperty('--card-color', g.colorCard);
-        if (g.colorAcento) root.style.setProperty('--accent-color', g.colorAcento);
-        if (g.colorBoton) root.style.setProperty('--btn-color', g.colorBoton);
-        if (g.colorTexto) root.style.setProperty('--text-color', g.colorTexto);
-        if (g.fuenteTitulos) root.style.setProperty('--font-title', g.fuenteTitulos);
-        if (g.fuenteCuerpo) root.style.setProperty('--font-body', g.fuenteCuerpo);
-
-        const bg = obtenerEstiloFondoCSS(g);
-        document.body.style.backgroundColor = bg.backgroundColor;
-        document.body.style.backgroundImage = bg.backgroundImage;
-        document.body.style.backgroundSize = bg.backgroundSize;
-        document.body.style.backgroundPosition = bg.backgroundPosition;
-      }
-
-      aplicarEstiloABanda('sec-hero', 'heroTitle', 'heroSub', secciones.hero);
-      if (secciones.hero && secciones.hero.colorBoton) {
-        document.getElementById('heroBtn').style.background = secciones.hero.colorBoton;
-      }
-      aplicarEstiloABanda('sec-funciones', 'funcionesTitle', 'funcionesSub', secciones.funciones);
-      aplicarEstiloABanda('sec-compania', 'companiaTitle', 'companiaSub', secciones.compania);
-      aplicarEstiloABanda('sec-integrantes', 'integrantesTitle', 'integrantesSub', secciones.integrantes);
-      aplicarEstiloABanda('sec-producidos', 'producidosTitle', 'producidosSub', secciones.producidos);
-      aplicarEstiloABanda('sec-contacto', 'contactoTitle', 'contactoSub', secciones.contacto);
-    }
-
-    async function cargarTodo() {
-      const cont = document.getElementById('cartelera');
-      try {
-        const res = await fetch('/api/eventos');
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al cargar');
-
-        eventosList = (data.eventos || []).map((ev, idx) => ({
-          ...ev,
-          id: obtenerIdItem(ev, 'cartel', idx)
-        }));
-        archivoList = (data.archivo || []).map((o, idx) => ({
-          ...o,
-          id: obtenerIdItem(o, 'producido', idx)
-        }));
-        integrantesList = data.integrantes || [];
-        perfilGlobal = data.perfil || {};
-        adminWaFallback = data.adminWa || '';
-
-        renderPerfil(perfilGlobal);
-        renderCartelera();
-        renderIntegrantes(integrantesList);
-        renderArchivo(archivoList);
-
-        precargarComentarios([
-          ...eventosList.map(ev => ({ id: ev.id })),
-          ...archivoList.map(o => ({ id: o.id }))
-        ]);
-      } catch (e) {
-        cont.innerHTML = '<div class="card"><div class="card-body" style="color:#f87171;">No se pudo conectar: ' + escapeHtml(e.message) + '</div></div>';
-      }
-      cargarAuspiciantes();
-    }
-
-    async function cargarAuspiciantes() {
-      const grid = document.getElementById('sponsors-grid');
-      if (!grid) return;
-      try {
-        const res = await fetch('/api/sponsors');
-        const data = await res.json();
-        sponsorsList = Array.isArray(data) ? data : [];
-        if (!sponsorsList.length) {
-          grid.innerHTML = '';
-          return;
-        }
-        grid.innerHTML = sponsorsList.map((s, idx) => `
-          <button type="button" class="sponsor-item" onclick="abrirModalSponsor(${idx})" title="Ver contacto de ${escapeHtml(s.nombre)}">
-            <img src="${escapeHtml(s.logoUrl)}" alt="${escapeHtml(s.nombre)}" />
-          </button>
-        `).join('');
-      } catch (e) {
-        grid.innerHTML = '';
-      }
-    }
-
-    function abrirModalSponsor(idx) {
-      const sp = sponsorsList[idx];
-      if (!sp) return;
-
-      document.getElementById('spModalLogo').src = sp.logoUrl;
-      document.getElementById('spModalNombre').textContent = sp.nombre;
-
-      const waLimpio = soloDigitos(sp.whatsapp);
-      let html = '';
-
-      if (sp.direccion) {
-        const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(sp.direccion);
-        html += `
-          <div class="sp-info-row">
-            <div style="font-size:12px;color:#aaa;margin-bottom:4px;">📍 Dirección postal</div>
-            <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(sp.direccion)}</div>
-            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="maps-btn" style="margin-top:0;">🗺️ Ver en Google Maps</a>
-          </div>
-        `;
-      }
-
-      if (waLimpio) {
-        const textoHola = encodeURIComponent(`Hola ${sp.nombre}! Vi su auspicio en Manijas Producciones.`);
-        html += `
-          <div class="sp-info-row">
-            <div style="font-size:12px;color:#aaa;margin-bottom:4px;">📱 WhatsApp</div>
-            <div style="font-weight:600;margin-bottom:8px;">+${waLimpio}</div>
-            <a href="https://wa.me/${waLimpio}?text=${textoHola}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:0;">💬 Contactar por WhatsApp</a>
-          </div>
-        `;
-      }
-
-      if (sp.link) {
-        html += `
-          <div class="sp-info-row" style="text-align:center;">
-            <a href="${formatUrl(sp.link, '')}" target="_blank" rel="noopener noreferrer" class="btn" style="width:100%;">🌐 Visitar web / red social</a>
-          </div>
-        `;
-      }
-
-      if (!html) {
-        html = '<p style="color:#aaa;font-size:14px;">Auspiciante oficial de Manijas Producciones.</p>';
-      }
-
-      document.getElementById('spModalDetalle').innerHTML = html;
-      document.getElementById('modalSponsor').style.display = 'flex';
-    }
-
-    function cerrarModalSponsor() {
-      document.getElementById('modalSponsor').style.display = 'none';
-    }
-
-    function abrirModalManijasLinks() {
-      const p = perfilGlobal || {};
-      const logoEl = document.getElementById('manijasModalLogo');
-      if (p.logo) {
-        logoEl.src = p.logo;
-        logoEl.style.display = 'block';
-      } else {
-        logoEl.style.display = 'none';
-      }
-
-      const waNum = soloDigitos(p.whatsapp || adminWaFallback);
-      let html = '';
-
-      if (waNum) {
-        const msg = encodeURIComponent('Hola Manijas Producciones! Me gustaría sumarme a apoyar sus proyectos.');
-        html += `<a href="https://wa.me/${waNum}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:0;margin-bottom:10px;">💬 Escribirnos por WhatsApp</a>`;
-      }
-      if (p.instagram) {
-        html += `<a href="${formatUrl(p.instagram, 'https://instagram.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">📸 Instagram de Manijas Producciones</a>`;
-      }
-      if (p.facebook) {
-        html += `<a href="${formatUrl(p.facebook, 'https://facebook.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">📘 Facebook de Manijas Producciones</a>`;
-      }
-      if (p.youtube) {
-        html += `<a href="${formatUrl(p.youtube, 'https://youtube.com/')}" target="_blank" rel="noopener noreferrer" class="manijas-link-btn">▶️ Canal de YouTube</a>`;
-      }
-      if (p.email) {
-        html += `<a href="mailto:${escapeHtml(p.email)}?subject=${encodeURIComponent('Apoyo a Manijas Producciones')}" class="manijas-link-btn">📧 ${escapeHtml(p.email)}</a>`;
-      }
-
-      if (!html) {
-        html = `
-          <p style="color:#aaa;font-size:14px;margin-bottom:12px;">Seguinos y escribinos desde nuestra sección de contacto.</p>
-          <a href="#contacto" onclick="cerrarModalManijasLinks()" class="btn" style="width:100%;">Ir a Contacto y Redes</a>
-        `;
-      }
-
-      document.getElementById('manijasLinksLista').innerHTML = html;
-      document.getElementById('modalManijasLinks').style.display = 'flex';
-    }
-
-    function cerrarModalManijasLinks() {
-      document.getElementById('modalManijasLinks').style.display = 'none';
-    }
-
-    function renderPerfil(p) {
-      if (p.secciones) {
-        aplicarSeccionesPublicas(p.secciones);
-      }
-      if (p.logo) {
-        const navLogo = document.getElementById('navLogo');
-        const heroLogo = document.getElementById('heroLogo');
-        navLogo.src = p.logo;
-        navLogo.style.display = 'block';
-        heroLogo.src = p.logo;
-        heroLogo.style.display = 'block';
-      }
-      if (p.resena && p.resena.trim()) {
-        document.getElementById('resenaCompania').textContent = p.resena;
-      }
-      const contactoDiv = document.getElementById('contactoInfo');
-      let cHtml = '';
-      if (p.email) cHtml += '<div>📧 Email: <a href="mailto:' + escapeHtml(p.email) + '" style="color:var(--accent-color);">' + escapeHtml(p.email) + '</a></div>';
-      if (p.whatsapp) cHtml += '<div style="margin-top:4px;">📱 WhatsApp Producción: <strong>+' + soloDigitos(p.whatsapp) + '</strong></div>';
-      contactoDiv.innerHTML = cHtml;
-
-      const redes = document.getElementById('redesLinks');
-      let rHtml = '';
-      if (p.instagram) rHtml += '<a href="' + formatUrl(p.instagram, 'https://instagram.com/') + '" target="_blank" class="social-pill">📸 Instagram</a>';
-      if (p.facebook) rHtml += '<a href="' + formatUrl(p.facebook, 'https://facebook.com/') + '" target="_blank" class="social-pill">📘 Facebook</a>';
-      if (p.youtube) rHtml += '<a href="' + formatUrl(p.youtube, 'https://youtube.com/') + '" target="_blank" class="social-pill">▶️ YouTube</a>';
-      if (p.whatsapp) rHtml += '<a href="https://wa.me/' + soloDigitos(p.whatsapp) + '" target="_blank" class="social-pill">💬 WhatsApp</a>';
-      redes.innerHTML = rHtml || '<span style="opacity:0.65;font-size:14px;">Configurá los enlaces desde el panel Admin -> Logo, Reseña y Redes.</span>';
-    }
-
-    function formatUrl(val, prefix) {
-      const v = String(val || '').trim();
-      if (!v) return '#';
-      if (v.startsWith('http://') || v.startsWith('https://')) return v;
-      if (prefix) return prefix + v.replace(/^@/, '');
-      return 'https://' + v;
-    }
-
-    function obtenerLinkMaps(ev) {
-      if (ev.mapsUrl && ev.mapsUrl.trim()) {
-        return formatUrl(ev.mapsUrl, '');
-      }
-      const query = [ev.sala || ev.lugar, ev.direccion, ev.ciudad, 'Argentina'].filter(Boolean).join(', ');
-      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
-    }
-
-    function renderCartelera() {
-      const cont = document.getElementById('cartelera');
-      const sec = seccionesCfg.funciones || {};
-      const fTit = sec.fuenteTitulos || 'var(--font-title)';
-      const fCuerpo = sec.fuenteCuerpo || 'var(--font-body)';
-
-      if (!eventosList.length) {
-        cont.innerHTML = '<div class="card"><div class="card-body">Próximamente anunciaremos nuevas funciones.</div></div>';
+    function renderEventosPublicos() {
+      const cont = document.getElementById('listaEventos');
+      if (!eventosPublicos.length) {
+        cont.innerHTML = '<p style="color:var(--text-muted);">Por el momento no hay funciones publicadas.</p>';
         return;
       }
 
-      cont.innerHTML = eventosList.map(ev => {
-        const disp = Number(ev.cupo) - Number(ev.vendidas || 0);
-        const agotado = disp <= 0;
+      cont.innerHTML = eventosPublicos.map(ev => {
+        const cupo = Number(ev.cupo || 0);
+        const vendidas = Number(ev.vendidas || 0);
+        const disponibles = Math.max(0, cupo - vendidas);
+        const agotadas = cupo > 0 && disponibles <= 0;
 
-        let linksObra = '';
-        if (ev.web) linksObra += '<a href="' + formatUrl(ev.web, '') + '" target="_blank" class="obra-link-pill">🌐 Web</a>';
-        if (ev.instagram) linksObra += '<a href="' + formatUrl(ev.instagram, 'https://instagram.com/') + '" target="_blank" class="obra-link-pill">📸 Instagram</a>';
-        if (ev.facebook) linksObra += '<a href="' + formatUrl(ev.facebook, 'https://facebook.com/') + '" target="_blank" class="obra-link-pill">📘 Facebook</a>';
-        if (ev.alternativa) linksObra += '<a href="' + formatUrl(ev.alternativa, '') + '" target="_blank" class="obra-link-pill">🎭 Alternativa Teatral</a>';
-
-        const salaTexto = ev.sala || ev.lugar || '';
-        const dirTexto = ev.direccion || '';
-        const ciudadTexto = ev.ciudad || '';
-        const linkMaps = obtenerLinkMaps(ev);
+        const ubicacion = [ev.sala || ev.lugar, ev.direccion, ev.ciudad].filter(Boolean).join(' · ');
 
         return `
-          <div class="card" style="font-family:${fCuerpo};">
-            ${ev.afiche ? `<img src="${escapeHtml(ev.afiche)}" class="afiche-img" alt="${escapeHtml(ev.titulo)}" />` : ''}
-            <div class="card-body">
-              <span class="badge ${agotado ? 'badge-out' : 'badge-ok'}">
-                ${agotado ? 'ENTRADAS AGOTADAS' : `Disponibles: ${disp}`}
-              </span>
-              <div class="meta-tag">${escapeHtml(ev.grupo || 'Manijas Producciones')}</div>
-              <h3 style="margin:6px 0 6px;font-size:22px;font-family:${fTit};">${escapeHtml(ev.titulo)}</h3>
-              ${ev.director ? `<p style="opacity:0.9;margin:2px 0 8px;font-size:14px;">🎬 Dirección: <strong>${escapeHtml(ev.director)}</strong></p>` : ''}
-              ${ev.sinopsis ? `<p style="opacity:0.78;font-size:14px;line-height:1.45;margin:0 0 8px;">${escapeHtml(ev.sinopsis)}</p>` : ''}
-              ${linksObra ? `<div class="obra-links">${linksObra}</div>` : ''}
-              <div style="margin-top:auto;">
-                <p style="opacity:0.88;margin:4px 0;font-size:14px;">📅 ${escapeHtml(ev.fecha)} · ⏰ ${escapeHtml(ev.hora)} hs</p>
-                ${salaTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🎭 Sala: <strong>${escapeHtml(salaTexto)}</strong></p>` : ''}
-                ${dirTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">📍 Dirección: ${escapeHtml(dirTexto)}</p>` : ''}
-                ${ciudadTexto ? `<p style="opacity:0.88;margin:4px 0;font-size:14px;">🏙️ Ciudad: ${escapeHtml(ciudadTexto)}</p>` : ''}
-                ${(salaTexto || dirTexto || ciudadTexto || ev.mapsUrl) ? `<a href="${linkMaps}" target="_blank" class="maps-btn">🗺️ Ver ubicación en Google Maps</a>` : ''}
-                <p style="color:var(--accent-color);font-weight:700;font-size:19px;margin:12px 0;">$${escapeHtml(ev.precio)}</p>
-                ${agotado
-                  ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
-                  : `<button class="btn" style="width:100%;" onclick="abrirReserva('${escapeHtml(ev.id)}')">Reservar entradas</button>`
-                }
-                <button type="button" class="btn-gestionar" onclick="abrirGestionarEntrada('${escapeHtml(ev.id)}')">
-                  Gestionar entrada
-                </button>
+          <article class="card-evento">
+            <div>
+              ${ev.afiche ? `<img class="card-afiche" src="${ev.afiche}" alt="${ev.titulo}" />` : ''}
+              <div class="card-body">
+                <div class="card-grupo">${ev.grupo || 'Manijas Producciones'}</div>
+                <h3 class="card-titulo">${ev.titulo}</h3>
+                <div class="card-meta">
+                  📅 ${ev.fecha || ''} ${ev.hora ? '· 🕒 ' + ev.hora + 'hs' : ''}<br/>
+                  ${ubicacion ? '📍 ' + ubicacion : ''}
+                </div>
+                ${ev.sinopsis ? `<p class="card-sinopsis">${ev.sinopsis}</p>` : ''}
               </div>
-              ${bloqueComentariosHtml(ev.id, 'cartel', ev.titulo)}
             </div>
-          </div>
+            <div class="card-pie">
+              <div>
+                <div class="precio">${formatPrecio(ev.precio)}</div>
+                <div class="cupo-info">${agotadas ? '0 disponibles' : disponibles + ' disponibles'}</div>
+              </div>
+              ${
+                agotadas
+                  ? '<span class="badge-agotado">ENTRADAS AGOTADAS</span>'
+                  : `<button type="button" class="btn" onclick="abrirFormularioReserva('${ev.id}')">Reservar</button>`
+              }
+            </div>
+          </article>
         `;
       }).join('');
     }
 
-    function abrirGestionarEntrada(eventoId) {
-      eventoGestionActual = eventosList.find(e => e.id === eventoId) || null;
-      document.getElementById('gestionObraSub').textContent = eventoGestionActual
-        ? `Espectáculo: ${eventoGestionActual.titulo} (${eventoGestionActual.fecha} · ${eventoGestionActual.hora} hs)`
-        : 'Ingresá tu código para anular la compra o reserva.';
-      document.getElementById('gestionCodigo').value = '';
-      const msg = document.getElementById('gestionMsg');
-      msg.style.color = '#ccc';
-      msg.textContent = '';
-      const btn = document.getElementById('btnAnularEntrada');
-      if (btn) btn.disabled = false;
-      document.getElementById('modalGestionarEntrada').style.display = 'flex';
-    }
+    function abrirFormularioReserva(eventoId) {
+      const ev = eventosPublicos.find(e => e.id === eventoId);
+      if (!ev) return;
 
-    function cerrarModalGestionar() {
-      document.getElementById('modalGestionarEntrada').style.display = 'none';
-    }
-
-    async function anularEntrada() {
-      const codigo = document.getElementById('gestionCodigo').value.trim().toUpperCase();
-      const msg = document.getElementById('gestionMsg');
-      const btn = document.getElementById('btnAnularEntrada');
-
-      if (!codigo) {
-        msg.style.color = '#f87171';
-        msg.textContent = 'Ingresá el código de tu entrada.';
+      const disponibles = Math.max(0, Number(ev.cupo || 0) - Number(ev.vendidas || 0));
+      if (disponibles <= 0) {
+        alert('ENTRADAS AGOTADAS para esta función.');
         return;
       }
 
-      if (btn) btn.disabled = true;
-      msg.style.color = '#ccc';
-      msg.textContent = 'Procesando anulación...';
+      eventoSeleccionado = ev;
+      document.getElementById('seccionReserva').style.display = 'block';
+      document.getElementById('resEventoResumen').textContent =
+        `${ev.titulo} · ${ev.fecha || ''} ${ev.hora ? ev.hora + 'hs' : ''} · ${formatPrecio(ev.precio)} c/u (${disponibles} disponibles)`;
 
-      try {
-        const res = await fetch('/api/anular-entrada', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            codigo,
-            eventoId: eventoGestionActual ? eventoGestionActual.id : ''
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'No se pudo anular la entrada.');
+      const maxSel = Math.min(disponibles, 10);
+      const selCant = document.getElementById('resCantidad');
+      selCant.innerHTML = Array.from({ length: maxSel }, (_, i) => i + 1)
+        .map(n => `<option value="${n}">${n} ${n === 1 ? 'entrada' : 'entradas'}</option>`)
+        .join('');
 
-        msg.style.color = '#4ade80';
-        msg.textContent = data.estabaAbonada
-          ? `Entrada ${codigo} anulada. Recordá que si su entrada fue abonada no se reintegrará el dinero.`
-          : `Entrada ${codigo} anulada correctamente.`;
-        cargarTodo();
-      } catch (e) {
-        msg.style.color = '#f87171';
-        msg.textContent = e.message;
-        if (btn) btn.disabled = false;
-      }
+      renderizarCamposAsistentes();
+      document.getElementById('seccionReserva').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function renderIntegrantes(lista) {
-      const cont = document.getElementById('listaIntegrantesPublica');
-      if (!lista.length) return;
-      const sec = seccionesCfg.integrantes || {};
-      const fTit = sec.fuenteTitulos || 'var(--font-title)';
-      const fCv = sec.fuenteCuerpo || 'var(--font-body)';
-
-      cont.innerHTML = lista.map((i, idx) => {
-        const tieneCv = Boolean((i.cv && i.cv.trim()) || i.cvArchivoData);
-        return `
-          <div class="int-card" style="font-family:${fCv};">
-            ${i.foto ? `<img src="${escapeHtml(i.foto)}" class="int-foto" alt="${escapeHtml(i.nombre)}" />` : '<div class="int-foto" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🎭</div>'}
-            <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${escapeHtml(i.nombre)}</h3>
-            ${i.rol ? `<div style="opacity:0.9;font-size:13px;font-weight:600;margin-top:4px;">${escapeHtml(i.rol)}</div>` : ''}
-            ${i.titulos ? `<div class="int-titulos" style="font-family:${fCv};">${escapeHtml(i.titulos)}</div>` : ''}
-            ${tieneCv ? `<button type="button" class="cv-link-btn" onclick="abrirModalCV(${idx})">Ver Currículum Vitae →</button>` : ''}
-          </div>
-        `;
-      }).join('');
+    function cerrarFormularioReserva() {
+      eventoSeleccionado = null;
+      document.getElementById('seccionReserva').style.display = 'none';
+      document.getElementById('formReserva').reset();
+      document.getElementById('camposAsistentes').innerHTML = '';
     }
 
-    function abrirModalCV(idx) {
-      const persona = integrantesList[idx];
-      if (!persona) return;
-      const sec = seccionesCfg.integrantes || {};
-      const fTit = sec.fuenteTitulos || 'var(--font-title)';
-      const fCv = sec.fuenteCuerpo || 'var(--font-body)';
-
-      const box = document.getElementById('modalCVBox');
-      box.style.background = sec.colorCard || '#181818';
-      box.style.color = sec.colorTexto || '#f5f5f5';
-      box.style.fontFamily = fCv;
-
-      const nomEl = document.getElementById('cvModalNombre');
-      nomEl.textContent = persona.nombre;
-      nomEl.style.fontFamily = fTit;
-      nomEl.style.color = sec.colorAcento || '#fbbf24';
-
-      document.getElementById('cvModalRol').textContent = persona.rol || '';
-
-      const titEl = document.getElementById('cvModalTitulos');
-      titEl.textContent = persona.titulos || '';
-      titEl.style.display = persona.titulos ? 'block' : 'none';
-
-      const txtEl = document.getElementById('cvModalTexto');
-      if (persona.cv && persona.cv.trim()) {
-        txtEl.textContent = persona.cv;
-        txtEl.style.display = 'block';
-      } else {
-        txtEl.textContent = '';
-        txtEl.style.display = 'none';
-      }
-
-      const descEl = document.getElementById('cvModalDescarga');
-      if (persona.cvArchivoData) {
-        descEl.innerHTML = `<a href="${persona.cvArchivoData}" download="${persona.cvArchivoNombre || 'CV_' + persona.nombre}" class="cv-download-btn">📄 Descargar CV (${persona.cvArchivoNombre || 'Archivo'})</a>`;
-      } else {
-        descEl.innerHTML = '';
-      }
-
-      document.getElementById('modalCV').style.display = 'flex';
-    }
-
-    function cerrarModalCV() {
-      document.getElementById('modalCV').style.display = 'none';
-    }
-
-    function renderArchivo(lista) {
-      const cont = document.getElementById('listaArchivoPublica');
-      if (!lista.length) return;
-      const sec = seccionesCfg.producidos || {};
-      const fTit = sec.fuenteTitulos || 'var(--font-title)';
-      const fCuerpo = sec.fuenteCuerpo || 'var(--font-body)';
-
-      cont.innerHTML = lista.map(o => `
-        <div class="card" style="font-family:${fCuerpo};">
-          <div class="card-body">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="margin:0;color:var(--accent-color);font-size:20px;font-family:${fTit};">${escapeHtml(o.titulo)}</h3>
-              ${o.anio ? `<span class="badge badge-ok">${escapeHtml(o.anio)}</span>` : ''}
-            </div>
-            ${o.director ? `<p style="opacity:0.9;font-size:14px;margin:6px 0;">🎬 Dirección: <strong>${escapeHtml(o.director)}</strong></p>` : ''}
-            ${o.sinopsis ? `<p style="opacity:0.82;font-size:14px;line-height:1.5;margin:8px 0;">${escapeHtml(o.sinopsis)}</p>` : ''}
-            ${(o.fotos && o.fotos.length) ? `<div class="obra-galeria">${o.fotos.map(f => `<img src="${escapeHtml(f)}" alt="${escapeHtml(o.titulo)}" />`).join('')}</div>` : ''}
-            ${o.video ? `<video src="${escapeHtml(o.video)}" controls playsinline class="obra-video"></video>` : ''}
-            ${bloqueComentariosHtml(o.id, 'producido', o.titulo)}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function abrirReserva(id) {
-      eventoActual = eventosList.find(e => e.id === id);
-      if (!eventoActual) return;
-      const disp = Math.min(10, Number(eventoActual.cupo) - Number(eventoActual.vendidas || 0));
-      const ubicResumen = [eventoActual.sala || eventoActual.lugar, eventoActual.direccion, eventoActual.ciudad].filter(Boolean).join(' · ');
-
-      document.getElementById('modalTitulo').textContent = eventoActual.titulo;
-      document.getElementById('modalSub').textContent = `${eventoActual.fecha} · ${eventoActual.hora} hs · ${ubicResumen} ($${eventoActual.precio} c/u)`;
-      document.getElementById('formPaso1').style.display = 'block';
-      document.getElementById('formPaso2').style.display = 'none';
-      document.getElementById('resError').textContent = '';
-
-      const pagoMsg = document.getElementById('pagoMpMsg');
-      if (pagoMsg) pagoMsg.textContent = '';
-      marcarEstadoPagadoEnModal(false);
-
-      const btnConf = document.getElementById('btnConfirmarReserva');
-      if (btnConf) btnConf.disabled = false;
-
-      const sel = document.getElementById('resCant');
-      sel.innerHTML = Array.from({ length: disp }, (_, i) => `<option value="${i + 1}">${i + 1} ${i === 0 ? 'entrada' : 'entradas'} — $${(i + 1) * Number(eventoActual.precio || 0)}</option>`).join('');
-
-      actualizarAvisoPagoPrevio();
-      actualizarResumenYAsistentes();
-      document.getElementById('modalReserva').style.display = 'flex';
-    }
-
-    function actualizarAvisoPagoPrevio() {
-      const metodo = document.getElementById('resPago')?.value;
-      const box = document.getElementById('avisoPagoPrevio');
-      if (!box) return;
-      if (metodo === 'transferencia') {
-        const alias = perfilGlobal.mpAlias || perfilGlobal.aliasMp || '';
-        box.style.display = 'block';
-        box.innerHTML = alias
-          ? `💳 Podés pagar ahora con Mercado Pago o transferir al alias <strong>${escapeHtml(alias)}</strong>.`
-          : '💳 Podés pagar ahora con Mercado Pago desde la pantalla del QR o coordinar por WhatsApp.';
-      } else {
-        box.style.display = 'block';
-        box.innerHTML = '🎟️ Abonás directamente en boletería/puerta antes de ingresar a la sala.';
-      }
-    }
-
-    function actualizarResumenYAsistentes() {
-      if (!eventoActual) return;
-      const cant = Number(document.getElementById('resCant')?.value || 1);
-      const precio = Number(eventoActual.precio || 0);
-      const subVal = document.getElementById('resSubtotalValor');
-      if (subVal) subVal.textContent = `$${cant * precio}`;
+    function renderizarCamposAsistentes() {
+      if (!eventoSeleccionado) return;
+      const cant = Number(document.getElementById('resCantidad').value || 1);
+      const total = cant * Number(eventoSeleccionado.precio || 0);
+      document.getElementById('resTotal').textContent = formatPrecio(total);
 
       const cont = document.getElementById('camposAsistentes');
-      if (!cont) return;
-      if (cant <= 1) {
-        cont.innerHTML = '';
-        return;
-      }
-
-      const titular = document.getElementById('resNombre')?.value.trim() || '';
-      let html = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;">
-          <span style="font-size:13px;color:#fbbf24;font-weight:700;">Nombres de los demás asistentes</span>
-          <button type="button" onclick="copiarTitularAAsistentes()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#f5f5f5;font-size:12px;padding:4px 9px;border-radius:6px;cursor:pointer;">
-            Usar "${escapeHtml(titular || 'Titular')}"
-          </button>
+      cont.innerHTML = Array.from({ length: cant }, (_, idx) => `
+        <div>
+          <label>Nombre y apellido del asistente ${idx + 1} *</label>
+          <input type="text" class="asistente-input" required placeholder="Nombre del asistente ${idx + 1}" />
         </div>
-      `;
-      for (let i = 2; i <= cant; i++) {
-        html += `<label>Nombre del asistente ${i}</label><input class="asistente-extra" placeholder="Nombre y apellido" />`;
-      }
-      cont.innerHTML = html;
+      `).join('');
     }
 
-    function copiarTitularAAsistentes() {
-      const titular = document.getElementById('resNombre')?.value.trim();
-      if (!titular) {
-        document.getElementById('resError').textContent = 'Primero escribí tu nombre arriba.';
-        return;
+    async function confirmarReserva(e) {
+      e.preventDefault();
+      if (!eventoSeleccionado) return;
+
+      const btn = document.getElementById('btnConfirmarReserva');
+      btn.disabled = true;
+      btn.textContent = 'Generando QR...';
+
+      const nombre = document.getElementById('resNombre').value.trim();
+      const telefono = document.getElementById('resTelefono').value.trim();
+      const cantidad = Number(document.getElementById('resCantidad').value || 1);
+      const metodoPago = document.getElementById('resMetodo').value;
+      const asistentes = [...document.querySelectorAll('.asistente-input')].map(el => el.value.trim()).filter(Boolean);
+      const total = cantidad * Number(eventoSeleccionado.precio || 0);
+
+      const payload = {
+        eventoId: eventoSeleccionado.id,
+        eventoTitulo: eventoSeleccionado.titulo,
+        eventoFecha: eventoSeleccionado.fecha,
+        nombre,
+        telefono,
+        cantidad,
+        asistentes,
+        total,
+        metodoPago
+      };
+
+      try {
+        let reservaCreada = null;
+        const res = await fetch('/api/reservas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          reservaCreada = data.reserva || data;
+        }
+
+        if (!reservaCreada || !reservaCreada.codigo) {
+          reservaCreada = {
+            ...payload,
+            codigo: 'MNJ-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+          };
+        }
+
+        renderizarModalQr(reservaCreada);
+        cerrarFormularioReserva();
+        cargarDatosPublicos();
+      } catch (_) {
+        const reservaLocal = {
+          ...payload,
+          codigo: 'MNJ-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+        };
+        renderizarModalQr(reservaLocal);
+        cerrarFormularioReserva();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generar reserva y QR';
       }
-      document.getElementById('resError').textContent = '';
-      document.querySelectorAll('.asistente-extra').forEach(inp => {
-        inp.value = titular;
-      });
     }
 
-    function guardarQrImagen() {
-      const qrContainer = document.getElementById('qrcode');
-      if (!qrContainer || !ultimaReservaData) return;
+    function renderizarModalQr(reserva) {
+      reservaQrActual = reserva || {};
 
-      const imgEl = qrContainer.querySelector('img');
-      const canvasEl = qrContainer.querySelector('canvas');
-      const origen = (imgEl && imgEl.complete && imgEl.naturalWidth) ? imgEl : canvasEl;
-      if (!origen) return;
+      const overlay = document.getElementById('modalQrEmergente');
+      const subtitulo = document.getElementById('qrModalSubtitulo');
+      const canvasContenedor = document.getElementById('qrCanvasContenedor');
+      const codigoTexto = document.getElementById('qrCodigoTexto');
+      const acciones = document.getElementById('modalQrAcciones');
 
-      const codigo = String(ultimaReservaData.codigo || 'ENTRADA').trim();
-      const titulo = String(ultimaReservaData.titulo || 'Manijas Producciones').trim();
-      const fechaHora = String(ultimaReservaData.fechaHora || '').trim();
-      const asistentesTxt = Array.isArray(ultimaReservaData.asistentes)
-        ? ultimaReservaData.asistentes.join(', ')
+      if (!overlay || !acciones) return;
+
+      subtitulo.textContent = reserva.eventoTitulo
+        ? `${reserva.eventoTitulo}${reserva.eventoFecha ? ' · ' + reserva.eventoFecha : ''}`
         : '';
 
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = 520;
-      outCanvas.height = 660;
-      const ctx = outCanvas.getContext('2d');
+      codigoTexto.textContent = reserva.codigo || '';
 
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-
-      ctx.strokeStyle = '#111111';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(16, 16, outCanvas.width - 32, outCanvas.height - 32);
-
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 22px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('MANIJAS PRODUCCIONES', outCanvas.width / 2, 62);
-
-      ctx.font = 'bold 18px system-ui, sans-serif';
-      ctx.fillText(titulo.slice(0, 42), outCanvas.width / 2, 94);
-
-      if (fechaHora) {
-        ctx.fillStyle = '#444444';
-        ctx.font = '15px system-ui, sans-serif';
-        ctx.fillText(fechaHora.slice(0, 50), outCanvas.width / 2, 120);
+      canvasContenedor.innerHTML = '';
+      if (typeof QRCode === 'function' && reserva.codigo) {
+        new QRCode(canvasContenedor, {
+          text: String(reserva.codigo),
+          width: 190,
+          height: 190,
+          colorDark: '#111111',
+          colorLight: '#ffffff'
+        });
       }
 
-      const qrSize = 310;
-      const qrX = (outCanvas.width - qrSize) / 2;
-      const qrY = 142;
-      ctx.drawImage(origen, qrX, qrY, qrSize, qrSize);
+      // Se omiten expresamente las leyendas de "Alias Mercado Pago" y "Asistentes"
+      acciones.innerHTML = `
+        <button
+          type="button"
+          id="btnGuardarQrDispositivo"
+          class="btn-guardar-qr-destacado"
+          onclick="guardarQrEnDispositivo()"
+        >
+          ⬇️ Guardar QR en el dispositivo
+        </button>
 
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 24px monospace';
-      ctx.fillText('CÓDIGO: ' + codigo, outCanvas.width / 2, 492);
+        <button
+          type="button"
+          class="btn-qr-whatsapp"
+          onclick="enviarReservaQrWhatsApp()"
+        >
+          Enviar reserva y QR por WhatsApp
+        </button>
 
-      if (asistentesTxt) {
-        ctx.fillStyle = '#333333';
-        ctx.font = '14px system-ui, sans-serif';
-        ctx.fillText('Asistentes: ' + asistentesTxt.slice(0, 56), outCanvas.width / 2, 526);
+        <button
+          type="button"
+          class="btn-qr-volver"
+          onclick="cerrarModalQr()"
+        >
+          Listo, volver a la cartelera
+        </button>
+      `;
+
+      overlay.classList.add('abierto');
+    }
+
+    function guardarQrEnDispositivo() {
+      const canvas = document.querySelector('#qrCanvasContenedor canvas');
+      const img = document.querySelector('#qrCanvasContenedor img');
+
+      let dataUrl = '';
+      if (canvas && typeof canvas.toDataURL === 'function') {
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img && img.src) {
+        dataUrl = img.src;
       }
 
-      ctx.fillStyle = '#555555';
-      ctx.font = '13px system-ui, sans-serif';
-      ctx.fillText('Presentar este QR en puerta · Función puntual', outCanvas.width / 2, 566);
+      if (!dataUrl) {
+        alert('No se pudo generar la imagen del QR para descargar.');
+        return;
+      }
 
-      const url = outCanvas.toDataURL('image/png');
+      const codigoLimpio = String(reservaQrActual?.codigo || 'entrada-qr')
+        .replace(/[^a-zA-Z0-9_-]/g, '_');
+
       const link = document.createElement('a');
-      link.href = url;
-      link.download = `QR-Manijas-${codigo}.png`;
+      link.href = dataUrl;
+      link.download = `${codigoLimpio}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     }
 
-    function detenerPollingEstadoPago() {
-      if (intervaloEstadoPago) {
-        clearInterval(intervaloEstadoPago);
-        intervaloEstadoPago = null;
+    function enviarReservaQrWhatsApp() {
+      const r = reservaQrActual || {};
+      const waAdmin = String(window.CONFIG_PUBLICA?.adminWa || '').replace(/\D/g, '');
+      const lineas = [
+        'Hola! Comparto mi reserva de entrada:',
+        r.codigo ? `Código QR: ${r.codigo}` : '',
+        r.eventoTitulo ? `Función: ${r.eventoTitulo}` : '',
+        r.eventoFecha ? `Fecha: ${r.eventoFecha}` : '',
+        r.cantidad ? `Entradas: ${r.cantidad}` : ''
+      ].filter(Boolean);
+
+      const texto = encodeURIComponent(lineas.join('\n'));
+      const url = waAdmin
+        ? `https://wa.me/${waAdmin}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function cerrarModalQr() {
+      const overlay = document.getElementById('modalQrEmergente');
+      if (overlay) {
+        overlay.classList.remove('abierto');
       }
     }
 
-    function marcarEstadoPagadoEnModal(pagado) {
-      const badge = document.getElementById('estadoPagoBadge');
-      const btnPagar = document.getElementById('btnPagarAhora');
-      if (badge) badge.style.display = pagado ? 'block' : 'none';
-      if (btnPagar) btnPagar.style.display = pagado ? 'none' : 'block';
+    function renderIntegrantesPublicos(integrantes) {
+      const cont = document.getElementById('listaIntegrantesPublico');
+      if (!integrantes.length) {
+        cont.innerHTML = '<p style="color:var(--text-muted);">Información de integrantes en actualización.</p>';
+        return;
+      }
+      cont.innerHTML = integrantes.map(i => `
+        <div class="mini-card">
+          ${i.foto ? `<img src="${i.foto}" alt="${i.nombre}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:8px;" />` : ''}
+          <div style="font-weight:700;font-size:16px;">${i.nombre || ''}</div>
+          ${i.rol ? `<div style="color:var(--accent);font-size:13px;margin-top:2px;">${i.rol}</div>` : ''}
+          ${i.titulos ? `<div style="font-style:italic;color:var(--text-muted);font-size:12px;margin-top:4px;">${i.titulos}</div>` : ''}
+          ${i.cv ? `<p style="font-size:13px;color:#d4d4d4;margin-top:8px;white-space:pre-line;">${i.cv}</p>` : ''}
+        </div>
+      `).join('');
     }
 
-    async function consultarEstadoPago(codigo) {
-      if (!codigo) return;
+    function renderProducidosPublicos(archivo) {
+      const cont = document.getElementById('listaProducidosPublico');
+      if (!archivo.length) {
+        cont.innerHTML = '<p style="color:var(--text-muted);">Aún no hay espectáculos cargados en archivo.</p>';
+        return;
+      }
+      cont.innerHTML = archivo.map(o => `
+        <div class="mini-card">
+          ${Array.isArray(o.fotos) && o.fotos[0] ? `<img src="${o.fotos[0]}" alt="${o.titulo}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />` : ''}
+          <div style="font-weight:700;font-size:16px;">${o.titulo || ''} ${o.anio ? '(' + o.anio + ')' : ''}</div>
+          ${o.director ? `<div style="color:var(--accent);font-size:12px;margin-top:2px;">Dirección: ${o.director}</div>` : ''}
+          ${o.sinopsis ? `<p style="font-size:13px;color:#d4d4d4;margin-top:8px;">${o.sinopsis}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function cargarSponsorsPublicos() {
       try {
-        const res = await fetch('/api/estado-reserva?codigo=' + encodeURIComponent(codigo));
+        const res = await fetch('/api/sponsors');
         if (!res.ok) return;
-        const data = await res.json();
-        if (data.pagado) {
-          marcarEstadoPagadoEnModal(true);
-          detenerPollingEstadoPago();
-        }
-      } catch {}
+        const lista = await res.json();
+        if (!Array.isArray(lista) || !lista.length) return;
+
+        const sec = document.getElementById('auspiciantesSec');
+        const wrap = document.getElementById('listaSponsorsPublico');
+        sec.style.display = 'block';
+
+        wrap.innerHTML = lista.map((s, idx) => `
+          <div class="sponsor-chip" onclick="verDetalleSponsor(${idx})">
+            <img src="${s.logoUrl}" alt="${s.nombre}" title="${s.nombre}" />
+          </div>
+        `).join('');
+
+        window.__sponsorsPublicos = lista;
+      } catch (_) {}
     }
 
-    function iniciarPollingEstadoPago(codigo) {
-      detenerPollingEstadoPago();
-      marcarEstadoPagadoEnModal(false);
-      consultarEstadoPago(codigo);
-      intervaloEstadoPago = setInterval(() => consultarEstadoPago(codigo), 4000);
+    function verDetalleSponsor(idx) {
+      const s = (window.__sponsorsPublicos || [])[idx];
+      if (!s) return;
+      const box = document.getElementById('detalleSponsorBox');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <strong style="color:var(--accent);font-size:16px;">${s.nombre}</strong><br/>
+        ${s.direccion ? `<div style="margin-top:4px;font-size:13px;">📍 ${s.direccion}</div>` : ''}
+        ${s.whatsapp ? `<div style="margin-top:4px;font-size:13px;">📱 ${s.whatsapp}</div>` : ''}
+        ${s.link ? `<div style="margin-top:6px;"><a href="${s.link}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:13px;">Visitar enlace ↗</a></div>` : ''}
+      `;
     }
 
-    async function pagarAhoraMercadoPago() {
-      const msg = document.getElementById('pagoMpMsg');
-      const btn = document.getElementById('btnPagarAhora');
-      const codigo = ultimaReservaData?.codigo || document.getElementById('outCodigo')?.textContent?.trim();
-
-      if (!codigo) {
-        if (msg) {
-          msg.style.color = '#f87171';
-          msg.textContent = 'No se encontró el código de la reserva.';
-        }
-        return;
-      }
-
-      if (btn) btn.disabled = true;
-      if (msg) {
-        msg.style.color = '#ccc';
-        msg.textContent = 'Generando enlace de pago de Mercado Pago...';
-      }
-
-      try {
-        const res = await fetch('/api/crear-pago', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            codigo,
-            titulo: ultimaReservaData?.titulo || eventoActual?.titulo || 'Entrada',
-            cantidad: ultimaReservaData?.asistentes?.length || 1,
-            precioUnitario: Number(eventoActual?.precio || 0)
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'No se pudo generar el enlace de pago.');
-
-        const urlPago = data.initPoint || data.sandboxInitPoint;
-        if (!urlPago) throw new Error('Mercado Pago no devolvió una URL de pago.');
-
-        if (msg) {
-          msg.style.color = '#4ade80';
-          msg.textContent = 'Se abrió Mercado Pago. Al acreditarse el pago, se marcará automáticamente aquí.';
-        }
-        window.open(urlPago, '_blank', 'noopener,noreferrer');
-      } catch (e) {
-        if (msg) {
-          msg.style.color = '#f87171';
-          msg.textContent = e.message;
-        }
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function cerrarModal() {
-      detenerPollingEstadoPago();
-      document.getElementById('modalReserva').style.display = 'none';
-    }
-
-    async function confirmarReserva() {
-      const nombre = document.getElementById('resNombre').value.trim();
-      const telefono = document.getElementById('resTel').value.trim();
-      const metodoPago = document.getElementById('resPago').value;
-      const err = document.getElementById('resError');
-      const btnConf = document.getElementById('btnConfirmarReserva');
-
-      if (!nombre || !telefono) {
-        err.textContent = 'Completá tu nombre y WhatsApp.';
-        return;
-      }
-
-      const extras = Array.from(document.querySelectorAll('.asistente-extra')).map(i => i.value.trim());
-      if (extras.some(x => !x)) {
-        err.textContent = 'Completá el nombre de todos los asistentes (o tocá "Usar...").';
-        return;
-      }
-
-      const asistentes = [nombre, ...extras];
-      err.textContent = 'Procesando reserva...';
-      if (btnConf) btnConf.disabled = true;
-
-      try {
-        const res = await fetch('/api/reservar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ eventoId: eventoActual.id, nombre, telefono, asistentes, metodoPago })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al reservar');
-
-        document.getElementById('formPaso1').style.display = 'none';
-        document.getElementById('formPaso2').style.display = 'block';
-        document.getElementById('outCodigo').textContent = data.reserva.codigo;
-
-        const qrBox = document.getElementById('qrcode');
-        qrBox.innerHTML = '';
-        new QRCode(qrBox, { text: data.reserva.codigo, width: 168, height: 168 });
-
-        ultimaReservaData = {
-          codigo: data.reserva.codigo,
-          titulo: eventoActual.titulo,
-          fechaHora: `${eventoActual.fecha} · ${eventoActual.hora} hs`,
-          asistentes
-        };
-
-        const esPuerta = metodoPago === 'puerta';
-        const detallePago = esPuerta
-          ? '<br/>Modalidad: <strong style="color:#fbbf24;">Pago en puerta al ingresar</strong>'
-          : (data.mpAlias ? '<br/>Alias Mercado Pago: <strong>' + escapeHtml(data.mpAlias) + '</strong>' : '');
-
-        document.getElementById('outPagoInfo').innerHTML =
-          '<strong>Total a abonar:</strong> $' + escapeHtml(data.reserva.total) + detallePago + '<br/>' +
-          '<strong>Asistentes (' + asistentes.length + '):</strong> ' + escapeHtml(asistentes.join(', '));
-
-        const textoPagoWa = esPuerta ? 'Modalidad: *Pago en puerta*' : 'Modalidad: *Transferencia Mercado Pago*';
-        const lineasWa = [
-          'Hola Manijas Producciones! Reservé ' + asistentes.length + ' entrada(s) para *' + eventoActual.titulo + '* (' + eventoActual.fecha + ' ' + eventoActual.hora + 'hs).',
-          'Código QR: *' + data.reserva.codigo + '*',
-          textoPagoWa,
-          'Asistentes: ' + asistentes.join(', '),
-          'Total: $' + data.reserva.total,
-          '',
-          '⏰ La función comienza puntual, una vez comenzada no se podrá ingresar.',
-          '📱 Guarde el presente QR para presentar en la entrada.'
-        ];
-        const textoWa = encodeURIComponent(lineasWa.join('\r\n'));
-        const waDest = data.adminWa ? 'https://wa.me/' + data.adminWa + '?text=' + textoWa : 'https://wa.me/?text=' + textoWa;
-        document.getElementById('btnWhatsapp').href = waDest;
-
-        iniciarPollingEstadoPago(data.reserva.codigo);
-        cargarTodo();
-      } catch (e) {
-        err.textContent = e.message;
-        if (btnConf) btnConf.disabled = false;
-      }
-    }
-
-    cargarTodo();
+    cargarDatosPublicos();
   </script>
 </body>
 </html>
