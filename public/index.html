@@ -48,7 +48,6 @@
     .sponsor-item:hover { transform: translateY(-2px); border-color: var(--accent-color); background: rgba(255,255,255,0.09); }
     .sponsor-item img { max-height: 68px; max-width: 165px; object-fit: contain; display: block; }
 
-    /* CARTEL ANIMADO SUMATE A APOYAR */
     @keyframes cartelPulso {
       0%, 100% {
         transform: translateY(0) scale(1);
@@ -116,7 +115,8 @@
     .btn:hover { filter: brightness(0.88); }
     .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 7px; }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
-    .btn-qr-save { background: #2563eb; width: 100%; margin: 6px 0 12px; text-align: center; }
+    .btn-qr-save { background: #2563eb; width: 100%; margin: 6px 0 8px; text-align: center; }
+    .btn-mp-pay { background: #009ee3; width: 100%; margin: 4px 0 8px; text-align: center; }
     .btn-gestionar {
       width: 100%;
       margin-top: 8px;
@@ -152,7 +152,6 @@
     .maps-btn { display: inline-flex; align-items: center; gap: 6px; background: #1e293b; border: 1px solid #3b82f6; color: #93c5fd; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; text-decoration: none; margin-top: 6px; width: fit-content; }
     .maps-btn:hover { background: #1d4ed8; color: #fff; }
 
-    /* COMENTARIOS EN OBRAS EN CARTEL Y PRODUCIDOS */
     .comentarios-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
     .comentarios-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .comentarios-titulo { font-size: 13.5px; font-weight: 700; color: var(--accent-color); }
@@ -207,6 +206,7 @@
     .aviso-box { background: #261b0d; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; line-height: 1.5; color: #fde68a; margin-bottom: 12px; }
     .aviso-box div + div { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(245, 158, 11, 0.25); }
     .aviso-reintegro { background: #2a1215; border: 1px solid #ef4444; border-radius: 8px; padding: 12px; text-align: left; font-size: 13.5px; line-height: 1.5; color: #fecaca; margin: 12px 0; font-weight: 600; }
+    .estado-pagado-badge { display: none; background: #14532d; color: #86efac; border: 1px solid #22c55e; border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 8px 0 12px; }
 
     .sp-modal-logo { max-height: 90px; max-width: 210px; object-fit: contain; background: #fff; padding: 10px 16px; border-radius: 10px; margin: 12px auto 16px; display: block; }
     .sp-info-row { background: #222; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-align: left; font-size: 14px; }
@@ -237,7 +237,6 @@
       <p id="heroSub">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
       <a id="heroBtn" href="#funciones" class="btn">Ver próximas funciones</a>
 
-      <!-- AUSPICIANTES + CARTEL ANIMADO EN PORTADA PRINCIPAL -->
       <div id="auspiciantes-section" class="hero-sponsors">
         <div class="hero-sponsors-label">Acompañan este proyecto</div>
         <div class="sponsors-row">
@@ -251,7 +250,6 @@
     </section>
   </div>
 
-  <!-- CARTELERA EN VENTA -->
   <div id="sec-funciones" class="sec-band">
     <section id="funciones" class="sec-inner">
       <h2 id="funcionesTitle" class="sec-title">Próximas funciones</h2>
@@ -262,7 +260,6 @@
     </section>
   </div>
 
-  <!-- RESEÑA DE LA COMPAÑÍA -->
   <div id="sec-compania" class="sec-band">
     <section id="compania" class="sec-inner">
       <h2 id="companiaTitle" class="sec-title">Sobre Manijas Producciones</h2>
@@ -273,7 +270,6 @@
     </section>
   </div>
 
-  <!-- INTEGRANTES -->
   <div id="sec-integrantes" class="sec-band">
     <section id="integrantes" class="sec-inner">
       <h2 id="integrantesTitle" class="sec-title">Quiénes integramos el grupo</h2>
@@ -284,7 +280,6 @@
     </section>
   </div>
 
-  <!-- ESPECTÁCULOS PRODUCIDOS -->
   <div id="sec-producidos" class="sec-band">
     <section id="producidos" class="sec-inner">
       <h2 id="producidosTitle" class="sec-title">Espectáculos producidos</h2>
@@ -295,7 +290,6 @@
     </section>
   </div>
 
-  <!-- CONTACTO Y REDES -->
   <div id="sec-contacto" class="sec-band">
     <section id="contacto" class="sec-inner">
       <h2 id="contactoTitle" class="sec-title">Contacto y Redes Sociales</h2>
@@ -309,7 +303,7 @@
     © 2026 Manijas Producciones · Teatro Independiente
   </footer>
 
-  <!-- MODAL DE DETALLE DE AUSPICIANTES (AL HACER CLIC EN LOGO) -->
+  <!-- MODAL DE DETALLE DE AUSPICIANTES -->
   <div id="modalSponsor" class="modal-bg" onclick="if(event.target===this) cerrarModalSponsor()">
     <div class="modal" style="max-width:440px;text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -322,7 +316,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE LINKS DE MANIJAS PRODUCCIONES (AL HACER CLIC EN CARTEL ANIMADO) -->
+  <!-- MODAL DE LINKS DE MANIJAS PRODUCCIONES -->
   <div id="modalManijasLinks" class="modal-bg" onclick="if(event.target===this) cerrarModalManijasLinks()">
     <div class="modal" style="max-width:440px;text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -336,7 +330,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE RESERVA SIMPLIFICADO -->
+  <!-- MODAL DE RESERVA + QR + PAGO AUTOMÁTICO -->
   <div id="modalReserva" class="modal-bg" onclick="if(event.target===this) cerrarModal()">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -376,10 +370,21 @@
       <div id="formPaso2" style="display:none;text-align:center;">
         <h4 style="color:#4ade80;margin:0 0 6px;">¡Reserva lista!</h4>
         <p style="font-size:14px;color:#ccc;margin:0;">Código de entrada: <strong id="outCodigo" style="color:#fbbf24;font-size:18px;"></strong></p>
+
+        <div id="estadoPagoBadge" class="estado-pagado-badge">
+          ✅ Entrada pagada automáticamente
+        </div>
+
         <div id="qrcode"></div>
+
         <button type="button" class="btn btn-qr-save" onclick="guardarQrImagen()">
           💾 Guardar QR en el dispositivo
         </button>
+
+        <button id="btnPagarAhora" type="button" class="btn btn-mp-pay" onclick="pagarAhoraMercadoPago()">
+          💳 Pagar ahora con Mercado Pago
+        </button>
+        <div id="pagoMpMsg" style="font-size:13px;color:#ccc;margin-bottom:8px;min-height:16px;"></div>
 
         <div class="aviso-box">
           <div>⏰ <strong>Importante:</strong> La función comienza puntual, una vez comenzada no se podrá ingresar.</div>
@@ -447,6 +452,7 @@
     let eventoGestionActual = null;
     let ultimaReservaData = null;
     let seccionesCfg = {};
+    let intervaloEstadoPago = null;
     const comentariosCache = {};
     const comentariosAbiertos = {};
 
@@ -1175,6 +1181,10 @@
       document.getElementById('formPaso2').style.display = 'none';
       document.getElementById('resError').textContent = '';
 
+      const pagoMsg = document.getElementById('pagoMpMsg');
+      if (pagoMsg) pagoMsg.textContent = '';
+      marcarEstadoPagadoEnModal(false);
+
       const btnConf = document.getElementById('btnConfirmarReserva');
       if (btnConf) btnConf.disabled = false;
 
@@ -1194,8 +1204,8 @@
         const alias = perfilGlobal.mpAlias || perfilGlobal.aliasMp || '';
         box.style.display = 'block';
         box.innerHTML = alias
-          ? `💳 Transferí el total al alias <strong>${escapeHtml(alias)}</strong> y enviá el comprobante por WhatsApp al finalizar.`
-          : '💳 Podrás coordinar la transferencia por WhatsApp al generar tu código QR.';
+          ? `💳 Podés pagar ahora con Mercado Pago o transferir al alias <strong>${escapeHtml(alias)}</strong>.`
+          : '💳 Podés pagar ahora con Mercado Pago desde la pantalla del QR o coordinar por WhatsApp.';
       } else {
         box.style.display = 'block';
         box.innerHTML = '🎟️ Abonás directamente en boletería/puerta antes de ingresar a la sala.';
@@ -1313,7 +1323,93 @@
       document.body.removeChild(link);
     }
 
+    function detenerPollingEstadoPago() {
+      if (intervaloEstadoPago) {
+        clearInterval(intervaloEstadoPago);
+        intervaloEstadoPago = null;
+      }
+    }
+
+    function marcarEstadoPagadoEnModal(pagado) {
+      const badge = document.getElementById('estadoPagoBadge');
+      const btnPagar = document.getElementById('btnPagarAhora');
+      if (badge) badge.style.display = pagado ? 'block' : 'none';
+      if (btnPagar) btnPagar.style.display = pagado ? 'none' : 'block';
+    }
+
+    async function consultarEstadoPago(codigo) {
+      if (!codigo) return;
+      try {
+        const res = await fetch('/api/estado-reserva?codigo=' + encodeURIComponent(codigo));
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.pagado) {
+          marcarEstadoPagadoEnModal(true);
+          detenerPollingEstadoPago();
+        }
+      } catch {}
+    }
+
+    function iniciarPollingEstadoPago(codigo) {
+      detenerPollingEstadoPago();
+      marcarEstadoPagadoEnModal(false);
+      consultarEstadoPago(codigo);
+      intervaloEstadoPago = setInterval(() => consultarEstadoPago(codigo), 4000);
+    }
+
+    async function pagarAhoraMercadoPago() {
+      const msg = document.getElementById('pagoMpMsg');
+      const btn = document.getElementById('btnPagarAhora');
+      const codigo = ultimaReservaData?.codigo || document.getElementById('outCodigo')?.textContent?.trim();
+
+      if (!codigo) {
+        if (msg) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'No se encontró el código de la reserva.';
+        }
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (msg) {
+        msg.style.color = '#ccc';
+        msg.textContent = 'Generando enlace de pago de Mercado Pago...';
+      }
+
+      try {
+        const res = await fetch('/api/crear-pago', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            codigo,
+            titulo: ultimaReservaData?.titulo || eventoActual?.titulo || 'Entrada',
+            cantidad: ultimaReservaData?.asistentes?.length || 1,
+            precioUnitario: Number(eventoActual?.precio || 0)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo generar el enlace de pago.');
+
+        const urlPago = data.initPoint || data.sandboxInitPoint;
+        if (!urlPago) throw new Error('Mercado Pago no devolvió una URL de pago.');
+
+        if (msg) {
+          msg.style.color = '#4ade80';
+          msg.textContent = 'Se abrió Mercado Pago. Al acreditarse el pago, se marcará automáticamente aquí.';
+        }
+        window.open(urlPago, '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        if (msg) {
+          msg.style.color = '#f87171';
+          msg.textContent = e.message;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function cerrarModal() {
+      detenerPollingEstadoPago();
       document.getElementById('modalReserva').style.display = 'none';
     }
 
@@ -1387,6 +1483,7 @@
         const waDest = data.adminWa ? 'https://wa.me/' + data.adminWa + '?text=' + textoWa : 'https://wa.me/?text=' + textoWa;
         document.getElementById('btnWhatsapp').href = waDest;
 
+        iniciarPollingEstadoPago(data.reserva.codigo);
         cargarTodo();
       } catch (e) {
         err.textContent = e.message;
