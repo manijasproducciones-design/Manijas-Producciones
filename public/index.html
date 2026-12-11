@@ -116,6 +116,24 @@
     .btn:hover { filter: brightness(0.88); }
     .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 7px; }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
+    .btn-gestionar {
+      width: 100%;
+      margin-top: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: var(--text-color);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-gestionar:hover {
+      border-color: var(--accent-color);
+      background: rgba(255,255,255,0.12);
+    }
 
     .sec-title { color: var(--accent-color); font-size: 28px; margin: 0 0 8px; }
     .sec-sub { opacity: 0.78; font-size: 15px; margin: 0 0 24px; }
@@ -187,6 +205,7 @@
     #qrcode { background: #fff; padding: 12px; display: inline-block; border-radius: 8px; margin: 12px 0; }
     .aviso-box { background: #261b0d; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; line-height: 1.5; color: #fde68a; margin-bottom: 12px; }
     .aviso-box div + div { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(245, 158, 11, 0.25); }
+    .aviso-reintegro { background: #2a1215; border: 1px solid #ef4444; border-radius: 8px; padding: 12px; text-align: left; font-size: 13.5px; line-height: 1.5; color: #fecaca; margin: 12px 0; font-weight: 600; }
 
     .sp-modal-logo { max-height: 90px; max-width: 210px; object-fit: contain; background: #fff; padding: 10px 16px; border-radius: 10px; margin: 12px auto 16px; display: block; }
     .sp-info-row { background: #222; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-align: left; font-size: 14px; }
@@ -294,7 +313,7 @@
     <div class="modal" style="max-width:440px;text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aaa;">Auspiciante</span>
-        <button onclick="cerrarModalSponsor()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+        <button type="button" onclick="cerrarModalSponsor()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
       </div>
       <img id="spModalLogo" class="sp-modal-logo" alt="Logo auspiciante" />
       <h3 id="spModalNombre" style="margin:0 0 14px;color:var(--accent-color);font-size:22px;"></h3>
@@ -307,7 +326,7 @@
     <div class="modal" style="max-width:440px;text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aaa;">Sumate al proyecto</span>
-        <button onclick="cerrarModalManijasLinks()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+        <button type="button" onclick="cerrarModalManijasLinks()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
       </div>
       <img id="manijasModalLogo" style="max-height:110px;max-width:220px;object-fit:contain;margin:10px auto;display:none;border-radius:10px;" alt="Manijas Producciones" />
       <h3 style="margin:8px 0 6px;color:var(--accent-color);font-size:22px;">Manijas Producciones</h3>
@@ -316,34 +335,45 @@
     </div>
   </div>
 
-  <!-- MODAL DE RESERVA -->
-  <div id="modalReserva" class="modal-bg">
+  <!-- MODAL DE RESERVA SIMPLIFICADO -->
+  <div id="modalReserva" class="modal-bg" onclick="if(event.target===this) cerrarModal()">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 id="modalTitulo" style="margin:0;color:var(--accent-color);">Reservar entradas</h3>
-        <button onclick="cerrarModal()" style="background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;">&times;</button>
+        <button type="button" onclick="cerrarModal()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
       </div>
       <p id="modalSub" style="color:#bbb;font-size:14px;margin:6px 0 14px;"></p>
 
       <div id="formPaso1">
+        <label>Cantidad de entradas</label>
+        <select id="resCant" onchange="actualizarResumenYAsistentes()"></select>
+
+        <div id="resSubtotalBox" style="background:#222;border:1px solid rgba(251,191,36,0.35);border-radius:8px;padding:10px 14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+          <span style="color:#ccc;">Total a abonar:</span>
+          <strong id="resSubtotalValor" style="color:var(--accent-color);font-size:18px;">$0</strong>
+        </div>
+
         <label>Tu nombre y apellido (titular)</label>
-        <input id="resNombre" placeholder="Ej: Juan Pérez" />
+        <input id="resNombre" placeholder="Ej: Juan Pérez" oninput="actualizarResumenYAsistentes()" />
+
         <label>Tu WhatsApp (con código de área)</label>
-        <input id="resTel" placeholder="Ej: 11 5555 4444" />
+        <input id="resTel" type="tel" placeholder="Ej: 3487 555555" />
+
         <label>Forma de pago</label>
-        <select id="resPago">
+        <select id="resPago" onchange="actualizarAvisoPagoPrevio()">
           <option value="transferencia">Transferencia Mercado Pago</option>
           <option value="puerta">Pago en puerta (efectivo/transferencia en sala)</option>
         </select>
-        <label>Cantidad de entradas</label>
-        <select id="resCant" onchange="actualizarCamposAsistentes()"></select>
+
+        <div id="avisoPagoPrevio" style="display:none;background:#222;border:1px solid #383838;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13px;color:#e5e5e5;"></div>
+
         <div id="camposAsistentes"></div>
         <div id="resError" style="color:#f87171;font-size:14px;margin-top:10px;"></div>
-        <button class="btn" style="width:100%;margin-top:16px;" onclick="confirmarReserva()">Generar Reserva y QR</button>
+        <button id="btnConfirmarReserva" type="button" class="btn" style="width:100%;margin-top:16px;" onclick="confirmarReserva()">Confirmar y generar QR</button>
       </div>
 
       <div id="formPaso2" style="display:none;text-align:center;">
-        <h4 style="color:#4ade80;margin:0 0 6px;">¡Reserva registrada!</h4>
+        <h4 style="color:#4ade80;margin:0 0 6px;">¡Reserva lista!</h4>
         <p style="font-size:14px;color:#ccc;margin:0;">Código de entrada: <strong id="outCodigo" style="color:#fbbf24;font-size:18px;"></strong></p>
         <div id="qrcode"></div>
 
@@ -353,8 +383,36 @@
         </div>
 
         <div id="outPagoInfo" style="background:#222;padding:12px;border-radius:8px;font-size:14px;text-align:left;margin-bottom:12px;"></div>
-        <a id="btnWhatsapp" href="#" target="_blank" class="btn btn-wa">Enviar reserva y QR por WhatsApp</a>
+        <a id="btnWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">Enviar reserva y QR por WhatsApp</a>
+        <button type="button" class="btn" style="width:100%;margin-top:10px;background:#2a2a2a;" onclick="cerrarModal()">Listo, volver a la cartelera</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL GESTIONAR / ANULAR ENTRADA -->
+  <div id="modalGestionarEntrada" class="modal-bg" onclick="if(event.target===this) cerrarModalGestionar()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;color:var(--accent-color);">Gestionar entrada</h3>
+        <button type="button" onclick="cerrarModalGestionar()" style="background:none;border:none;color:#aaa;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+      </div>
+      <p id="gestionObraSub" style="color:#bbb;font-size:14px;margin:6px 0 12px;"></p>
+
+      <div class="aviso-reintegro">
+        ⚠️ Aviso: Si su entrada fue abonada no se reintegrará el dinero.
+      </div>
+
+      <label>Código de entrada / reserva</label>
+      <input id="gestionCodigo" placeholder="Ej: MP-123456" style="text-transform:uppercase;" />
+
+      <div id="gestionMsg" style="font-size:13.5px;margin-top:10px;min-height:18px;"></div>
+
+      <button id="btnAnularEntrada" type="button" class="btn" style="width:100%;margin-top:14px;" onclick="anularEntrada()">
+        Anular compra / reserva
+      </button>
+      <button type="button" class="btn" style="width:100%;margin-top:8px;background:#2a2a2a;" onclick="cerrarModalGestionar()">
+        Volver
+      </button>
     </div>
   </div>
 
@@ -367,7 +425,7 @@
           <div id="cvModalRol" style="font-size:13px;font-weight:600;opacity:0.9;margin-top:4px;"></div>
           <div id="cvModalTitulos" class="int-titulos" style="margin-top:6px;"></div>
         </div>
-        <button onclick="cerrarModalCV()" style="background:none;border:none;color:#aaa;font-size:26px;line-height:1;cursor:pointer;padding:0;">&times;</button>
+        <button type="button" onclick="cerrarModalCV()" style="background:none;border:none;color:#aaa;font-size:26px;line-height:1;cursor:pointer;padding:0;">&times;</button>
       </div>
       <div id="cvModalTexto" class="cv-modal-body"></div>
       <div id="cvModalDescarga" style="text-align:center;"></div>
@@ -382,6 +440,7 @@
     let perfilGlobal = {};
     let adminWaFallback = '';
     let eventoActual = null;
+    let eventoGestionActual = null;
     let seccionesCfg = {};
     const comentariosCache = {};
     const comentariosAbiertos = {};
@@ -476,7 +535,7 @@
       `;
     }
 
-    async function toggleComentarios(itemId, tipo) {
+    async function toggleComentarios(itemId) {
       comentariosAbiertos[itemId] = !comentariosAbiertos[itemId];
       const panel = document.getElementById('panel-com-' + itemId);
       const box = document.getElementById('box-com-' + itemId);
@@ -940,12 +999,72 @@
                   ? '<button class="btn" disabled style="background:#333;width:100%;cursor:not-allowed;">ENTRADAS AGOTADAS</button>'
                   : `<button class="btn" style="width:100%;" onclick="abrirReserva('${escapeHtml(ev.id)}')">Reservar entradas</button>`
                 }
+                <button type="button" class="btn-gestionar" onclick="abrirGestionarEntrada('${escapeHtml(ev.id)}')">
+                  Gestionar entrada
+                </button>
               </div>
               ${bloqueComentariosHtml(ev.id, 'cartel', ev.titulo)}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function abrirGestionarEntrada(eventoId) {
+      eventoGestionActual = eventosList.find(e => e.id === eventoId) || null;
+      document.getElementById('gestionObraSub').textContent = eventoGestionActual
+        ? `Espectáculo: ${eventoGestionActual.titulo} (${eventoGestionActual.fecha} · ${eventoGestionActual.hora} hs)`
+        : 'Ingresá tu código para anular la compra o reserva.';
+      document.getElementById('gestionCodigo').value = '';
+      const msg = document.getElementById('gestionMsg');
+      msg.style.color = '#ccc';
+      msg.textContent = '';
+      const btn = document.getElementById('btnAnularEntrada');
+      if (btn) btn.disabled = false;
+      document.getElementById('modalGestionarEntrada').style.display = 'flex';
+    }
+
+    function cerrarModalGestionar() {
+      document.getElementById('modalGestionarEntrada').style.display = 'none';
+    }
+
+    async function anularEntrada() {
+      const codigo = document.getElementById('gestionCodigo').value.trim().toUpperCase();
+      const msg = document.getElementById('gestionMsg');
+      const btn = document.getElementById('btnAnularEntrada');
+
+      if (!codigo) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Ingresá el código de tu entrada.';
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      msg.style.color = '#ccc';
+      msg.textContent = 'Procesando anulación...';
+
+      try {
+        const res = await fetch('/api/anular-entrada', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            codigo,
+            eventoId: eventoGestionActual ? eventoGestionActual.id : ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo anular la entrada.');
+
+        msg.style.color = '#4ade80';
+        msg.textContent = data.estabaAbonada
+          ? `Entrada ${codigo} anulada. Recordá que si su entrada fue abonada no se reintegrará el dinero.`
+          : `Entrada ${codigo} anulada correctamente.`;
+        cargarTodo();
+      } catch (e) {
+        msg.style.color = '#f87171';
+        msg.textContent = e.message;
+        if (btn) btn.disabled = false;
+      }
     }
 
     function renderIntegrantes(lista) {
@@ -1051,20 +1170,72 @@
       document.getElementById('formPaso2').style.display = 'none';
       document.getElementById('resError').textContent = '';
 
+      const btnConf = document.getElementById('btnConfirmarReserva');
+      if (btnConf) btnConf.disabled = false;
+
       const sel = document.getElementById('resCant');
-      sel.innerHTML = Array.from({ length: disp }, (_, i) => `<option value="${i + 1}">${i + 1} ${i === 0 ? 'entrada' : 'entradas'}</option>`).join('');
-      actualizarCamposAsistentes();
+      sel.innerHTML = Array.from({ length: disp }, (_, i) => `<option value="${i + 1}">${i + 1} ${i === 0 ? 'entrada' : 'entradas'} — $${(i + 1) * Number(eventoActual.precio || 0)}</option>`).join('');
+
+      actualizarAvisoPagoPrevio();
+      actualizarResumenYAsistentes();
       document.getElementById('modalReserva').style.display = 'flex';
     }
 
-    function actualizarCamposAsistentes() {
-      const cant = Number(document.getElementById('resCant').value);
+    function actualizarAvisoPagoPrevio() {
+      const metodo = document.getElementById('resPago')?.value;
+      const box = document.getElementById('avisoPagoPrevio');
+      if (!box) return;
+      if (metodo === 'transferencia') {
+        const alias = perfilGlobal.mpAlias || perfilGlobal.aliasMp || '';
+        box.style.display = 'block';
+        box.innerHTML = alias
+          ? `💳 Transferí el total al alias <strong>${escapeHtml(alias)}</strong> y enviá el comprobante por WhatsApp al finalizar.`
+          : '💳 Podrás coordinar la transferencia por WhatsApp al generar tu código QR.';
+      } else {
+        box.style.display = 'block';
+        box.innerHTML = '🎟️ Abonás directamente en boletería/puerta antes de ingresar a la sala.';
+      }
+    }
+
+    function actualizarResumenYAsistentes() {
+      if (!eventoActual) return;
+      const cant = Number(document.getElementById('resCant')?.value || 1);
+      const precio = Number(eventoActual.precio || 0);
+      const subVal = document.getElementById('resSubtotalValor');
+      if (subVal) subVal.textContent = `$${cant * precio}`;
+
       const cont = document.getElementById('camposAsistentes');
-      let html = '';
+      if (!cont) return;
+      if (cant <= 1) {
+        cont.innerHTML = '';
+        return;
+      }
+
+      const titular = document.getElementById('resNombre')?.value.trim() || '';
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;">
+          <span style="font-size:13px;color:#fbbf24;font-weight:700;">Nombres de los demás asistentes</span>
+          <button type="button" onclick="copiarTitularAAsistentes()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#f5f5f5;font-size:12px;padding:4px 9px;border-radius:6px;cursor:pointer;">
+            Usar "${escapeHtml(titular || 'Titular')}"
+          </button>
+        </div>
+      `;
       for (let i = 2; i <= cant; i++) {
         html += `<label>Nombre del asistente ${i}</label><input class="asistente-extra" placeholder="Nombre y apellido" />`;
       }
       cont.innerHTML = html;
+    }
+
+    function copiarTitularAAsistentes() {
+      const titular = document.getElementById('resNombre')?.value.trim();
+      if (!titular) {
+        document.getElementById('resError').textContent = 'Primero escribí tu nombre arriba.';
+        return;
+      }
+      document.getElementById('resError').textContent = '';
+      document.querySelectorAll('.asistente-extra').forEach(inp => {
+        inp.value = titular;
+      });
     }
 
     function cerrarModal() {
@@ -1076,6 +1247,7 @@
       const telefono = document.getElementById('resTel').value.trim();
       const metodoPago = document.getElementById('resPago').value;
       const err = document.getElementById('resError');
+      const btnConf = document.getElementById('btnConfirmarReserva');
 
       if (!nombre || !telefono) {
         err.textContent = 'Completá tu nombre y WhatsApp.';
@@ -1084,12 +1256,13 @@
 
       const extras = Array.from(document.querySelectorAll('.asistente-extra')).map(i => i.value.trim());
       if (extras.some(x => !x)) {
-        err.textContent = 'Completá el nombre de todos los asistentes.';
+        err.textContent = 'Completá el nombre de todos los asistentes (o tocá "Usar...").';
         return;
       }
 
       const asistentes = [nombre, ...extras];
       err.textContent = 'Procesando reserva...';
+      if (btnConf) btnConf.disabled = true;
 
       try {
         const res = await fetch('/api/reservar', {
@@ -1106,16 +1279,16 @@
 
         const qrBox = document.getElementById('qrcode');
         qrBox.innerHTML = '';
-        new QRCode(qrBox, { text: data.reserva.codigo, width: 160, height: 160 });
+        new QRCode(qrBox, { text: data.reserva.codigo, width: 168, height: 168 });
 
         const esPuerta = metodoPago === 'puerta';
         const detallePago = esPuerta
           ? '<br/>Modalidad: <strong style="color:#fbbf24;">Pago en puerta al ingresar</strong>'
-          : (data.mpAlias ? '<br/>Alias Mercado Pago: <strong>' + data.mpAlias + '</strong>' : '');
+          : (data.mpAlias ? '<br/>Alias Mercado Pago: <strong>' + escapeHtml(data.mpAlias) + '</strong>' : '');
 
         document.getElementById('outPagoInfo').innerHTML =
-          '<strong>Total a abonar:</strong> $' + data.reserva.total + detallePago + '<br/>' +
-          '<strong>Asistentes (' + asistentes.length + '):</strong> ' + asistentes.join(', ');
+          '<strong>Total a abonar:</strong> $' + escapeHtml(data.reserva.total) + detallePago + '<br/>' +
+          '<strong>Asistentes (' + asistentes.length + '):</strong> ' + escapeHtml(asistentes.join(', '));
 
         const textoPagoWa = esPuerta ? 'Modalidad: *Pago en puerta*' : 'Modalidad: *Transferencia Mercado Pago*';
         const lineasWa = [
@@ -1135,6 +1308,7 @@
         cargarTodo();
       } catch (e) {
         err.textContent = e.message;
+        if (btnConf) btnConf.disabled = false;
       }
     }
 
