@@ -116,6 +116,7 @@
     .btn:hover { filter: brightness(0.88); }
     .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 7px; }
     .btn-wa { background: #16a34a; width: 100%; margin-top: 10px; text-align: center; }
+    .btn-qr-save { background: #2563eb; width: 100%; margin: 6px 0 12px; text-align: center; }
     .btn-gestionar {
       width: 100%;
       margin-top: 8px;
@@ -376,6 +377,9 @@
         <h4 style="color:#4ade80;margin:0 0 6px;">¡Reserva lista!</h4>
         <p style="font-size:14px;color:#ccc;margin:0;">Código de entrada: <strong id="outCodigo" style="color:#fbbf24;font-size:18px;"></strong></p>
         <div id="qrcode"></div>
+        <button type="button" class="btn btn-qr-save" onclick="guardarQrImagen()">
+          💾 Guardar QR en el dispositivo
+        </button>
 
         <div class="aviso-box">
           <div>⏰ <strong>Importante:</strong> La función comienza puntual, una vez comenzada no se podrá ingresar.</div>
@@ -441,6 +445,7 @@
     let adminWaFallback = '';
     let eventoActual = null;
     let eventoGestionActual = null;
+    let ultimaReservaData = null;
     let seccionesCfg = {};
     const comentariosCache = {};
     const comentariosAbiertos = {};
@@ -1238,6 +1243,76 @@
       });
     }
 
+    function guardarQrImagen() {
+      const qrContainer = document.getElementById('qrcode');
+      if (!qrContainer || !ultimaReservaData) return;
+
+      const imgEl = qrContainer.querySelector('img');
+      const canvasEl = qrContainer.querySelector('canvas');
+      const origen = (imgEl && imgEl.complete && imgEl.naturalWidth) ? imgEl : canvasEl;
+      if (!origen) return;
+
+      const codigo = String(ultimaReservaData.codigo || 'ENTRADA').trim();
+      const titulo = String(ultimaReservaData.titulo || 'Manijas Producciones').trim();
+      const fechaHora = String(ultimaReservaData.fechaHora || '').trim();
+      const asistentesTxt = Array.isArray(ultimaReservaData.asistentes)
+        ? ultimaReservaData.asistentes.join(', ')
+        : '';
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 520;
+      outCanvas.height = 660;
+      const ctx = outCanvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(16, 16, outCanvas.width - 32, outCanvas.height - 32);
+
+      ctx.fillStyle = '#111111';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MANIJAS PRODUCCIONES', outCanvas.width / 2, 62);
+
+      ctx.font = 'bold 18px system-ui, sans-serif';
+      ctx.fillText(titulo.slice(0, 42), outCanvas.width / 2, 94);
+
+      if (fechaHora) {
+        ctx.fillStyle = '#444444';
+        ctx.font = '15px system-ui, sans-serif';
+        ctx.fillText(fechaHora.slice(0, 50), outCanvas.width / 2, 120);
+      }
+
+      const qrSize = 310;
+      const qrX = (outCanvas.width - qrSize) / 2;
+      const qrY = 142;
+      ctx.drawImage(origen, qrX, qrY, qrSize, qrSize);
+
+      ctx.fillStyle = '#111111';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText('CÓDIGO: ' + codigo, outCanvas.width / 2, 492);
+
+      if (asistentesTxt) {
+        ctx.fillStyle = '#333333';
+        ctx.font = '14px system-ui, sans-serif';
+        ctx.fillText('Asistentes: ' + asistentesTxt.slice(0, 56), outCanvas.width / 2, 526);
+      }
+
+      ctx.fillStyle = '#555555';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.fillText('Presentar este QR en puerta · Función puntual', outCanvas.width / 2, 566);
+
+      const url = outCanvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `QR-Manijas-${codigo}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     function cerrarModal() {
       document.getElementById('modalReserva').style.display = 'none';
     }
@@ -1280,6 +1355,13 @@
         const qrBox = document.getElementById('qrcode');
         qrBox.innerHTML = '';
         new QRCode(qrBox, { text: data.reserva.codigo, width: 168, height: 168 });
+
+        ultimaReservaData = {
+          codigo: data.reserva.codigo,
+          titulo: eventoActual.titulo,
+          fechaHora: `${eventoActual.fecha} · ${eventoActual.hora} hs`,
+          asistentes
+        };
 
         const esPuerta = metodoPago === 'puerta';
         const detallePago = esPuerta
