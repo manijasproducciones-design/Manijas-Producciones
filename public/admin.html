@@ -49,6 +49,11 @@
     .scan-ok { background: #14532d; border: 2px solid #22c55e; color: #dcfce7; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
     .scan-err { background: #7f1d1d; border: 2px solid #ef4444; color: #fee2e2; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
     .preview-img { max-height: 110px; border-radius: 8px; border: 1px solid #333; margin-bottom: 10px; display: block; }
+    .galeria-edit-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .foto-edit-card { position: relative; background: #1c1c1c; border: 1px solid #333; border-radius: 8px; padding: 6px; width: 116px; }
+    .foto-edit-card img { width: 100%; height: 74px; object-fit: cover; border-radius: 6px; display: block; }
+    .foto-edit-badge { font-size: 11px; color: #fbbf24; font-weight: 700; margin-top: 4px; }
+    .foto-edit-del { position: absolute; top: 4px; right: 4px; background: #dc2626; color: #fff; border: none; border-radius: 6px; width: 22px; height: 22px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .preview-sec { border-radius: 10px; padding: 16px; border: 1px solid #444; margin-top: 8px; transition: all 0.2s; }
     .edit-banner { background: #1e293b; border: 1px solid #3b82f6; color: #bfdbfe; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; justify-content: space-between; align-items: center; gap: 10px; }
     .tabla-rend { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
@@ -680,7 +685,13 @@
       <!-- PESTAÑA 7: ESPECTÁCULOS PRODUCIDOS -->
       <div id="tab-producidos" class="panel">
         <div class="box">
-          <h3 style="margin-top:0;">Agregar espectáculo producido (archivo)</h3>
+          <h3 id="formArcTitulo" style="margin-top:0;">Agregar espectáculo producido (archivo)</h3>
+
+          <div id="editArcBanner" class="edit-banner">
+            <span>✏️ Editando producción: <strong id="editArcNombreTag"></strong></span>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="cancelarEdicionArchivo()">Cancelar edición</button>
+          </div>
+
           <div class="row">
             <div>
               <label>Título de la obra</label>
@@ -697,13 +708,24 @@
           <label>Sinopsis / Ficha artística</label>
           <textarea id="arcSinopsis" rows="3" placeholder="Reseña de la puesta en escena, elenco y equipo técnico..."></textarea>
 
-          <label>Galería de fotos de la obra (podés seleccionar varias)</label>
+          <label>Galería de fotos de la obra (la 1.ª foto queda como portada fija y las demás rotan cada 5 segundos; podés seleccionar varias)</label>
           <input id="arcFotos" type="file" accept="image/*" multiple />
+          <div id="arcFotosActualBox" style="display:none;margin-bottom:10px;">
+            <div style="font-size:12px;color:#aaa;margin-bottom:6px;">Fotos guardadas en esta producción (la primera es la portada fija):</div>
+            <div id="arcFotosPreviewLista" class="galeria-edit-wrap"></div>
+          </div>
 
-          <label>Video corto o fragmento (opcional, MP4/WebM máx. 2.5 MB)</label>
+          <label>Video corto o fragmento (opcional, MP4/WebM hasta 40 segundos, máx. 2.5 MB)</label>
           <input id="arcVideo" type="file" accept="video/mp4,video/webm" />
+          <div id="arcVideoActualBox" style="display:none;margin-bottom:10px;align-items:center;gap:10px;font-size:13px;color:#86efac;">
+            <span>🎬 Esta producción ya tiene un video cargado.</span>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="quitarVideoArchivoEdicion()">Quitar video actual</button>
+          </div>
 
-          <button class="btn" onclick="agregarArchivo()">Publicar en Espectáculos Producidos</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+            <button id="btnGuardarArc" class="btn" onclick="guardarArchivo()">Publicar en Espectáculos Producidos</button>
+            <button id="btnCancelarArc" type="button" class="btn btn-sec" style="display:none;" onclick="cancelarEdicionArchivo()">Cancelar</button>
+          </div>
         </div>
 
         <div class="box">
@@ -789,6 +811,9 @@
   </div>
 
   <script>
+    const MAX_DURACION_VIDEO_SEG = 40;
+    const MAX_PESO_VIDEO_BYTES = 2600000;
+
     let adminPass = sessionStorage.getItem('manijas_pass') || '';
     let html5Qr = null;
     let logoActual = '';
@@ -798,6 +823,7 @@
     let eventosAdminList = [];
     let reservasAdminList = [];
     let integrantesAdminList = [];
+    let archivoAdminList = [];
     let ventasPuertaAdminList = [];
     let gastosAdminList = [];
 
@@ -808,6 +834,10 @@
     let editandoFotoActual = '';
     let editandoArchivoNombre = '';
     let editandoArchivoData = '';
+
+    let editandoArchivoId = null;
+    let editandoFotosArchivoActual = [];
+    let editandoVideoArchivoActual = '';
 
     const FUENTES_30 = [
       { nombre: 'Sistema (Sans moderna)', css: 'system-ui, -apple-system, sans-serif' },
@@ -1106,6 +1136,35 @@
       });
     }
 
+    function obtenerDuracionVideoSegundos(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const videoEl = document.createElement('video');
+        videoEl.preload = 'metadata';
+
+        const limpiar = () => {
+          URL.revokeObjectURL(url);
+        };
+
+        videoEl.onloadedmetadata = () => {
+          const dur = Number(videoEl.duration);
+          limpiar();
+          if (!Number.isFinite(dur) || dur <= 0) {
+            reject(new Error('No se pudo leer la duración del video.'));
+            return;
+          }
+          resolve(dur);
+        };
+
+        videoEl.onerror = () => {
+          limpiar();
+          reject(new Error('No se pudo cargar el archivo de video para verificar su duración.'));
+        };
+
+        videoEl.src = url;
+      });
+    }
+
     async function ingresar() {
       adminPass = document.getElementById('passInput').value.trim();
       document.getElementById('loginErr').textContent = '';
@@ -1247,6 +1306,7 @@
       eventosAdminList = data.eventos || [];
       reservasAdminList = data.reservas || [];
       integrantesAdminList = data.integrantes || [];
+      archivoAdminList = data.archivo || [];
       ventasPuertaAdminList = data.ventasPuerta || [];
       gastosAdminList = data.gastos || [];
 
@@ -1314,24 +1374,13 @@
       renderRendicion();
       cargarHistorialRendiciones();
       renderListaIntegrantesAdmin();
-
-      document.getElementById('listaArchivo').innerHTML = (data.archivo || []).map(o => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div>
-              <strong>${o.titulo}</strong> ${o.anio ? '(' + o.anio + ')' : ''}<br/>
-              <span style="color:#aaa;font-size:13px;">Dir: ${o.director || '-'} · ${(o.fotos || []).length} foto(s) ${o.video ? '· Con video' : ''}</span>
-            </div>
-            <button class="btn btn-sec" onclick="borrarArchivo('${o.id}')">Eliminar</button>
-          </div>
-        </div>
-      `).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
+      renderListaArchivoAdmin();
     }
 
     async function archivarYResetearEvento(eventoId, titulo, modo = 'borrar') {
       const msg = modo === 'reiniciar'
         ? `¿Guardar la rendición actual de "${titulo}" en el historial y volver la rendición activa a $0?`
-        : `¿Borrar el evento "${titulo}", guardar su rendición en el historial y dejar la rendición activa en $0?`;
+        : `¿Archivar "${titulo}" en Espectáculos producidos (conservando datos y comentarios del público), guardar su rendición y quitarlo de funciones activas?`;
       if (!confirm(msg)) return;
 
       try {
@@ -1342,6 +1391,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'No se pudo archivar y borrar el evento');
+        if (editandoEventoId === eventoId) cancelarEdicionEvento();
         await cargarDatos();
       } catch (err) {
         alert(err.message);
@@ -2027,43 +2077,158 @@
       cargarDatos();
     }
 
-    async function agregarArchivo() {
+    function renderListaArchivoAdmin() {
+      document.getElementById('listaArchivo').innerHTML = archivoAdminList.map(o => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong>${o.titulo}</strong> ${o.anio ? '(' + o.anio + ')' : ''}<br/>
+              <span style="color:#aaa;font-size:13px;">Dir: ${o.director || '-'} · ${(o.fotos || []).length} foto(s) ${o.video ? '· Con video (hasta 40s)' : ''}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-blue" style="padding:7px 12px;font-size:13px;" onclick="editarArchivo('${o.id}')">✏️ Editar</button>
+              <button class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarArchivo('${o.id}')">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
+    }
+
+    function renderFotosArchivoEdicion() {
+      const box = document.getElementById('arcFotosActualBox');
+      const lista = document.getElementById('arcFotosPreviewLista');
+      if (!editandoFotosArchivoActual.length) {
+        box.style.display = 'none';
+        lista.innerHTML = '';
+        return;
+      }
+      box.style.display = 'block';
+      lista.innerHTML = editandoFotosArchivoActual.map((src, idx) => `
+        <div class="foto-edit-card">
+          <button type="button" class="foto-edit-del" title="Quitar foto" onclick="quitarFotoArchivoEdicion(${idx})">×</button>
+          <img src="${src}" alt="Foto ${idx + 1}" />
+          <div class="foto-edit-badge">${idx === 0 ? 'Portada fija' : 'Galería #' + idx}</div>
+        </div>
+      `).join('');
+    }
+
+    function quitarFotoArchivoEdicion(index) {
+      editandoFotosArchivoActual.splice(index, 1);
+      renderFotosArchivoEdicion();
+    }
+
+    function quitarVideoArchivoEdicion() {
+      editandoVideoArchivoActual = '';
+      document.getElementById('arcVideo').value = '';
+      document.getElementById('arcVideoActualBox').style.display = 'none';
+    }
+
+    function editarArchivo(id) {
+      const obra = archivoAdminList.find(x => String(x.id) === String(id));
+      if (!obra) return;
+
+      editandoArchivoId = obra.id;
+      editandoFotosArchivoActual = Array.isArray(obra.fotos) ? [...obra.fotos] : [];
+      editandoVideoArchivoActual = obra.video || '';
+
+      document.getElementById('formArcTitulo').textContent = 'Editar espectáculo producido';
+      document.getElementById('editArcNombreTag').textContent = obra.titulo;
+      document.getElementById('editArcBanner').style.display = 'flex';
+      document.getElementById('btnGuardarArc').textContent = 'Guardar cambios de producción';
+      document.getElementById('btnCancelarArc').style.display = 'inline-block';
+
+      document.getElementById('arcTitulo').value = obra.titulo || '';
+      document.getElementById('arcAnio').value = obra.anio || '';
+      document.getElementById('arcDirector').value = obra.director || '';
+      document.getElementById('arcSinopsis').value = obra.sinopsis || '';
+      document.getElementById('arcFotos').value = '';
+      document.getElementById('arcVideo').value = '';
+
+      renderFotosArchivoEdicion();
+      document.getElementById('arcVideoActualBox').style.display = editandoVideoArchivoActual ? 'flex' : 'none';
+
+      document.getElementById('tab-producidos').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelarEdicionArchivo() {
+      editandoArchivoId = null;
+      editandoFotosArchivoActual = [];
+      editandoVideoArchivoActual = '';
+
+      document.getElementById('formArcTitulo').textContent = 'Agregar espectáculo producido (archivo)';
+      document.getElementById('editArcBanner').style.display = 'none';
+      document.getElementById('btnGuardarArc').textContent = 'Publicar en Espectáculos Producidos';
+      document.getElementById('btnCancelarArc').style.display = 'none';
+
+      ['arcTitulo', 'arcAnio', 'arcDirector', 'arcSinopsis', 'arcFotos', 'arcVideo'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('arcFotosActualBox').style.display = 'none';
+      document.getElementById('arcFotosPreviewLista').innerHTML = '';
+      document.getElementById('arcVideoActualBox').style.display = 'none';
+    }
+
+    async function guardarArchivo() {
       const titulo = document.getElementById('arcTitulo').value.trim();
       if (!titulo) return alert('Completá el título de la obra');
 
       const fotosInput = document.getElementById('arcFotos');
-      const fotos = [];
+      const fotosNuevas = [];
       if (fotosInput.files && fotosInput.files.length) {
-        const maxFotos = Math.min(fotosInput.files.length, 6);
-        for (let i = 0; i < maxFotos; i++) {
-          fotos.push(await comprimirImagen(fotosInput.files[i], 800, 0.75));
+        const disponibles = Math.max(0, 8 - (editandoArchivoId ? editandoFotosArchivoActual.length : 0));
+        const cantSubir = Math.min(fotosInput.files.length, editandoArchivoId ? Math.max(1, disponibles) : 6);
+        for (let i = 0; i < cantSubir; i++) {
+          fotosNuevas.push(await comprimirImagen(fotosInput.files[i], 800, 0.75));
         }
       }
+
+      const fotosFinales = editandoArchivoId
+        ? [...editandoFotosArchivoActual, ...fotosNuevas].slice(0, 12)
+        : fotosNuevas;
 
       const videoInput = document.getElementById('arcVideo');
-      let video = '';
+      let video = editandoArchivoId ? editandoVideoArchivoActual : '';
       if (videoInput.files && videoInput.files[0]) {
-        if (videoInput.files[0].size > 2600000) {
-          return alert('El video supera 2.5 MB. Subí un clip corto más liviano.');
+        const archivoVideo = videoInput.files[0];
+        if (archivoVideo.size > MAX_PESO_VIDEO_BYTES) {
+          return alert('El video supera 2.5 MB. Subí un clip de hasta 40 segundos más liviano.');
         }
-        video = await leerArchivoBase64(videoInput.files[0]);
+        try {
+          const duracionSeg = await obtenerDuracionVideoSegundos(archivoVideo);
+          if (duracionSeg > MAX_DURACION_VIDEO_SEG) {
+            return alert(`El video dura ${duracionSeg.toFixed(1)}s y supera el límite permitido de ${MAX_DURACION_VIDEO_SEG} segundos.`);
+          }
+        } catch (err) {
+          return alert(err.message);
+        }
+        video = await leerArchivoBase64(archivoVideo);
       }
 
-      await apiAdmin('addArchivo', {
+      const payload = {
         titulo,
         anio: document.getElementById('arcAnio').value.trim(),
         director: document.getElementById('arcDirector').value.trim(),
         sinopsis: document.getElementById('arcSinopsis').value.trim(),
-        fotos,
+        fotos: fotosFinales,
         video
-      });
-      ['arcTitulo', 'arcAnio', 'arcDirector', 'arcSinopsis', 'arcFotos', 'arcVideo'].forEach(id => document.getElementById(id).value = '');
-      alert('Espectáculo publicado en el archivo');
+      };
+
+      if (editandoArchivoId) {
+        payload.id = editandoArchivoId;
+        await apiAdmin('updateArchivo', payload);
+        cancelarEdicionArchivo();
+        alert('Espectáculo producido actualizado');
+      } else {
+        await apiAdmin('addArchivo', payload);
+        cancelarEdicionArchivo();
+        alert('Espectáculo publicado en el archivo');
+      }
       cargarDatos();
     }
 
     async function borrarArchivo(id) {
       if (!confirm('¿Eliminar esta obra del archivo?')) return;
+      if (editandoArchivoId === id) cancelarEdicionArchivo();
       await apiAdmin('deleteArchivo', { id });
       cargarDatos();
     }
