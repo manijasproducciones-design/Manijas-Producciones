@@ -109,6 +109,7 @@
     .btn-sec { background: rgba(255,255,255,0.08); color: inherit; border: 1px solid rgba(255,255,255,0.22); }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-blue { background: #2563eb; color: #fff; }
+    .btn-mp { background: #009ee3; color: #fff; }
     .btn-maps { background: #1d4ed8; color: #fff; padding: 7px 12px; font-size: 13px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 
     .obra-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
@@ -240,6 +241,40 @@
       font-weight: 800;
       line-height: 1.45;
       margin: 10px 0 12px;
+    }
+    .alias-destacado-box {
+      background: #1a1504;
+      border: 2px solid var(--accent-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .alias-valor-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #09090b;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde047;
+      word-break: break-all;
+    }
+    .pago-opciones-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 520px) {
+      .pago-opciones-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Auspiciantes */
@@ -434,7 +469,7 @@
 
       <label>¿Cómo querés abonar?</label>
       <select id="resMetodoPago" onchange="actualizarInfoPagoModal()">
-        <option value="mp">Transferencia / Mercado Pago (enviá comprobante por WhatsApp)</option>
+        <option value="mp">Transferencia / Mercado Pago (transferir o pagar ahora)</option>
         <option value="puerta">Reservar ahora y pagar en puerta / boletería</option>
       </select>
       <div id="resInfoPago" style="font-size:12px;color:#fbbf24;margin-top:6px;"></div>
@@ -524,7 +559,7 @@
     let producidosData = [];
     let comentariosData = [];
     let sponsorsData = [];
-    let configPublica = { mpAlias: '', adminWa: '' };
+    let configPublica = { mpAlias: '', adminWa: '', mpCheckoutUrl: '' };
     let eventoSeleccionado = null;
     let obraComentarioActual = null;
     let rotacionIntervalId = null;
@@ -1028,8 +1063,8 @@
         info.textContent = 'Tu reserva quedará registrada y abonás tus entradas en puerta / boletería.';
       } else {
         info.textContent = configPublica.mpAlias
-          ? `Alias / CVU Mercado Pago: ${configPublica.mpAlias}. Al confirmar te mostramos el QR y el envío por WhatsApp.`
-          : 'Al confirmar te mostramos el QR, el dato de pago y el botón para enviar comprobante por WhatsApp.';
+          ? `Alias / CVU destacado: ${configPublica.mpAlias}. Al confirmar podés transferir o usar el enlace de pago ahora.`
+          : 'Al confirmar te mostramos el Alias / CVU destacado, las opciones para transferir o pagar ahora y el envío por WhatsApp.';
       }
     }
 
@@ -1087,7 +1122,7 @@
         if (!res.ok) throw new Error(data.error || 'No se pudo completar la reserva');
 
         cerrarModal('modalReserva');
-        mostrarTicket(data.reserva, data.mpAlias, data.adminWa);
+        mostrarTicket(data.reserva, data.mpAlias, data.adminWa, data.mpCheckoutUrl);
         await cargarPublico();
       } catch (e) {
         errEl.textContent = e.message;
@@ -1119,13 +1154,13 @@
       return posY;
     }
 
-    function construirImagenTicketCompleta(r, qrSourceEl) {
+    function construirImagenTicketCompleta(r, qrSourceEl, aliasMostrar) {
       const qrImg = qrSourceEl?.querySelector('img') || qrSourceEl?.querySelector('canvas');
       if (!qrImg) return '';
 
       const canvas = document.createElement('canvas');
       canvas.width = 560;
-      canvas.height = 760;
+      canvas.height = 845;
       const ctx = canvas.getContext('2d');
 
       ctx.fillStyle = '#111827';
@@ -1159,25 +1194,39 @@
       ctx.fillRect(185, 208, 190, 190);
       ctx.drawImage(qrImg, 195, 218, 170, 170);
 
+      const aliasLimpio = String(aliasMostrar || r.mpAlias || '').trim();
+      let yInfo = 430;
+      if (aliasLimpio) {
+        ctx.fillStyle = '#1a1504';
+        ctx.fillRect(36, yInfo - 22, canvas.width - 72, 54);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(36, yInfo - 22, canvas.width - 72, 54);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(`ALIAS / CVU: ${aliasLimpio}`, canvas.width / 2, yInfo + 12);
+        yInfo += 46;
+      }
+
       ctx.textAlign = 'left';
       ctx.fillStyle = '#e5e7eb';
       ctx.font = '15px system-ui, sans-serif';
-      let yInfo = 434;
       yInfo = envolverTextoCanvas(ctx, `Titular: ${r.nombre || '-'} (${r.telefono || '-'})`, 40, yInfo, canvas.width - 80, 22);
       yInfo = envolverTextoCanvas(ctx, `Entradas (${r.cantidad || 1}): ${(r.asistentes || []).join(', ')}`, 40, yInfo, canvas.width - 80, 22);
       yInfo = envolverTextoCanvas(ctx, `Total: $${Number(r.total || 0).toLocaleString('es-AR')} · ${r.metodoPago === 'puerta' ? 'Abona en puerta' : 'Transferencia / Mercado Pago'}`, 40, yInfo, canvas.width - 80, 22);
 
-      const boxY = Math.max(yInfo + 10, 520);
+      const boxY = Math.max(yInfo + 12, 595);
       ctx.fillStyle = '#450a0a';
-      ctx.fillRect(36, boxY, canvas.width - 72, 165);
+      ctx.fillRect(36, boxY, canvas.width - 72, 175);
       ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 3;
-      ctx.strokeRect(36, boxY, canvas.width - 72, 165);
+      ctx.strokeRect(36, boxY, canvas.width - 72, 175);
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fecaca';
       ctx.font = 'bold 19px system-ui, sans-serif';
-      envolverTextoCanvas(ctx, LEYENDA_PUNTUALIDAD, canvas.width / 2, boxY + 42, canvas.width - 108, 28);
+      envolverTextoCanvas(ctx, LEYENDA_PUNTUALIDAD, canvas.width / 2, boxY + 46, canvas.width - 108, 28);
 
       return canvas.toDataURL('image/png');
     }
@@ -1192,9 +1241,39 @@
       document.body.removeChild(link);
     }
 
-    function mostrarTicket(r, mpAlias, adminWa) {
+    function copiarAliasDestacado(aliasTexto, btnId) {
+      const limpio = String(aliasTexto || '').trim();
+      if (!limpio) return;
+      const confirmar = () => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const prev = btn.textContent;
+        btn.textContent = '✓ Copiado';
+        setTimeout(() => { btn.textContent = prev; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(limpio).then(confirmar).catch(() => {
+          prompt('Copiá el Alias / CVU:', limpio);
+        });
+      } else {
+        prompt('Copiá el Alias / CVU:', limpio);
+      }
+    }
+
+    function manejarPagoAhoraMercadoPago(checkoutUrl, r) {
+      if (checkoutUrl) {
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      alert(
+        'Para que la entrada figure abonada automáticamente al pagar, conectá un link de pago / checkout real de Mercado Pago (preferencia API + webhook de pago aprobado en tu servidor) en lugar de abrir la página principal de Mercado Pago. Mientras tanto podés transferir al Alias destacado y enviar el comprobante por WhatsApp.'
+      );
+    }
+
+    function mostrarTicket(r, mpAlias, adminWa, mpCheckoutUrl) {
       const waAdminNum = (adminWa || configPublica.adminWa || '').replace(/\D/g, '');
-      const aliasMostrar = mpAlias || configPublica.mpAlias || '';
+      const aliasMostrar = String(mpAlias || r.mpAlias || configPublica.mpAlias || '').trim();
+      const checkoutUrl = String(r.pagoUrl || r.checkoutUrl || mpCheckoutUrl || configPublica.mpCheckoutUrl || '').trim();
       ticketActualCodigo = r.codigo || 'entrada-qr';
       ticketActualDataUrl = '';
 
@@ -1204,9 +1283,13 @@
         `Titular: ${r.nombre}\n` +
         `Asistentes: ${(r.asistentes || []).join(', ')}\n` +
         `Total: $${Number(r.total || 0).toLocaleString('es-AR')} (${r.metodoPago === 'puerta' ? 'Paga en puerta' : 'Transferencia / Mercado Pago'})\n` +
+        (aliasMostrar ? `Alias / CVU: *${aliasMostrar}*\n` : '') +
         `⚠️ ${LEYENDA_PUNTUALIDAD}`
       );
       const waUrl = waAdminNum ? `https://wa.me/${waAdminNum}?text=${msgTexto}` : `https://wa.me/?text=${msgTexto}`;
+      const aliasJs = aliasMostrar.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const checkoutJs = checkoutUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const rJs = JSON.stringify(r || {}).replace(/</g, '\\u003c');
 
       document.getElementById('ticketContenido').innerHTML = `
         <div class="ticket-box">
@@ -1223,14 +1306,35 @@
             <strong>Total:</strong> $${Number(r.total || 0).toLocaleString('es-AR')} · <strong>${r.metodoPago === 'puerta' ? 'Abona en puerta' : 'Transferencia / Mercado Pago'}</strong>
           </p>
           ${r.metodoPago !== 'puerta' ? `
-            <div style="background:#1f2937;padding:12px;border-radius:8px;font-size:13px;margin-top:8px;">
-              <div><strong>Pago con Mercado Pago / Mercado Libre:</strong></div>
-              ${aliasMostrar ? `<div style="margin-top:4px;">Alias / CVU: <strong style="color:var(--accent-color);">${aliasMostrar}</strong></div>` : '<div style="margin-top:4px;opacity:0.85;">Consultá el alias o enlace de pago por WhatsApp.</div>'}
-              <a class="btn btn-sec" style="width:100%;margin-top:8px;padding:8px 12px;font-size:13px;" target="_blank" rel="noopener noreferrer" href="https://www.mercadopago.com.ar/">💳 Abrir Mercado Pago</a>
+            <div class="alias-destacado-box">
+              <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#fbbf24;">
+                ⭐ Alias / CVU destacado para transferir
+              </div>
+              ${aliasMostrar ? `
+                <div class="alias-valor-pill">
+                  <span>${aliasMostrar}</span>
+                  <button type="button" id="btnCopiarAliasTicket" class="btn btn-sec" style="padding:5px 10px;font-size:12px;flex-shrink:0;" onclick="copiarAliasDestacado('${aliasJs}', 'btnCopiarAliasTicket')">
+                    Copiar
+                  </button>
+                </div>
+              ` : '<div style="margin-top:6px;font-size:13px;opacity:0.88;">Consultá el Alias / CVU por WhatsApp.</div>'}
+              <div class="pago-opciones-grid">
+                <a class="btn btn-green" style="padding:10px 12px;font-size:13px;" target="_blank" rel="noopener noreferrer" href="${waUrl}">
+                  💸 Transferir y avisar por WA
+                </a>
+                <button type="button" class="btn btn-mp" style="padding:10px 12px;font-size:13px;" onclick='manejarPagoAhoraMercadoPago("${checkoutJs}", ${rJs})'>
+                  💳 Pagar ahora (MP)
+                </button>
+              </div>
+              <div style="font-size:11px;color:#d1d5db;margin-top:8px;line-height:1.4;">
+                ${checkoutUrl
+                  ? 'Al completar el pago desde <strong>Pagar ahora</strong>, el estado se actualiza a <strong>abonada</strong>.'
+                  : 'Nota: el botón <strong>Pagar ahora</strong> requiere un link de pago / checkout con webhook de Mercado Pago en el servidor para figurar abonada automáticamente (no abre la portada de Mercado Libre/Pago).'}
+              </div>
             </div>
           ` : ''}
           <button type="button" class="btn btn-blue" style="width:100%;margin-top:12px;" onclick="guardarQrEnEquipo()">
-            💾 Guardar QR en el equipo
+            💾 Guardar QR y Alias en el equipo
           </button>
           <a class="btn btn-green" style="width:100%;margin-top:8px;" target="_blank" href="${waUrl}">
             📲 ${r.metodoPago === 'puerta' ? 'Enviar comprobante de reserva por WhatsApp' : 'Enviar comprobante de pago por WhatsApp'}
@@ -1243,7 +1347,7 @@
       if (typeof QRCode !== 'undefined') {
         new QRCode(qrWrap, { text: r.codigo, width: 170, height: 170 });
         setTimeout(() => {
-          ticketActualDataUrl = construirImagenTicketCompleta(r, qrWrap);
+          ticketActualDataUrl = construirImagenTicketCompleta(r, qrWrap, aliasMostrar);
         }, 50);
       }
       document.getElementById('modalTicket').classList.add('open');
@@ -1294,7 +1398,7 @@
               Asistentes: ${(r.asistentes || []).join(', ')}
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-sec" style="padding:8px 12px;font-size:13px;" onclick='mostrarTicket(${JSON.stringify(r)}, "", "")'>Ver QR y WhatsApp</button>
+              <button class="btn btn-sec" style="padding:8px 12px;font-size:13px;" onclick='mostrarTicket(${JSON.stringify(r)}, "", "", "")'>Ver QR y WhatsApp</button>
               ${!r.ingresado ? `<button class="btn" style="padding:8px 12px;font-size:13px;" onclick="cancelarReservaPublica('${r.codigo}')">Cancelar reserva</button>` : ''}
             </div>
           </div>
@@ -1399,7 +1503,11 @@
         integrantesData = data.integrantes || [];
         producidosData = data.archivo || [];
         comentariosData = data.comentarios || [];
-        configPublica = { mpAlias: data.mpAlias || '', adminWa: data.adminWa || '' };
+        configPublica = {
+          mpAlias: data.mpAlias || '',
+          adminWa: data.adminWa || '',
+          mpCheckoutUrl: data.mpCheckoutUrl || ''
+        };
 
         aplicarPerfil(data.perfil);
         renderEventos();
