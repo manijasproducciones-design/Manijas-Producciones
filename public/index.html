@@ -126,35 +126,58 @@
     .obra-link-chip:hover { background: rgba(251,191,36,0.16); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-producidos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    @media (max-width: 520px) {
+      .grid-producidos { grid-template-columns: 1fr; }
+    }
+    .producido-card-media { margin-bottom: 0; }
+    .producido-card-media .card-body { padding: 24px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
     .integrante-card { text-align: center; padding: 20px; }
     .integrante-foto { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 2px solid var(--sec-acento, var(--accent-color)); margin: 0 auto 12px; display: block; background: #222; }
     .integrante-titulos { font-style: italic; opacity: 0.85; font-size: 13px; margin: 6px 0 12px; }
 
-    /* Espectáculos producidos: portada fija + rotación cada 5 segundos del resto */
-    .producido-media-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 640px) {
-      .producido-media-grid {
-        grid-template-columns: 1fr;
+    /* Espectáculos producidos: portada en primera plana + galería animada debajo */
+    @keyframes transicionGaleriaAnimada {
+      0% {
+        opacity: 0.25;
+        transform: scale(1.04);
       }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .foto-animada-entrada {
+        animation: none !important;
+      }
+    }
+    .foto-animada-entrada {
+      animation: transicionGaleriaAnimada 0.65s ease-out;
+    }
+
+    .producido-media-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .media-slot {
       position: relative;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background: #0d0d0d;
-      border: 1px solid rgba(255,255,255,0.12);
-      aspect-ratio: 16 / 10;
+      border: 1px solid rgba(255,255,255,0.14);
     }
-    .media-slot.full-width {
-      grid-column: 1 / -1;
+    .media-slot.portada-primera-plana {
       aspect-ratio: 16 / 9;
-      max-height: 320px;
+      max-height: 410px;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+    }
+    .media-slot.galeria-animada {
+      aspect-ratio: 16 / 9;
+      max-height: 280px;
     }
     .media-slot img {
       width: 100%;
@@ -165,30 +188,38 @@
     }
     .media-tag {
       position: absolute;
-      left: 8px;
-      bottom: 8px;
-      background: rgba(0, 0, 0, 0.78);
+      left: 10px;
+      bottom: 10px;
+      background: rgba(0, 0, 0, 0.82);
       color: var(--sec-acento, var(--accent-color));
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
+      padding: 4px 11px;
+      font-size: 12px;
       font-weight: 700;
       pointer-events: none;
     }
     .media-contador {
       position: absolute;
-      right: 8px;
-      bottom: 8px;
-      background: rgba(0, 0, 0, 0.78);
+      right: 10px;
+      bottom: 10px;
+      background: rgba(0, 0, 0, 0.82);
       color: #f5f5f5;
       border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
+      padding: 4px 11px;
+      font-size: 12px;
       font-weight: 700;
       pointer-events: none;
     }
-    .obra-video { width: 100%; max-height: 250px; border-radius: 10px; background: #000; margin-top: 10px; }
+    .obra-video {
+      width: 100%;
+      min-height: 260px;
+      max-height: 400px;
+      border-radius: 12px;
+      background: #000;
+      margin-top: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
 
     .comentarios-box {
       margin-top: 14px;
@@ -499,7 +530,7 @@
         <h2 id="secTitProducidos" class="sec-titulo">Espectáculos producidos</h2>
         <p id="secSubProducidos" class="sec-subtitulo">Archivo de obras estrenadas, sinopsis, galería de fotos y registros audiovisuales.</p>
       </div>
-      <div id="listaProducidos" class="grid-2"></div>
+      <div id="listaProducidos" class="grid-producidos"></div>
     </div>
   </section>
 
@@ -1038,7 +1069,10 @@
           const actual = Number(img.getAttribute('data-rotar-idx') || '0');
           const siguiente = (actual + 1) % fotosGaleria.length;
           img.setAttribute('data-rotar-idx', String(siguiente));
+          img.classList.remove('foto-animada-entrada');
+          void img.offsetWidth;
           img.src = fotosGaleria[siguiente];
+          img.classList.add('foto-animada-entrada');
 
           const contadorId = img.getAttribute('data-contador-id');
           if (contadorId) {
@@ -1057,60 +1091,54 @@
       }
       box.innerHTML = producidosData.map((o, idxObra) => {
         const todasFotos = Array.isArray(o.fotos) ? o.fotos.filter(Boolean) : [];
-        const portadaFija = todasFotos[0] || '';
-        const fotosRestantes = todasFotos.slice(1);
-        const fotoRotativaInicial = fotosRestantes[0] || '';
-        const encodedRestantes = encodeURIComponent(JSON.stringify(fotosRestantes));
+        const portadaElegida = todasFotos[0] || '';
+        const fotosGaleria = todasFotos.slice(1);
+        const fotoGaleriaInicial = fotosGaleria[0] || '';
+        const encodedGaleria = encodeURIComponent(JSON.stringify(fotosGaleria));
         const contadorId = `rot-cnt-${idxObra}`;
         const imgRotId = `rot-img-${idxObra}`;
+        const tieneMultimedia = Boolean(portadaElegida || o.video);
 
         const coms = obtenerComentariosDeObra(o.id, o.titulo);
         const tituloJs = String(o.titulo || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const portadaJs = String(portadaFija || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const portadaJs = String(portadaElegida || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const metaLugar = [o.sala, o.direccion, o.ciudad].filter(Boolean).join(' · ');
 
         let bloqueFotos = '';
-        if (portadaFija && fotosRestantes.length > 0) {
+        if (portadaElegida) {
           bloqueFotos = `
-            <div class="producido-media-grid">
-              <div class="media-slot">
-                <img src="${portadaFija}" alt="Portada de ${o.titulo}" onclick="ampliarFotoObra('${portadaJs}', '${tituloJs} · Portada')" />
-                <span class="media-tag">Portada fija</span>
+            <div class="producido-media-stack">
+              <div class="media-slot portada-primera-plana">
+                <img src="${portadaElegida}" alt="Portada de ${o.titulo}" onclick="ampliarFotoObra('${portadaJs}', '${tituloJs} · Portada')" />
+                <span class="media-tag">★ Portada · Primera plana</span>
               </div>
-              <div class="media-slot">
-                <img
-                  id="${imgRotId}"
-                  src="${fotoRotativaInicial}"
-                  data-rotar-fotos="${encodedRestantes}"
-                  data-rotar-idx="0"
-                  data-contador-id="${contadorId}"
-                  alt="Galería de ${o.titulo}"
-                  onclick="ampliarFotoObra(this.src, '${tituloJs} · Galería')"
-                />
-                <span class="media-tag">Galería</span>
-                <span id="${contadorId}" class="media-contador">1 / ${fotosRestantes.length} · 5s</span>
-              </div>
-            </div>
-          `;
-        } else if (portadaFija) {
-          bloqueFotos = `
-            <div class="producido-media-grid">
-              <div class="media-slot full-width">
-                <img src="${portadaFija}" alt="Portada de ${o.titulo}" onclick="ampliarFotoObra('${portadaJs}', '${tituloJs} · Portada')" />
-                <span class="media-tag">Portada fija</span>
-              </div>
+              ${fotosGaleria.length > 0 ? `
+                <div class="media-slot galeria-animada">
+                  <img
+                    id="${imgRotId}"
+                    src="${fotoGaleriaInicial}"
+                    data-rotar-fotos="${encodedGaleria}"
+                    data-rotar-idx="0"
+                    data-contador-id="${contadorId}"
+                    alt="Galería de ${o.titulo}"
+                    onclick="ampliarFotoObra(this.src, '${tituloJs} · Galería')"
+                  />
+                  <span class="media-tag">Galería animada</span>
+                  <span id="${contadorId}" class="media-contador">1 / ${fotosGaleria.length} · 5s</span>
+                </div>
+              ` : ''}
             </div>
           `;
         }
 
         return `
-          <div class="card">
+          <div class="card ${tieneMultimedia ? 'producido-card-media' : ''}">
             <div class="card-body">
               ${bloqueFotos}
-              <h3 style="margin:0 0 4px;font-size:20px;font-family:var(--sec-font-tit, var(--font-titulos));">${o.titulo} ${o.anio ? `<span style="color:var(--sec-acento, var(--accent-color));font-size:15px;">(${o.anio})</span>` : ''}</h3>
+              <h3 style="margin:0 0 4px;font-size:${tieneMultimedia ? '23px' : '20px'};font-family:var(--sec-font-tit, var(--font-titulos));">${o.titulo} ${o.anio ? `<span style="color:var(--sec-acento, var(--accent-color));font-size:15px;">(${o.anio})</span>` : ''}</h3>
               ${o.director ? `<div style="font-size:13px;opacity:0.85;margin-bottom:6px;">Dirección: ${o.director}</div>` : ''}
               ${metaLugar ? `<div style="font-size:12px;opacity:0.78;margin-bottom:8px;">📍 ${metaLugar}</div>` : ''}
-              <p style="margin:0;font-size:14px;white-space:pre-line;">${o.sinopsis || ''}</p>
+              <p style="margin:0;font-size:${tieneMultimedia ? '15px' : '14px'};white-space:pre-line;">${o.sinopsis || ''}</p>
               ${o.video ? `<video class="obra-video" controls preload="metadata" src="${o.video}"></video>` : ''}
 
               <div class="comentarios-box">
