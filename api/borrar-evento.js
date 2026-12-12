@@ -1,7 +1,5 @@
 // api/borrar-evento.js
-import { Redis } from '@upstash/redis';
-
-const redis = Redis.fromEnv();
+import { redis } from './_redis.js';
 
 function toArray(raw) {
   if (!raw) return [];
@@ -52,10 +50,14 @@ export default async function handler(req, res) {
 
     const claveEventos = (await redis.exists('manijas:eventos')) ? 'manijas:eventos' : 'eventos';
     const claveReservas = (await redis.exists('manijas:reservas')) ? 'manijas:reservas' : 'reservas';
+    const clavePuerta = (await redis.exists('manijas:ventas_puerta')) ? 'manijas:ventas_puerta' : 'ventasPuerta';
+    const claveGastos = (await redis.exists('manijas:gastos')) ? 'manijas:gastos' : 'gastos';
     const claveHistorial = 'manijas:historial_rendiciones';
 
     const eventos = toArray(await redis.get(claveEventos));
     const reservas = toArray(await redis.get(claveReservas));
+    const ventasPuerta = toArray(await redis.get(clavePuerta));
+    const gastos = toArray(await redis.get(claveGastos));
     const historial = toArray(await redis.get(claveHistorial));
 
     const eventoObjetivo = eventos.find(ev =>
@@ -63,28 +65,39 @@ export default async function handler(req, res) {
       (tituloParam && String(ev?.titulo || '').trim().toLowerCase() === tituloParam.toLowerCase())
     );
 
-    const reservasEvento = reservas.filter(r => {
-      const mismoId = eventoId && String(r?.eventoId || '') === eventoId;
-      const mismoTitulo =
-        eventoObjetivo?.titulo &&
-        String(r?.eventoTitulo || '').trim().toLowerCase() === String(eventoObjetivo.titulo).trim().toLowerCase();
-      return mismoId || mismoTitulo;
-    });
+    const idObjetivo = String(eventoObjetivo?.id || eventoId || '').trim();
+    const tituloObjetivo = String(eventoObjetivo?.titulo || tituloParam || '').trim().toLowerCase();
 
-    const totalBruto = reservasEvento.reduce((acc, r) => acc + Number(r?.total || 0), 0);
+    const coincideEvento = (item) => {
+      const mismoId = idObjetivo && String(item?.eventoId || '') === idObjetivo;
+      const mismoTitulo = tituloObjetivo && String(item?.eventoTitulo || '').trim().toLowerCase() === tituloObjetivo;
+      return Boolean(mismoId || mismoTitulo);
+    };
+
+    const reservasEvento = reservas.filter(coincideEvento);
+    const puertaEvento = ventasPuerta.filter(coincideEvento);
+    const gastosEvento = gastos.filter(coincideEvento);
+
+    const totalBrutoReservas = reservasEvento.reduce((acc, r) => acc + Number(r?.total || 0), 0);
+    const totalBrutoPuerta = puertaEvento.reduce((acc, v) => acc + Number(v?.total || 0), 0);
+    const totalBruto = totalBrutoReservas + totalBrutoPuerta;
+
     const totalAcreditadoMp = reservasEvento
       .filter(esPagada)
       .reduce((acc, r) => acc + Number(r?.montoAcreditado ?? r?.total ?? 0), 0);
-    const entradasVendidas = reservasEvento.reduce(
+
+    const entradasWeb = reservasEvento.reduce(
       (acc, r) => acc + (Number(r?.cantidad) || (Array.isArray(r?.asistentes) ? r.asistentes.length : 1)),
       0
     );
+    const entradasPuerta = puertaEvento.reduce((acc, v) => acc + Number(v?.cantidad || 0), 0);
+    const entradasVendidas = entradasWeb + entradasPuerta;
 
     const registroHistorial = {
       id: `hist-${Date.now()}`,
       archivadoEn: new Date().toISOString(),
       accion: modo === 'reiniciar' ? 'Reinicio de rendición a $0' : 'Evento borrado y rendición archivada',
-      eventoId: eventoObjetivo?.id || eventoId || '',
+      eventoId: idObjetivo,
       titulo: eventoObjetivo?.titulo || tituloParam || 'Evento sin título',
       fecha: eventoObjetivo?.fecha || '',
       hora: eventoObjetivo?.hora || '',
@@ -93,7 +106,9 @@ export default async function handler(req, res) {
       totalBruto,
       totalAcreditadoMp,
       rendicionFinalEnCero: 0,
-      reservasArchivadas: reservasEvento
+      reservasArchivadas: reservasEvento,
+      ventasPuertaArchivadas: puertaEvento,
+      gastosArchivados: gastosEvento
     };
 
     historial.unshift(registroHistorial);
@@ -103,28 +118,27 @@ export default async function handler(req, res) {
     if (modo === 'reiniciar') {
       eventosActualizados = eventos.map(ev => {
         const coincide =
-          (eventoId && String(ev?.id || '') === eventoId) ||
-          (eventoObjetivo?.titulo &&
-            String(ev?.titulo || '').trim().toLowerCase() === String(eventoObjetivo.titulo).trim().toLowerCase());
+          (idObjetivo && String(ev?.id || '') === idObjetivo) ||
+          (tituloObjetivo && String(ev?.titulo || '').trim().toLowerCase() === tituloObjetivo);
         return coincide ? { ...ev, vendidas: 0 } : ev;
       });
     } else {
       eventosActualizados = eventos.filter(ev => {
-        if (eventoId && String(ev?.id || '') === eventoId) return false;
-        if (
-          eventoObjetivo?.titulo &&
-          String(ev?.titulo || '').trim().toLowerCase() === String(eventoObjetivo.titulo).trim().toLowerCase()
-        ) {
-          return false;
-        }
-        return true;
+        const coincide =
+          (idObjetivo && String(ev?.id || '') === idObjetivo) ||
+          (tituloObjetivo && String(ev?.titulo || '').trim().toLowerCase() === tituloObjetivo);
+        return !coincide;
       });
     }
 
-    const reservasRestantes = reservas.filter(r => !reservasEvento.includes(r));
+    const reservasRestantes = reservas.filter(r => !coincideEvento(r));
+    const puertaRestante = ventasPuerta.filter(v => !coincideEvento(v));
+    const gastosRestantes = gastos.filter(g => !coincideEvento(g));
 
     await redis.set(claveEventos, eventosActualizados);
     await redis.set(claveReservas, reservasRestantes);
+    await redis.set(clavePuerta, puertaRestante);
+    await redis.set(claveGastos, gastosRestantes);
 
     return res.status(200).json({
       ok: true,
