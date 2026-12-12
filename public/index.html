@@ -65,6 +65,16 @@
     .admin-link { opacity: 0.55; font-size: 12px; border: 1px solid rgba(255,255,255,0.25); padding: 4px 9px; border-radius: 6px; }
 
     .hero { padding: 44px 0 36px; text-align: center; }
+    .hero-logo {
+      max-width: 220px;
+      max-height: 130px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto 18px;
+      display: block;
+      border-radius: 10px;
+    }
     .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 12px; line-height: 1.15; color: var(--sec-acento, var(--accent-color)); font-family: var(--sec-font-tit, var(--font-titulos)); }
     .hero p { max-width: 680px; margin: 0 auto; opacity: 0.88; font-size: 16px; font-family: var(--sec-font-cuerpo, var(--font-cuerpo)); }
 
@@ -288,6 +298,7 @@
 
   <section id="top" class="sec-bloque hero">
     <div class="container">
+      <img id="heroLogo" class="hero-logo" src="" alt="Logo Manijas Producciones" style="display:none;" />
       <h1 id="heroTitulo">Teatro independiente, cuerpo y escena viva</h1>
       <p id="heroSubtitulo">Reservá tus entradas en segundos. La venta es compartida: cargá los nombres y emití todos juntos con un único código QR por WhatsApp.</p>
     </div>
@@ -577,11 +588,19 @@
 
     function aplicarPerfil(perfil) {
       if (!perfil) return;
+      const headerLogo = document.getElementById('headerLogo');
+      const heroLogo = document.getElementById('heroLogo');
+
       if (perfil.logo) {
-        const img = document.getElementById('headerLogo');
-        img.src = perfil.logo;
-        img.style.display = 'block';
+        headerLogo.src = perfil.logo;
+        headerLogo.style.display = 'block';
+        heroLogo.src = perfil.logo;
+        heroLogo.style.display = 'block';
+      } else {
+        headerLogo.style.display = 'none';
+        heroLogo.style.display = 'none';
       }
+
       const secs = perfil.secciones || {};
       const g = secs.global || {};
 
@@ -595,7 +614,7 @@
 
       const bgGlobal = construirFondoCSS(g, g.colorFondo || '#0a0a0a');
       document.body.style.backgroundColor = bgGlobal.backgroundColor;
-      if (g.textura && g.textura !== 'none' || g.bgImage) {
+      if ((g.textura && g.textura !== 'none') || g.bgImage) {
         document.body.style.backgroundImage = bgGlobal.backgroundImage;
         document.body.style.backgroundSize = bgGlobal.backgroundSize;
         document.body.style.backgroundPosition = bgGlobal.backgroundPosition;
@@ -962,8 +981,8 @@
         info.textContent = 'Tu reserva quedará registrada y abonás tus entradas en puerta / boletería.';
       } else {
         info.textContent = configPublica.mpAlias
-          ? `Alias / CVU para transferir: ${configPublica.mpAlias}. Al confirmar te mostramos el comprobante y el envío por WhatsApp.`
-          : 'Al confirmar te mostramos el resumen y el botón para enviar comprobante por WhatsApp.';
+          ? `Alias / CVU Mercado Pago: ${configPublica.mpAlias}. Al confirmar te mostramos el QR y el envío por WhatsApp.`
+          : 'Al confirmar te mostramos el QR, el dato de pago y el botón para enviar comprobante por WhatsApp.';
       }
     }
 
@@ -1031,7 +1050,7 @@
         `Código: *${r.codigo}*\n` +
         `Titular: ${r.nombre}\n` +
         `Asistentes: ${(r.asistentes || []).join(', ')}\n` +
-        `Total: $${Number(r.total || 0).toLocaleString('es-AR')} (${r.metodoPago === 'puerta' ? 'Paga en puerta' : 'Transferencia / MP'})`
+        `Total: $${Number(r.total || 0).toLocaleString('es-AR')} (${r.metodoPago === 'puerta' ? 'Paga en puerta' : 'Transferencia / Mercado Pago'})`
       );
       const waUrl = waAdminNum ? `https://wa.me/${waAdminNum}?text=${msgTexto}` : `https://wa.me/?text=${msgTexto}`;
 
@@ -1045,9 +1064,15 @@
             <strong>Función:</strong> ${r.eventoFecha} · ${r.eventoHora} hs<br/>
             <strong>Titular:</strong> ${r.nombre} (${r.telefono})<br/>
             <strong>Entradas (${r.cantidad}):</strong> ${(r.asistentes || []).join(', ')}<br/>
-            <strong>Total:</strong> $${Number(r.total || 0).toLocaleString('es-AR')} · <strong>${r.metodoPago === 'puerta' ? 'Abona en puerta' : 'Pendiente de pago'}</strong>
+            <strong>Total:</strong> $${Number(r.total || 0).toLocaleString('es-AR')} · <strong>${r.metodoPago === 'puerta' ? 'Abona en puerta' : 'Transferencia / Mercado Pago'}</strong>
           </p>
-          ${aliasMostrar && r.metodoPago !== 'puerta' ? `<div style="background:#1f2937;padding:10px;border-radius:8px;font-size:13px;margin-top:8px;">Alias / CVU Mercado Pago: <strong style="color:var(--accent-color);">${aliasMostrar}</strong></div>` : ''}
+          ${r.metodoPago !== 'puerta' ? `
+            <div style="background:#1f2937;padding:12px;border-radius:8px;font-size:13px;margin-top:8px;">
+              <div><strong>Pago con Mercado Pago / Mercado Libre:</strong></div>
+              ${aliasMostrar ? `<div style="margin-top:4px;">Alias / CVU: <strong style="color:var(--accent-color);">${aliasMostrar}</strong></div>` : '<div style="margin-top:4px;opacity:0.85;">Consultá el alias o enlace de pago por WhatsApp.</div>'}
+              <a class="btn btn-sec" style="width:100%;margin-top:8px;padding:8px 12px;font-size:13px;" target="_blank" rel="noopener noreferrer" href="https://www.mercadopago.com.ar/">💳 Abrir Mercado Pago</a>
+            </div>
+          ` : ''}
           <a class="btn btn-green" style="width:100%;margin-top:12px;" target="_blank" href="${waUrl}">
             📲 ${r.metodoPago === 'puerta' ? 'Enviar comprobante de reserva por WhatsApp' : 'Enviar comprobante de pago por WhatsApp'}
           </a>
@@ -1056,7 +1081,9 @@
 
       const qrWrap = document.getElementById('qrCanvasWrap');
       qrWrap.innerHTML = '';
-      new QRCode(qrWrap, { text: r.codigo, width: 170, height: 170 });
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrWrap, { text: r.codigo, width: 170, height: 170 });
+      }
       document.getElementById('modalTicket').classList.add('open');
     }
 
