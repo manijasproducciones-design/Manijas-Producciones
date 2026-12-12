@@ -711,18 +711,21 @@
           <label>Sinopsis / Ficha artística</label>
           <textarea id="arcSinopsis" rows="3" placeholder="Reseña de la puesta en escena, elenco y equipo técnico..."></textarea>
 
-          <label>Galería de fotos de la obra (elegí cuál queda como portada y las demás rotan cada 5 segundos; podés seleccionar varias)</label>
+          <label>Galería de fotos de la obra (máx. 20 fotos; elegí cuál queda como portada y las demás rotan cada 3 segundos; podés seleccionar varias)</label>
           <input id="arcFotos" type="file" accept="image/*" multiple onchange="agregarFotosNuevasAlEditor(this)" />
           <div id="arcFotosActualBox" style="display:none;margin-bottom:10px;">
             <div style="font-size:12px;color:#fbbf24;margin-bottom:6px;font-weight:700;">Fotos en esta producción (tocá "★ Hacer portada" en la que quieras en primera plana):</div>
             <div id="arcFotosPreviewLista" class="galeria-edit-wrap"></div>
           </div>
 
-          <label>Video corto o fragmento (opcional, MP4/WebM hasta 40 segundos, máx. 2.5 MB)</label>
-          <input id="arcVideo" type="file" accept="video/mp4,video/webm" />
-          <div id="arcVideoActualBox" style="display:none;margin-bottom:10px;align-items:center;gap:10px;font-size:13px;color:#86efac;">
-            <span>🎬 Esta producción ya tiene un video cargado.</span>
-            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:12px;" onclick="quitarVideoArchivoEdicion()">Quitar video actual</button>
+          <label>Videos o fragmentos (podés subir hasta 6 videos; MP4/WebM hasta 40 segundos, máx. 1.8 MB por video)</label>
+          <input id="arcVideos" type="file" accept="video/mp4,video/webm" multiple onchange="agregarVideosNuevosAlEditor(this)" />
+
+          <div id="arcPesoAvisoBox" style="display:none;background:#451a03;border:1px solid #f59e0b;color:#fde68a;padding:12px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;line-height:1.45;"></div>
+
+          <div id="arcVideosActualBox" style="display:none;margin-bottom:10px;">
+            <div style="font-size:12px;color:#86efac;margin-bottom:6px;font-weight:700;">Videos en esta producción (<span id="arcVideosContador">0</span>):</div>
+            <div id="arcVideosPreviewLista" class="galeria-edit-wrap"></div>
           </div>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
@@ -815,7 +818,12 @@
 
   <script>
     const MAX_DURACION_VIDEO_SEG = 40;
-    const MAX_PESO_VIDEO_BYTES = 2600000;
+    const MAX_PESO_VIDEO_BYTES = 1800000;
+    const MAX_PESO_TANDA_MB = 4.0;
+    const MAX_FOTOS_PRODUCCION = 20;
+    const MAX_VIDEOS_PRODUCCION = 6;
+    const INTERVALO_CARRUSEL_SEG = 3;
+    const INTERVALO_CARRUSEL_MS = INTERVALO_CARRUSEL_SEG * 1000;
 
     let adminPass = sessionStorage.getItem('manijas_pass') || '';
     let html5Qr = null;
@@ -840,7 +848,7 @@
 
     let editandoArchivoId = null;
     let editandoFotosArchivoActual = [];
-    let editandoVideoArchivoActual = '';
+    let editandoVideosArchivoActual = [];
 
     const FUENTES_30 = [
       { nombre: 'Sistema (Sans moderna)', css: 'system-ui, -apple-system, sans-serif' },
@@ -1350,7 +1358,7 @@
       document.getElementById('compEmail').value = p.email || '';
 
       document.getElementById('listaEventos').innerHTML = eventosAdminList.map(ev => {
-        const tituloJs = String(ev.titulo || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const tituloJs = String(ev.titulo || '').replace(/\/g, '\\').replace(/'/g, "\'");
         return `
           <div class="item">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -1771,7 +1779,8 @@
       filas.push(['REPARTO', '70%_ELENCO', '', '', '', (disponible * 0.70).toFixed(2)]);
       filas.push(['REPARTO', '30%_SALA', '', '', '', (disponible * 0.30).toFixed(2)]);
 
-      const csv = '\uFEFF' + filas.map(f => f.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+      const csv = '﻿' + filas.map(f => f.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('
+');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2080,21 +2089,56 @@
       cargarDatos();
     }
 
+    function calcularPesoTotalMB(fotosArr, videosArr) {
+      let totalBytes = 0;
+      [...(fotosArr || []), ...(videosArr || [])].forEach(b64 => {
+        if (typeof b64 === 'string') {
+          const idx = b64.indexOf(',');
+          const raw = idx >= 0 ? b64.slice(idx + 1) : b64;
+          totalBytes += Math.ceil((raw.length * 3) / 4);
+        }
+      });
+      return totalBytes / (1024 * 1024);
+    }
+
+    function verificarYMostrarAvisoPeso() {
+      const box = document.getElementById('arcPesoAvisoBox');
+      if (!box) return false;
+
+      const pesoMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
+      if (pesoMB > MAX_PESO_TANDA_MB) {
+        box.style.display = 'block';
+        box.innerHTML = `
+          <strong>⚠️ Límite en MB excedido (${pesoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío):</strong><br/>
+          El tamaño total de fotos y videos supera el límite permitido en un solo envío.<br/>
+          👉 <strong>Recomendación:</strong> realizá la carga <strong>por tanda</strong>. Quitá algunos videos con la <strong>"×"</strong>, tocá <em>"Guardar cambios de producción"</em> para guardar esta tanda, y luego volvé a tocar <em>"✏️ Editar"</em> para agregar los siguientes.
+        `;
+        return true;
+      }
+
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return false;
+    }
+
     function renderListaArchivoAdmin() {
-      document.getElementById('listaArchivo').innerHTML = archivoAdminList.map(o => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div>
-              <strong>${o.titulo}</strong> ${o.anio ? '(' + o.anio + ')' : ''}<br/>
-              <span style="color:#aaa;font-size:13px;">Dir: ${o.director || '-'} · ${(o.fotos || []).length} foto(s) ${o.video ? '· Con video (hasta 40s)' : ''}</span>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-blue" style="padding:7px 12px;font-size:13px;" onclick="editarArchivo('${o.id}')">✏️ Editar</button>
-              <button class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarArchivo('${o.id}')">Eliminar</button>
+      document.getElementById('listaArchivo').innerHTML = archivoAdminList.map(o => {
+        const cantVideos = Array.isArray(o.videos) ? o.videos.length : (o.video ? 1 : 0);
+        return `
+          <div class="item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>${o.titulo}</strong> ${o.anio ? '(' + o.anio + ')' : ''}<br/>
+                <span style="color:#aaa;font-size:13px;">Dir: ${o.director || '-'} · ${(o.fotos || []).length} foto(s) · ${cantVideos} video(s)</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-blue" style="padding:7px 12px;font-size:13px;" onclick="editarArchivo('${o.id}')">✏️ Editar</button>
+                <button class="btn btn-sec" style="padding:7px 12px;font-size:13px;" onclick="borrarArchivo('${o.id}')">Eliminar</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
+        `;
+      }).join('') || '<p style="color:#888;">No hay espectáculos cargados en archivo.</p>';
     }
 
     function renderFotosArchivoEdicion() {
@@ -2103,6 +2147,7 @@
       if (!editandoFotosArchivoActual.length) {
         box.style.display = 'none';
         lista.innerHTML = '';
+        verificarYMostrarAvisoPeso();
         return;
       }
       box.style.display = 'block';
@@ -2110,15 +2155,16 @@
         <div class="foto-edit-card ${idx === 0 ? 'es-portada' : ''}">
           <button type="button" class="foto-edit-del" title="Quitar foto" onclick="quitarFotoArchivoEdicion(${idx})">×</button>
           <div>
-            <img src="${src}" alt="Foto ${idx + 1}" />
-            <div class="foto-edit-badge">${idx === 0 ? '★ Portada' : 'Galería #' + idx}</div>
+            <img src="${src}" alt="Foto de producción" />
+            ${idx === 0 ? `<div class="foto-edit-badge">★ Portada</div>` : ''}
           </div>
           ${idx === 0
-            ? `<div style="font-size:10px;color:#fde68a;margin-top:6px;text-align:center;">Foto principal</div>`
+            ? ''
             : `<button type="button" class="foto-edit-portada-btn" onclick="hacerPortadaArchivoEdicion(${idx})">★ Hacer portada</button>`
           }
         </div>
       `).join('');
+      verificarYMostrarAvisoPeso();
     }
 
     function hacerPortadaArchivoEdicion(index) {
@@ -2130,7 +2176,12 @@
 
     async function agregarFotosNuevasAlEditor(input) {
       if (!input.files || !input.files.length) return;
-      const disponibles = Math.max(0, 12 - editandoFotosArchivoActual.length);
+      const disponibles = Math.max(0, MAX_FOTOS_PRODUCCION - editandoFotosArchivoActual.length);
+      if (disponibles === 0) {
+        alert(`Ya alcanzaste el máximo de ${MAX_FOTOS_PRODUCCION} fotos. Eliminá alguna con la "×" para agregar otra.`);
+        input.value = '';
+        return;
+      }
       const cantSubir = Math.min(input.files.length, disponibles);
       for (let i = 0; i < cantSubir; i++) {
         const b64 = await comprimirImagen(input.files[i], 800, 0.75);
@@ -2138,6 +2189,13 @@
       }
       input.value = '';
       renderFotosArchivoEdicion();
+
+      const pesoMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
+      if (pesoMB > MAX_PESO_TANDA_MB) {
+        alert(`⚠️ El límite en MB fue excedido (${pesoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB).
+
+Te recomendamos realizarlo POR TANDA: guardá primero una parte y luego volvé a editar para sumar el resto.`);
+      }
     }
 
     function quitarFotoArchivoEdicion(index) {
@@ -2145,10 +2203,79 @@
       renderFotosArchivoEdicion();
     }
 
-    function quitarVideoArchivoEdicion() {
-      editandoVideoArchivoActual = '';
-      document.getElementById('arcVideo').value = '';
-      document.getElementById('arcVideoActualBox').style.display = 'none';
+    function renderVideosArchivoEdicion() {
+      const box = document.getElementById('arcVideosActualBox');
+      const lista = document.getElementById('arcVideosPreviewLista');
+      const contador = document.getElementById('arcVideosContador');
+      if (!editandoVideosArchivoActual.length) {
+        box.style.display = 'none';
+        lista.innerHTML = '';
+        verificarYMostrarAvisoPeso();
+        return;
+      }
+      box.style.display = 'block';
+      contador.textContent = editandoVideosArchivoActual.length;
+      lista.innerHTML = editandoVideosArchivoActual.map((src, idx) => `
+        <div class="foto-edit-card" style="width:165px;">
+          <button type="button" class="foto-edit-del" title="Quitar video" onclick="quitarVideoArchivoEdicion(${idx})">×</button>
+          <video src="${src}" muted playsinline style="width:100%;height:86px;object-fit:cover;border-radius:6px;background:#000;"></video>
+        </div>
+      `).join('');
+      verificarYMostrarAvisoPeso();
+    }
+
+    async function agregarVideosNuevosAlEditor(input) {
+      if (!input.files || !input.files.length) return;
+      const disponibles = Math.max(0, MAX_VIDEOS_PRODUCCION - editandoVideosArchivoActual.length);
+      if (disponibles === 0) {
+        alert(`Ya alcanzaste el máximo de ${MAX_VIDEOS_PRODUCCION} videos. Eliminá alguno con la "×" para agregar otro.`);
+        input.value = '';
+        return;
+      }
+
+      const cantSubir = Math.min(input.files.length, disponibles);
+      let avisoTandaMostrado = false;
+
+      for (let i = 0; i < cantSubir; i++) {
+        const archivoVideo = input.files[i];
+        const pesoArchivoMB = archivoVideo.size / (1024 * 1024);
+
+        if (archivoVideo.size > MAX_PESO_VIDEO_BYTES) {
+          alert(`⚠️ El video "${archivoVideo.name}" pesa ${pesoArchivoMB.toFixed(2)} MB y supera el límite de ${(MAX_PESO_VIDEO_BYTES / (1024 * 1024)).toFixed(1)} MB por archivo.
+
+Te recomendamos realizarlo POR TANDA: comprimí el clip o subí los videos de a uno más livianos.`);
+          continue;
+        }
+
+        try {
+          const duracionSeg = await obtenerDuracionVideoSegundos(archivoVideo);
+          if (duracionSeg > MAX_DURACION_VIDEO_SEG) {
+            alert(`El video dura ${duracionSeg.toFixed(1)}s y supera el límite permitido de ${MAX_DURACION_VIDEO_SEG} segundos.`);
+            continue;
+          }
+
+          const b64 = await leerArchivoBase64(archivoVideo);
+          editandoVideosArchivoActual.push(b64);
+
+          const pesoAcumuladoMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
+          if (pesoAcumuladoMB > MAX_PESO_TANDA_MB && !avisoTandaMostrado) {
+            avisoTandaMostrado = true;
+            alert(`⚠️ Límite en MB excedido (${pesoAcumuladoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío).
+
+Te recomendamos realizarlo POR TANDA: quitá los últimos videos con la "×", guardá esta tanda primero y luego volvé a editar para agregar los siguientes.`);
+          }
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      input.value = '';
+      renderVideosArchivoEdicion();
+    }
+
+    function quitarVideoArchivoEdicion(index) {
+      editandoVideosArchivoActual.splice(index, 1);
+      renderVideosArchivoEdicion();
     }
 
     function editarArchivo(id) {
@@ -2157,7 +2284,9 @@
 
       editandoArchivoId = obra.id;
       editandoFotosArchivoActual = Array.isArray(obra.fotos) ? [...obra.fotos] : [];
-      editandoVideoArchivoActual = obra.video || '';
+      editandoVideosArchivoActual = Array.isArray(obra.videos)
+        ? [...obra.videos]
+        : (obra.video ? [obra.video] : []);
 
       document.getElementById('formArcTitulo').textContent = 'Editar espectáculo producido';
       document.getElementById('editArcNombreTag').textContent = obra.titulo;
@@ -2170,10 +2299,10 @@
       document.getElementById('arcDirector').value = obra.director || '';
       document.getElementById('arcSinopsis').value = obra.sinopsis || '';
       document.getElementById('arcFotos').value = '';
-      document.getElementById('arcVideo').value = '';
+      document.getElementById('arcVideos').value = '';
 
       renderFotosArchivoEdicion();
-      document.getElementById('arcVideoActualBox').style.display = editandoVideoArchivoActual ? 'flex' : 'none';
+      renderVideosArchivoEdicion();
 
       document.getElementById('tab-producidos').scrollIntoView({ behavior: 'smooth' });
     }
@@ -2181,54 +2310,38 @@
     function cancelarEdicionArchivo() {
       editandoArchivoId = null;
       editandoFotosArchivoActual = [];
-      editandoVideoArchivoActual = '';
+      editandoVideosArchivoActual = [];
 
       document.getElementById('formArcTitulo').textContent = 'Agregar espectáculo producido (archivo)';
       document.getElementById('editArcBanner').style.display = 'none';
       document.getElementById('btnGuardarArc').textContent = 'Publicar en Espectáculos Producidos';
       document.getElementById('btnCancelarArc').style.display = 'none';
 
-      ['arcTitulo', 'arcAnio', 'arcDirector', 'arcSinopsis', 'arcFotos', 'arcVideo'].forEach(id => {
-        document.getElementById(id).value = '';
+      ['arcTitulo', 'arcAnio', 'arcDirector', 'arcSinopsis', 'arcFotos', 'arcVideos'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
       });
       document.getElementById('arcFotosActualBox').style.display = 'none';
       document.getElementById('arcFotosPreviewLista').innerHTML = '';
-      document.getElementById('arcVideoActualBox').style.display = 'none';
+      document.getElementById('arcVideosActualBox').style.display = 'none';
+      document.getElementById('arcVideosPreviewLista').innerHTML = '';
+      verificarYMostrarAvisoPeso();
     }
 
     async function guardarArchivo() {
       const titulo = document.getElementById('arcTitulo').value.trim();
       if (!titulo) return alert('Completá el título de la obra');
 
-      const fotosInput = document.getElementById('arcFotos');
-      if (fotosInput.files && fotosInput.files.length) {
-        const disponibles = Math.max(0, 12 - editandoFotosArchivoActual.length);
-        const cantSubir = Math.min(fotosInput.files.length, disponibles);
-        for (let i = 0; i < cantSubir; i++) {
-          editandoFotosArchivoActual.push(await comprimirImagen(fotosInput.files[i], 800, 0.75));
-        }
-        fotosInput.value = '';
+      const pesoTotalMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
+      if (pesoTotalMB > MAX_PESO_TANDA_MB) {
+        verificarYMostrarAvisoPeso();
+        return alert(`⛔ Límite en MB excedido (${pesoTotalMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío).
+
+Te recomendamos realizarlo POR TANDA: quitá algunos videos con la "×", guardá esta tanda primero y luego volvé a editar para agregar los siguientes.`);
       }
 
-      const fotosFinales = editandoFotosArchivoActual.slice(0, 12);
-
-      const videoInput = document.getElementById('arcVideo');
-      let video = editandoArchivoId ? editandoVideoArchivoActual : '';
-      if (videoInput.files && videoInput.files[0]) {
-        const archivoVideo = videoInput.files[0];
-        if (archivoVideo.size > MAX_PESO_VIDEO_BYTES) {
-          return alert('El video supera 2.5 MB. Subí un clip de hasta 40 segundos más liviano.');
-        }
-        try {
-          const duracionSeg = await obtenerDuracionVideoSegundos(archivoVideo);
-          if (duracionSeg > MAX_DURACION_VIDEO_SEG) {
-            return alert(`El video dura ${duracionSeg.toFixed(1)}s y supera el límite permitido de ${MAX_DURACION_VIDEO_SEG} segundos.`);
-          }
-        } catch (err) {
-          return alert(err.message);
-        }
-        video = await leerArchivoBase64(archivoVideo);
-      }
+      const fotosFinales = editandoFotosArchivoActual.slice(0, MAX_FOTOS_PRODUCCION);
+      const videosFinales = editandoVideosArchivoActual.slice(0, MAX_VIDEOS_PRODUCCION);
 
       const payload = {
         titulo,
@@ -2236,25 +2349,42 @@
         director: document.getElementById('arcDirector').value.trim(),
         sinopsis: document.getElementById('arcSinopsis').value.trim(),
         fotos: fotosFinales,
-        video
+        videos: videosFinales,
+        video: videosFinales[0] || '',
+        intervaloGaleriaSeg: INTERVALO_CARRUSEL_SEG,
+        intervaloGaleriaMs: INTERVALO_CARRUSEL_MS
       };
 
-      if (editandoArchivoId) {
-        payload.id = editandoArchivoId;
-        await apiAdmin('updateArchivo', payload);
-        cancelarEdicionArchivo();
-        alert('Espectáculo producido actualizado');
-      } else {
-        await apiAdmin('addArchivo', payload);
-        cancelarEdicionArchivo();
-        alert('Espectáculo publicado en el archivo');
+      const btn = document.getElementById('btnGuardarArc');
+      const textoOriginal = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Guardando tanda...';
+
+      try {
+        if (editandoArchivoId) {
+          payload.id = editandoArchivoId;
+          await apiAdmin('updateArchivo', payload);
+          cancelarEdicionArchivo();
+          alert('Espectáculo producido actualizado');
+        } else {
+          await apiAdmin('addArchivo', payload);
+          cancelarEdicionArchivo();
+          alert('Espectáculo publicado en el archivo');
+        }
+        cargarDatos();
+      } catch (err) {
+        alert(`⚠️ El envío superó el límite de tamaño del servidor (${err.message}).
+
+Te recomendamos realizarlo POR TANDA: quitá uno o dos videos con la "×", guardá primero, y luego volvé a editar para subir los restantes.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
       }
-      cargarDatos();
     }
 
     async function borrarArchivo(id) {
       if (!confirm('¿Eliminar esta obra del archivo?')) return;
-      if (editandoArchivoId === id) cancelarEdicionArchivo();
+      if (String(editandoArchivoId) === String(id)) cancelarEdicionArchivo();
       await apiAdmin('deleteArchivo', { id });
       cargarDatos();
     }
@@ -2494,4 +2624,3 @@
   </script>
 </body>
 </html>
-```[cite: 8]
