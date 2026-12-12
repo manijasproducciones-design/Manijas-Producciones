@@ -359,7 +359,7 @@ export default async function handler(req, res) {
     // --- ESPECTÁCULOS PRODUCIDOS (ARCHIVO) ---
     if (action === 'addArchivo') {
       const archivo = (await redis.get('manijas:archivo')) || [];
-      archivo.push({
+      const nuevaObra = {
         id: genId('arc'),
         titulo: payload.titulo || '',
         anio: payload.anio || '',
@@ -367,9 +367,28 @@ export default async function handler(req, res) {
         sinopsis: payload.sinopsis || '',
         fotos: Array.isArray(payload.fotos) ? payload.fotos : [],
         video: payload.video || ''
-      });
+      };
+      archivo.push(nuevaObra);
       await redis.set('manijas:archivo', archivo);
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, obra: nuevaObra });
+    }
+
+    if (action === 'updateArchivo') {
+      const archivo = (await redis.get('manijas:archivo')) || [];
+      const idx = archivo.findIndex(a => String(a.id) === String(payload.id));
+      if (idx === -1) return res.status(404).json({ error: 'Espectáculo no encontrado en el archivo.' });
+
+      archivo[idx] = {
+        ...archivo[idx],
+        titulo: payload.titulo !== undefined ? payload.titulo : archivo[idx].titulo,
+        anio: payload.anio !== undefined ? payload.anio : archivo[idx].anio,
+        director: payload.director !== undefined ? payload.director : archivo[idx].director,
+        sinopsis: payload.sinopsis !== undefined ? payload.sinopsis : archivo[idx].sinopsis,
+        fotos: Array.isArray(payload.fotos) ? payload.fotos : (archivo[idx].fotos || []),
+        video: payload.video !== undefined ? payload.video : (archivo[idx].video || '')
+      };
+      await redis.set('manijas:archivo', archivo);
+      return res.status(200).json({ ok: true, obra: archivo[idx] });
     }
 
     if (action === 'deleteArchivo') {
