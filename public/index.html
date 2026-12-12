@@ -199,18 +199,6 @@
       font-weight: 700;
       pointer-events: none;
     }
-    .media-contador {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      background: rgba(0, 0, 0, 0.82);
-      color: #f5f5f5;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      pointer-events: none;
-    }
     .obra-video {
       width: 100%;
       min-height: 260px;
@@ -662,7 +650,7 @@
   </div>
 
   <script>
-    const INTERVALO_ROTACION_MS = 5000;
+    const INTERVALO_ROTACION_MS = 3000;
     const LEYENDA_PUNTUALIDAD = 'Por favor sea puntual, la obra comienza a horario. Una vez comenzada no podrá ingresar';
 
     let eventosData = [];
@@ -1073,12 +1061,6 @@
           void img.offsetWidth;
           img.src = fotosGaleria[siguiente];
           img.classList.add('foto-animada-entrada');
-
-          const contadorId = img.getAttribute('data-contador-id');
-          if (contadorId) {
-            const badge = document.getElementById(contadorId);
-            if (badge) badge.textContent = `${siguiente + 1} / ${fotosGaleria.length} · 5s`;
-          }
         });
       }, INTERVALO_ROTACION_MS);
     }
@@ -1095,7 +1077,6 @@
         const fotosGaleria = todasFotos.slice(1);
         const fotoGaleriaInicial = fotosGaleria[0] || '';
         const encodedGaleria = encodeURIComponent(JSON.stringify(fotosGaleria));
-        const contadorId = `rot-cnt-${idxObra}`;
         const imgRotId = `rot-img-${idxObra}`;
         const tieneMultimedia = Boolean(portadaElegida || o.video);
 
@@ -1119,12 +1100,10 @@
                     src="${fotoGaleriaInicial}"
                     data-rotar-fotos="${encodedGaleria}"
                     data-rotar-idx="0"
-                    data-contador-id="${contadorId}"
                     alt="Galería de ${o.titulo}"
                     onclick="ampliarFotoObra(this.src, '${tituloJs} · Galería')"
                   />
                   <span class="media-tag">Galería animada</span>
-                  <span id="${contadorId}" class="media-contador">1 / ${fotosGaleria.length} · 5s</span>
                 </div>
               ` : ''}
             </div>
