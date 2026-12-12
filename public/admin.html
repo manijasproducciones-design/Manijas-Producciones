@@ -1358,7 +1358,7 @@
       document.getElementById('compEmail').value = p.email || '';
 
       document.getElementById('listaEventos').innerHTML = eventosAdminList.map(ev => {
-        const tituloJs = String(ev.titulo || '').replace(/\/g, '\\').replace(/'/g, "\'");
+        const tituloJs = String(ev.titulo || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         return `
           <div class="item">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -1779,8 +1779,7 @@
       filas.push(['REPARTO', '70%_ELENCO', '', '', '', (disponible * 0.70).toFixed(2)]);
       filas.push(['REPARTO', '30%_SALA', '', '', '', (disponible * 0.30).toFixed(2)]);
 
-      const csv = '﻿' + filas.map(f => f.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('
-');
+      const csv = '\uFEFF' + filas.map(f => f.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2192,9 +2191,7 @@
 
       const pesoMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
       if (pesoMB > MAX_PESO_TANDA_MB) {
-        alert(`⚠️ El límite en MB fue excedido (${pesoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB).
-
-Te recomendamos realizarlo POR TANDA: guardá primero una parte y luego volvé a editar para sumar el resto.`);
+        alert(`⚠️ El límite en MB fue excedido (${pesoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB).\n\nTe recomendamos realizarlo POR TANDA: guardá primero una parte y luego volvé a editar para sumar el resto.`);
       }
     }
 
@@ -2241,9 +2238,7 @@ Te recomendamos realizarlo POR TANDA: guardá primero una parte y luego volvé a
         const pesoArchivoMB = archivoVideo.size / (1024 * 1024);
 
         if (archivoVideo.size > MAX_PESO_VIDEO_BYTES) {
-          alert(`⚠️ El video "${archivoVideo.name}" pesa ${pesoArchivoMB.toFixed(2)} MB y supera el límite de ${(MAX_PESO_VIDEO_BYTES / (1024 * 1024)).toFixed(1)} MB por archivo.
-
-Te recomendamos realizarlo POR TANDA: comprimí el clip o subí los videos de a uno más livianos.`);
+          alert(`⚠️ El video "${archivoVideo.name}" pesa ${pesoArchivoMB.toFixed(2)} MB y supera el límite de ${(MAX_PESO_VIDEO_BYTES / (1024 * 1024)).toFixed(1)} MB por archivo.\n\nTe recomendamos realizarlo POR TANDA: comprimí el clip o subí los videos de a uno más livianos.`);
           continue;
         }
 
@@ -2260,9 +2255,7 @@ Te recomendamos realizarlo POR TANDA: comprimí el clip o subí los videos de a 
           const pesoAcumuladoMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
           if (pesoAcumuladoMB > MAX_PESO_TANDA_MB && !avisoTandaMostrado) {
             avisoTandaMostrado = true;
-            alert(`⚠️ Límite en MB excedido (${pesoAcumuladoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío).
-
-Te recomendamos realizarlo POR TANDA: quitá los últimos videos con la "×", guardá esta tanda primero y luego volvé a editar para agregar los siguientes.`);
+            alert(`⚠️ Límite en MB excedido (${pesoAcumuladoMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío).\n\nTe recomendamos realizarlo POR TANDA: quitá los últimos videos con la "×", guardá esta tanda primero y luego volvé a editar para agregar los siguientes.`);
           }
         } catch (err) {
           alert(err.message);
@@ -2335,9 +2328,7 @@ Te recomendamos realizarlo POR TANDA: quitá los últimos videos con la "×", gu
       const pesoTotalMB = calcularPesoTotalMB(editandoFotosArchivoActual, editandoVideosArchivoActual);
       if (pesoTotalMB > MAX_PESO_TANDA_MB) {
         verificarYMostrarAvisoPeso();
-        return alert(`⛔ Límite en MB excedido (${pesoTotalMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío).
-
-Te recomendamos realizarlo POR TANDA: quitá algunos videos con la "×", guardá esta tanda primero y luego volvé a editar para agregar los siguientes.`);
+        return alert(`⛔ Límite en MB excedido (${pesoTotalMB.toFixed(2)} MB / máx. ${MAX_PESO_TANDA_MB.toFixed(1)} MB por envío).\n\nTe recomendamos realizarlo POR TANDA: quitá algunos videos con la "×", guardá esta tanda primero y luego volvé a editar para agregar los siguientes.`);
       }
 
       const fotosFinales = editandoFotosArchivoActual.slice(0, MAX_FOTOS_PRODUCCION);
@@ -2373,9 +2364,7 @@ Te recomendamos realizarlo POR TANDA: quitá algunos videos con la "×", guardá
         }
         cargarDatos();
       } catch (err) {
-        alert(`⚠️ El envío superó el límite de tamaño del servidor (${err.message}).
-
-Te recomendamos realizarlo POR TANDA: quitá uno o dos videos con la "×", guardá primero, y luego volvé a editar para subir los restantes.`);
+        alert(`⚠️ El envío superó el límite de tamaño del servidor (${err.message}).\n\nTe recomendamos realizarlo POR TANDA: quitá uno o dos videos con la "×", guardá primero, y luego volvé a editar para subir los restantes.`);
       } finally {
         btn.disabled = false;
         btn.textContent = textoOriginal;
