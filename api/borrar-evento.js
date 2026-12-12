@@ -28,6 +28,51 @@ function esPagada(r) {
   );
 }
 
+function normalizarTexto(txt) {
+  return String(txt || '').trim().toLowerCase();
+}
+
+function extraerAnio(ev, fallbackTitulo = '') {
+  const fechaStr = String(ev?.fecha || '').trim();
+  const matchFecha = fechaStr.match(/\b(19|20)\d{2}\b/);
+  if (matchFecha) return matchFecha[0];
+
+  const matchTitulo = String(fallbackTitulo || '').match(/\b(19|20)\d{2}\b/);
+  if (matchTitulo) return matchTitulo[0];
+
+  return String(new Date().getFullYear());
+}
+
+function extraerFotosEvento(ev) {
+  const fotos = [];
+  const agregar = (item) => {
+    if (!item) return;
+    if (Array.isArray(item)) {
+      item.forEach(agregar);
+      return;
+    }
+    if (typeof item === 'string') {
+      const limpia = item.trim();
+      if (limpia && !fotos.includes(limpia)) fotos.push(limpia);
+      return;
+    }
+    if (typeof item === 'object') {
+      const candidata = item.url || item.src || item.data || item.imagen || '';
+      if (typeof candidata === 'string' && candidata.trim() && !fotos.includes(candidata.trim())) {
+        fotos.push(candidata.trim());
+      }
+    }
+  };
+
+  agregar(ev?.afiche);
+  agregar(ev?.foto);
+  agregar(ev?.portada);
+  agregar(ev?.fotos);
+  agregar(ev?.galeria);
+
+  return fotos.slice(0, 12);
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'DELETE') {
     res.setHeader('Allow', 'POST, DELETE');
@@ -52,25 +97,30 @@ export default async function handler(req, res) {
     const claveReservas = (await redis.exists('manijas:reservas')) ? 'manijas:reservas' : 'reservas';
     const clavePuerta = (await redis.exists('manijas:ventas_puerta')) ? 'manijas:ventas_puerta' : 'ventasPuerta';
     const claveGastos = (await redis.exists('manijas:gastos')) ? 'manijas:gastos' : 'gastos';
+    const claveArchivo = 'manijas:archivo';
+    const claveComentarios = 'manijas:comentarios';
     const claveHistorial = 'manijas:historial_rendiciones';
 
     const eventos = toArray(await redis.get(claveEventos));
     const reservas = toArray(await redis.get(claveReservas));
     const ventasPuerta = toArray(await redis.get(clavePuerta));
     const gastos = toArray(await redis.get(claveGastos));
+    const archivo = toArray(await redis.get(claveArchivo));
+    const comentarios = toArray(await redis.get(claveComentarios));
     const historial = toArray(await redis.get(claveHistorial));
 
     const eventoObjetivo = eventos.find(ev =>
       (eventoId && String(ev?.id || '') === eventoId) ||
-      (tituloParam && String(ev?.titulo || '').trim().toLowerCase() === tituloParam.toLowerCase())
+      (tituloParam && normalizarTexto(ev?.titulo) === normalizarTexto(tituloParam))
     );
 
     const idObjetivo = String(eventoObjetivo?.id || eventoId || '').trim();
-    const tituloObjetivo = String(eventoObjetivo?.titulo || tituloParam || '').trim().toLowerCase();
+    const tituloReal = String(eventoObjetivo?.titulo || tituloParam || 'Evento sin título').trim();
+    const tituloNorm = normalizarTexto(tituloReal);
 
     const coincideEvento = (item) => {
       const mismoId = idObjetivo && String(item?.eventoId || '') === idObjetivo;
-      const mismoTitulo = tituloObjetivo && String(item?.eventoTitulo || '').trim().toLowerCase() === tituloObjetivo;
+      const mismoTitulo = tituloNorm && normalizarTexto(item?.eventoTitulo) === tituloNorm;
       return Boolean(mismoId || mismoTitulo);
     };
 
@@ -98,7 +148,7 @@ export default async function handler(req, res) {
       archivadoEn: new Date().toISOString(),
       accion: modo === 'reiniciar' ? 'Reinicio de rendición a $0' : 'Evento borrado y rendición archivada',
       eventoId: idObjetivo,
-      titulo: eventoObjetivo?.titulo || tituloParam || 'Evento sin título',
+      titulo: tituloReal,
       fecha: eventoObjetivo?.fecha || '',
       hora: eventoObjetivo?.hora || '',
       precioUnitario: Number(eventoObjetivo?.precio || 0),
@@ -114,19 +164,107 @@ export default async function handler(req, res) {
     historial.unshift(registroHistorial);
     await redis.set(claveHistorial, historial);
 
+    let espectaculoRealizado = null;
+
+    if (modo !== 'reiniciar' && eventoObjetivo) {
+      const idxExistente = archivo.findIndex(item =>
+        (idObjetivo && (String(item?.id || '') === idObjetivo || String(item?.origenEventoId || '') === idObjetivo)) ||
+        (tituloNorm && normalizarTexto(item?.titulo) === tituloNorm)
+      );
+
+      const obraIdFinal = idxExistente !== -1
+        ? String(archivo[idxExistente]?.id || `arc_${Date.now()}`)
+        : (idObjetivo ? `arc_${idObjetivo}` : `arc_${Date.now()}`);
+
+      const fotosNuevas = extraerFotosEvento(eventoObjetivo);
+      const fotosPrevias = idxExistente !== -1 && Array.isArray(archivo[idxExistente]?.fotos)
+        ? archivo[idxExistente].fotos
+        : [];
+
+      const fotosCombinadas = [...fotosNuevas];
+      fotosPrevias.forEach(f => {
+        if (f && !fotosCombinadas.includes(f)) fotosCombinadas.push(f);
+      });
+
+      const videoNuevo = eventoObjetivo?.video || eventoObjetivo?.videoUrl || '';
+      const videoFinal = videoNuevo || (idxExistente !== -1 ? (archivo[idxExistente]?.video || '') : '');
+
+      const sinopsisBase = eventoObjetivo?.sinopsis || (idxExistente !== -1 ? archivo[idxExistente]?.sinopsis : '') || '';
+      const infoSala = [eventoObjetivo?.sala || eventoObjetivo?.lugar, eventoObjetivo?.direccion, eventoObjetivo?.ciudad]
+        .filter(Boolean)
+        .join(' · ');
+      const sinopsisFinal = sinopsisBase || (infoSala ? `Realizada en ${infoSala}.` : '');
+
+      espectaculoRealizado = {
+        ...(idxExistente !== -1 ? archivo[idxExistente] : {}),
+        id: obraIdFinal,
+        origenEventoId: idObjetivo,
+        titulo: tituloReal,
+        anio: eventoObjetivo?.anio || extraerAnio(eventoObjetivo, tituloReal),
+        director: eventoObjetivo?.director || (idxExistente !== -1 ? archivo[idxExistente]?.director : '') || '',
+        grupo: eventoObjetivo?.grupo || 'Manijas Producciones',
+        fechaRealizacion: eventoObjetivo?.fecha || '',
+        horaRealizacion: eventoObjetivo?.hora || '',
+        sala: eventoObjetivo?.sala || eventoObjetivo?.lugar || '',
+        direccion: eventoObjetivo?.direccion || '',
+        ciudad: eventoObjetivo?.ciudad || '',
+        sinopsis: sinopsisFinal,
+        fotos: fotosCombinadas.slice(0, 12),
+        video: videoFinal,
+        pasadoDesdeActivaEn: new Date().toISOString()
+      };
+
+      if (idxExistente !== -1) {
+        archivo[idxExistente] = espectaculoRealizado;
+      } else {
+        archivo.unshift(espectaculoRealizado);
+      }
+
+      await redis.set(claveArchivo, archivo);
+
+      // Conservar todos los comentarios del público asociados al evento o al título
+      const idsAsociados = new Set(
+        [idObjetivo, obraIdFinal, ...(idxExistente !== -1 ? [archivo[idxExistente]?.id, archivo[idxExistente]?.origenEventoId] : [])]
+          .map(v => String(v || '').trim())
+          .filter(Boolean)
+      );
+
+      let modificoComentarios = false;
+      const comentariosActualizados = comentarios.map(com => {
+        const comObraId = String(com?.obraId || com?.eventoId || '').trim();
+        const comTitulo = normalizarTexto(com?.obraTitulo || com?.eventoTitulo);
+        const perteneceAEstaObra =
+          (comObraId && idsAsociados.has(comObraId)) ||
+          (tituloNorm && comTitulo && comTitulo === tituloNorm);
+
+        if (!perteneceAEstaObra) return com;
+
+        modificoComentarios = true;
+        return {
+          ...com,
+          obraId: obraIdFinal,
+          obraTitulo: tituloReal
+        };
+      });
+
+      if (modificoComentarios) {
+        await redis.set(claveComentarios, comentariosActualizados);
+      }
+    }
+
     let eventosActualizados;
     if (modo === 'reiniciar') {
       eventosActualizados = eventos.map(ev => {
         const coincide =
           (idObjetivo && String(ev?.id || '') === idObjetivo) ||
-          (tituloObjetivo && String(ev?.titulo || '').trim().toLowerCase() === tituloObjetivo);
+          (tituloNorm && normalizarTexto(ev?.titulo) === tituloNorm);
         return coincide ? { ...ev, vendidas: 0 } : ev;
       });
     } else {
       eventosActualizados = eventos.filter(ev => {
         const coincide =
           (idObjetivo && String(ev?.id || '') === idObjetivo) ||
-          (tituloObjetivo && String(ev?.titulo || '').trim().toLowerCase() === tituloObjetivo);
+          (tituloNorm && normalizarTexto(ev?.titulo) === tituloNorm);
         return !coincide;
       });
     }
@@ -144,7 +282,8 @@ export default async function handler(req, res) {
       ok: true,
       modo,
       rendicionActual: 0,
-      archivado: registroHistorial
+      archivado: registroHistorial,
+      espectaculoRealizado
     });
   } catch (err) {
     return res.status(500).json({ error: 'Error al borrar y archivar rendición: ' + err.message });
