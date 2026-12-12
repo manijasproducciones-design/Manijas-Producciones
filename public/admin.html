@@ -50,9 +50,12 @@
     .scan-err { background: #7f1d1d; border: 2px solid #ef4444; color: #fee2e2; padding: 18px; border-radius: 12px; text-align: center; margin-top: 14px; }
     .preview-img { max-height: 110px; border-radius: 8px; border: 1px solid #333; margin-bottom: 10px; display: block; }
     .galeria-edit-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .foto-edit-card { position: relative; background: #1c1c1c; border: 1px solid #333; border-radius: 8px; padding: 6px; width: 116px; }
-    .foto-edit-card img { width: 100%; height: 74px; object-fit: cover; border-radius: 6px; display: block; }
-    .foto-edit-badge { font-size: 11px; color: #fbbf24; font-weight: 700; margin-top: 4px; }
+    .foto-edit-card { position: relative; background: #1c1c1c; border: 1px solid #333; border-radius: 8px; padding: 6px; width: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+    .foto-edit-card.es-portada { border: 2px solid #fbbf24; background: #241f0f; }
+    .foto-edit-card img { width: 100%; height: 80px; object-fit: cover; border-radius: 6px; display: block; }
+    .foto-edit-badge { font-size: 11px; color: #fbbf24; font-weight: 700; margin-top: 5px; }
+    .foto-edit-portada-btn { width: 100%; margin-top: 6px; padding: 5px 6px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #fbbf24; background: rgba(251,191,36,0.14); color: #fde047; cursor: pointer; }
+    .foto-edit-portada-btn:hover { background: #fbbf24; color: #111; }
     .foto-edit-del { position: absolute; top: 4px; right: 4px; background: #dc2626; color: #fff; border: none; border-radius: 6px; width: 22px; height: 22px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .preview-sec { border-radius: 10px; padding: 16px; border: 1px solid #444; margin-top: 8px; transition: all 0.2s; }
     .edit-banner { background: #1e293b; border: 1px solid #3b82f6; color: #bfdbfe; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; justify-content: space-between; align-items: center; gap: 10px; }
@@ -708,10 +711,10 @@
           <label>Sinopsis / Ficha artística</label>
           <textarea id="arcSinopsis" rows="3" placeholder="Reseña de la puesta en escena, elenco y equipo técnico..."></textarea>
 
-          <label>Galería de fotos de la obra (la 1.ª foto queda como portada fija y las demás rotan cada 5 segundos; podés seleccionar varias)</label>
-          <input id="arcFotos" type="file" accept="image/*" multiple />
+          <label>Galería de fotos de la obra (elegí cuál queda como portada y las demás rotan cada 5 segundos; podés seleccionar varias)</label>
+          <input id="arcFotos" type="file" accept="image/*" multiple onchange="agregarFotosNuevasAlEditor(this)" />
           <div id="arcFotosActualBox" style="display:none;margin-bottom:10px;">
-            <div style="font-size:12px;color:#aaa;margin-bottom:6px;">Fotos guardadas en esta producción (la primera es la portada fija):</div>
+            <div style="font-size:12px;color:#fbbf24;margin-bottom:6px;font-weight:700;">Fotos en esta producción (tocá "★ Hacer portada" en la que quieras en primera plana):</div>
             <div id="arcFotosPreviewLista" class="galeria-edit-wrap"></div>
           </div>
 
@@ -2104,12 +2107,37 @@
       }
       box.style.display = 'block';
       lista.innerHTML = editandoFotosArchivoActual.map((src, idx) => `
-        <div class="foto-edit-card">
+        <div class="foto-edit-card ${idx === 0 ? 'es-portada' : ''}">
           <button type="button" class="foto-edit-del" title="Quitar foto" onclick="quitarFotoArchivoEdicion(${idx})">×</button>
-          <img src="${src}" alt="Foto ${idx + 1}" />
-          <div class="foto-edit-badge">${idx === 0 ? 'Portada fija' : 'Galería #' + idx}</div>
+          <div>
+            <img src="${src}" alt="Foto ${idx + 1}" />
+            <div class="foto-edit-badge">${idx === 0 ? '★ Portada' : 'Galería #' + idx}</div>
+          </div>
+          ${idx === 0
+            ? `<div style="font-size:10px;color:#fde68a;margin-top:6px;text-align:center;">Foto principal</div>`
+            : `<button type="button" class="foto-edit-portada-btn" onclick="hacerPortadaArchivoEdicion(${idx})">★ Hacer portada</button>`
+          }
         </div>
       `).join('');
+    }
+
+    function hacerPortadaArchivoEdicion(index) {
+      if (index <= 0 || index >= editandoFotosArchivoActual.length) return;
+      const [elegida] = editandoFotosArchivoActual.splice(index, 1);
+      editandoFotosArchivoActual.unshift(elegida);
+      renderFotosArchivoEdicion();
+    }
+
+    async function agregarFotosNuevasAlEditor(input) {
+      if (!input.files || !input.files.length) return;
+      const disponibles = Math.max(0, 12 - editandoFotosArchivoActual.length);
+      const cantSubir = Math.min(input.files.length, disponibles);
+      for (let i = 0; i < cantSubir; i++) {
+        const b64 = await comprimirImagen(input.files[i], 800, 0.75);
+        editandoFotosArchivoActual.push(b64);
+      }
+      input.value = '';
+      renderFotosArchivoEdicion();
     }
 
     function quitarFotoArchivoEdicion(index) {
@@ -2173,18 +2201,16 @@
       if (!titulo) return alert('Completá el título de la obra');
 
       const fotosInput = document.getElementById('arcFotos');
-      const fotosNuevas = [];
       if (fotosInput.files && fotosInput.files.length) {
-        const disponibles = Math.max(0, 8 - (editandoArchivoId ? editandoFotosArchivoActual.length : 0));
-        const cantSubir = Math.min(fotosInput.files.length, editandoArchivoId ? Math.max(1, disponibles) : 6);
+        const disponibles = Math.max(0, 12 - editandoFotosArchivoActual.length);
+        const cantSubir = Math.min(fotosInput.files.length, disponibles);
         for (let i = 0; i < cantSubir; i++) {
-          fotosNuevas.push(await comprimirImagen(fotosInput.files[i], 800, 0.75));
+          editandoFotosArchivoActual.push(await comprimirImagen(fotosInput.files[i], 800, 0.75));
         }
+        fotosInput.value = '';
       }
 
-      const fotosFinales = editandoArchivoId
-        ? [...editandoFotosArchivoActual, ...fotosNuevas].slice(0, 12)
-        : fotosNuevas;
+      const fotosFinales = editandoFotosArchivoActual.slice(0, 12);
 
       const videoInput = document.getElementById('arcVideo');
       let video = editandoArchivoId ? editandoVideoArchivoActual : '';
@@ -2468,3 +2494,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
