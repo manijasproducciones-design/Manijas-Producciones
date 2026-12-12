@@ -421,7 +421,7 @@
       <h3 id="resEventoTitulo" style="margin-top:0;">Reservar entradas</h3>
       <p id="resEventoInfo" style="color:#bbb;font-size:13px;margin-top:0;"></p>
 
-      <label>Tu nombre y apellido (titular de la reserva)</label>
+      <label>Tu nombre y apellido (titular de la reserva · Entrada 1)</label>
       <input id="resNombre" placeholder="Ej: Lucía Fernández" />
 
       <label>Tu WhatsApp (con código de área, sin + ni espacios)</label>
@@ -1035,15 +1035,19 @@
 
     function renderAsistentesInputs() {
       const cant = Number(document.getElementById('resCantidad').value || 1);
-      const titular = document.getElementById('resNombre').value.trim();
       const wrap = document.getElementById('asistentesContainer');
-      wrap.innerHTML = '<label style="margin-top:12px;">Nombre y apellido de cada asistente (para control en puerta)</label>';
 
-      for (let i = 0; i < cant; i++) {
+      if (cant <= 1) {
+        wrap.innerHTML = '';
+        return;
+      }
+
+      wrap.innerHTML = '<label style="margin-top:12px;">Nombre y apellido de los demás asistentes (Entrada 1 corresponde a quien reserva)</label>';
+
+      for (let i = 1; i < cant; i++) {
         const div = document.createElement('div');
         div.className = 'asistente-row';
-        const valorPrevio = i === 0 && titular ? titular : '';
-        div.innerHTML = `<span>Entrada ${i + 1}</span><input type="text" class="asistente-input" placeholder="Nombre y apellido del asistente ${i + 1}" value="${valorPrevio}" />`;
+        div.innerHTML = `<span>Entrada ${i + 1}</span><input type="text" class="asistente-input" placeholder="Nombre y apellido del asistente ${i + 1}" />`;
         wrap.appendChild(div);
       }
     }
@@ -1056,11 +1060,15 @@
       const telefono = document.getElementById('resTelefono').value.trim();
       const cantidad = Number(document.getElementById('resCantidad').value || 1);
       const metodoPago = document.getElementById('resMetodoPago').value;
-      const asistentes = [...document.querySelectorAll('.asistente-input')].map(inp => inp.value.trim());
+      const acompanantes = [...document.querySelectorAll('.asistente-input')].map(inp => inp.value.trim());
 
       if (!nombre) return (errEl.textContent = 'Ingresá tu nombre y apellido.');
       if (telefono.replace(/\D/g, '').length < 8) return (errEl.textContent = 'Ingresá un número de WhatsApp válido.');
-      if (asistentes.some(a => !a)) return (errEl.textContent = 'Completá el nombre y apellido de todos los asistentes.');
+      if (cantidad > 1 && acompanantes.some(a => !a)) {
+        return (errEl.textContent = 'Completá el nombre y apellido de los demás asistentes.');
+      }
+
+      const asistentes = [nombre, ...acompanantes];
 
       const btn = document.getElementById('btnConfirmarReserva');
       btn.disabled = true;
