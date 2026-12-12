@@ -66,14 +66,14 @@
 
     .hero { padding: 44px 0 36px; text-align: center; }
     .hero-logo {
-      max-width: 440px;
-      max-height: 260px;
+      max-width: 660px;
+      max-height: 390px;
       width: auto;
       height: auto;
       object-fit: contain;
-      margin: 0 auto 20px;
+      margin: 0 auto 22px;
       display: block;
-      border-radius: 12px;
+      border-radius: 14px;
     }
     .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 12px; line-height: 1.15; color: var(--sec-acento, var(--accent-color)); font-family: var(--sec-font-tit, var(--font-titulos)); }
     .hero p { max-width: 680px; margin: 0 auto; opacity: 0.88; font-size: 16px; font-family: var(--sec-font-cuerpo, var(--font-cuerpo)); }
@@ -243,27 +243,47 @@
     }
 
     /* Auspiciantes */
+    @keyframes pulsoTipografiaAuspiciantes {
+      0%, 100% {
+        transform: scale(1) translateY(0);
+        letter-spacing: 2.5px;
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+      }
+      50% {
+        transform: scale(1.05) translateY(-2px);
+        letter-spacing: 4px;
+        text-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sponsors-title {
+        animation: none !important;
+      }
+    }
+
     .sponsors-section {
-      padding: 28px 0;
+      padding: 34px 0;
       border-top: 1px solid rgba(255,255,255,0.08);
       border-bottom: 1px solid rgba(255,255,255,0.08);
       text-align: center;
     }
     .sponsors-title {
-      font-size: 12px;
-      letter-spacing: 2px;
+      display: inline-block;
+      font-size: clamp(22px, 3vw, 32px);
+      font-family: 'Bebas Neue', var(--font-titulos), sans-serif;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
-      opacity: 0.75;
-      margin-bottom: 16px;
+      opacity: 0.96;
+      margin-bottom: 22px;
       color: var(--accent-color);
-      font-family: var(--font-titulos);
+      animation: pulsoTipografiaAuspiciantes 2.6s ease-in-out infinite;
     }
     .sponsors-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 24px;
+      gap: 32px;
     }
     .sponsor-item {
       display: inline-flex;
@@ -271,25 +291,25 @@
       align-items: center;
       text-decoration: none;
       color: inherit;
-      opacity: 0.88;
+      opacity: 0.92;
       transition: transform 0.2s ease, opacity 0.2s ease;
       background: transparent;
       border: none;
       cursor: pointer;
-      padding: 6px;
+      padding: 8px;
       font-family: inherit;
     }
-    .sponsor-item:hover { opacity: 1; transform: translateY(-2px); }
+    .sponsor-item:hover { opacity: 1; transform: translateY(-3px); }
     .sponsor-item img {
-      max-height: 54px;
-      max-width: 150px;
+      max-height: 108px;
+      max-width: 300px;
       width: auto;
       height: auto;
       object-fit: contain;
-      filter: grayscale(20%);
+      filter: grayscale(15%);
     }
     .sponsor-item:hover img { filter: grayscale(0%); }
-    .sponsor-name { font-size: 11px; margin-top: 6px; opacity: 0.8; }
+    .sponsor-name { font-size: 14px; font-weight: 700; margin-top: 8px; opacity: 0.88; }
 
     .sponsor-dato {
       background: #202020;
@@ -479,7 +499,7 @@
     <div class="modal-box">
       <button class="modal-close" onclick="cerrarModal('modalSponsor')">&times;</button>
       <div style="text-align:center;margin-bottom:12px;">
-        <img id="spModalLogo" src="" alt="" style="max-height:72px;max-width:200px;object-fit:contain;margin:0 auto 10px;display:block;" />
+        <img id="spModalLogo" src="" alt="" style="max-height:140px;max-width:280px;object-fit:contain;margin:0 auto 12px;display:block;" />
         <h3 id="spModalNombre" style="margin:0;color:var(--accent-color);"></h3>
       </div>
       <div id="spModalDatos"></div>
