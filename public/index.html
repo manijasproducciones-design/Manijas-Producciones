@@ -66,14 +66,14 @@
 
     .hero { padding: 44px 0 36px; text-align: center; }
     .hero-logo {
-      max-width: 220px;
-      max-height: 130px;
+      max-width: 440px;
+      max-height: 260px;
       width: auto;
       height: auto;
       object-fit: contain;
-      margin: 0 auto 18px;
+      margin: 0 auto 20px;
       display: block;
-      border-radius: 10px;
+      border-radius: 12px;
     }
     .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 12px; line-height: 1.15; color: var(--sec-acento, var(--accent-color)); font-family: var(--sec-font-tit, var(--font-titulos)); }
     .hero p { max-width: 680px; margin: 0 auto; opacity: 0.88; font-size: 16px; font-family: var(--sec-font-cuerpo, var(--font-cuerpo)); }
@@ -108,6 +108,7 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-sec { background: rgba(255,255,255,0.08); color: inherit; border: 1px solid rgba(255,255,255,0.22); }
     .btn-green { background: #16a34a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
     .btn-maps { background: #1d4ed8; color: #fff; padding: 7px 12px; font-size: 13px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 
     .obra-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
@@ -217,6 +218,29 @@
     .ticket-box { background: #111827; border: 1px solid #374151; border-radius: 12px; padding: 16px; margin-top: 12px; }
     .codigo-pill { font-size: 22px; font-weight: 900; letter-spacing: 1.5px; color: var(--accent-color); text-align: center; padding: 8px; background: #000; border-radius: 8px; margin: 8px 0; }
     #qrCanvasWrap { display: flex; justify-content: center; padding: 12px; background: #fff; border-radius: 10px; width: fit-content; margin: 10px auto; }
+    .horario-destacado {
+      background: #1e293b;
+      border: 2px solid var(--accent-color);
+      color: #fef08a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+    .puntualidad-alerta {
+      background: #450a0a;
+      border: 2px solid #ef4444;
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin: 10px 0 12px;
+    }
 
     /* Auspiciantes */
     .sponsors-section {
@@ -473,6 +497,7 @@
 
   <script>
     const INTERVALO_ROTACION_MS = 5000;
+    const LEYENDA_PUNTUALIDAD = 'Por favor sea puntual, la obra comienza a horario. Una vez comenzada no podrá ingresar';
 
     let eventosData = [];
     let integrantesData = [];
@@ -483,6 +508,8 @@
     let eventoSeleccionado = null;
     let obraComentarioActual = null;
     let rotacionIntervalId = null;
+    let ticketActualDataUrl = '';
+    let ticketActualCodigo = 'entrada-qr';
 
     function normalizarClaveObra(texto) {
       return String(texto || '').trim().toLowerCase();
@@ -1042,15 +1069,114 @@
       }
     }
 
+    function envolverTextoCanvas(ctx, texto, x, y, maxWidth, lineHeight) {
+      const palabras = String(texto || '').split(' ');
+      let linea = '';
+      let posY = y;
+
+      for (let i = 0; i < palabras.length; i++) {
+        const prueba = linea ? `${linea} ${palabras[i]}` : palabras[i];
+        if (ctx.measureText(prueba).width > maxWidth && linea) {
+          ctx.fillText(linea, x, posY);
+          linea = palabras[i];
+          posY += lineHeight;
+        } else {
+          linea = prueba;
+        }
+      }
+      if (linea) {
+        ctx.fillText(linea, x, posY);
+        posY += lineHeight;
+      }
+      return posY;
+    }
+
+    function construirImagenTicketCompleta(r, qrSourceEl) {
+      const qrImg = qrSourceEl?.querySelector('img') || qrSourceEl?.querySelector('canvas');
+      if (!qrImg) return '';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 560;
+      canvas.height = 760;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MANIJAS PRODUCCIONES · ENTRADA DIGITAL', canvas.width / 2, 54);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      envolverTextoCanvas(ctx, r.eventoTitulo || 'Función', canvas.width / 2, 90, canvas.width - 64, 30);
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(110, 118, canvas.width - 220, 44);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 22px monospace';
+      ctx.fillText(r.codigo || '', canvas.width / 2, 147);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 19px system-ui, sans-serif';
+      const horarioTexto = `FECHA: ${r.eventoFecha || '-'}  ·  HORARIO: ${r.eventoHora || '-'} HS`;
+      ctx.fillText(horarioTexto, canvas.width / 2, 192);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(185, 208, 190, 190);
+      ctx.drawImage(qrImg, 195, 218, 170, 170);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '15px system-ui, sans-serif';
+      let yInfo = 434;
+      yInfo = envolverTextoCanvas(ctx, `Titular: ${r.nombre || '-'} (${r.telefono || '-'})`, 40, yInfo, canvas.width - 80, 22);
+      yInfo = envolverTextoCanvas(ctx, `Entradas (${r.cantidad || 1}): ${(r.asistentes || []).join(', ')}`, 40, yInfo, canvas.width - 80, 22);
+      yInfo = envolverTextoCanvas(ctx, `Total: $${Number(r.total || 0).toLocaleString('es-AR')} · ${r.metodoPago === 'puerta' ? 'Abona en puerta' : 'Transferencia / Mercado Pago'}`, 40, yInfo, canvas.width - 80, 22);
+
+      const boxY = Math.max(yInfo + 10, 520);
+      ctx.fillStyle = '#450a0a';
+      ctx.fillRect(36, boxY, canvas.width - 72, 165);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, boxY, canvas.width - 72, 165);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fecaca';
+      ctx.font = 'bold 19px system-ui, sans-serif';
+      envolverTextoCanvas(ctx, LEYENDA_PUNTUALIDAD, canvas.width / 2, boxY + 42, canvas.width - 108, 28);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function guardarQrEnEquipo() {
+      if (!ticketActualDataUrl) return;
+      const link = document.createElement('a');
+      link.href = ticketActualDataUrl;
+      link.download = `${ticketActualCodigo || 'entrada-qr'}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     function mostrarTicket(r, mpAlias, adminWa) {
       const waAdminNum = (adminWa || configPublica.adminWa || '').replace(/\D/g, '');
       const aliasMostrar = mpAlias || configPublica.mpAlias || '';
+      ticketActualCodigo = r.codigo || 'entrada-qr';
+      ticketActualDataUrl = '';
+
       const msgTexto = encodeURIComponent(
-        `¡Hola! Reservé ${r.cantidad} entrada(s) para *${r.eventoTitulo}* (${r.eventoFecha} ${r.eventoHora}hs).\n` +
+        `¡Hola! Reservé ${r.cantidad} entrada(s) para *${r.eventoTitulo}* (${r.eventoFecha} · Horario: *${r.eventoHora} hs*).\n` +
         `Código: *${r.codigo}*\n` +
         `Titular: ${r.nombre}\n` +
         `Asistentes: ${(r.asistentes || []).join(', ')}\n` +
-        `Total: $${Number(r.total || 0).toLocaleString('es-AR')} (${r.metodoPago === 'puerta' ? 'Paga en puerta' : 'Transferencia / Mercado Pago'})`
+        `Total: $${Number(r.total || 0).toLocaleString('es-AR')} (${r.metodoPago === 'puerta' ? 'Paga en puerta' : 'Transferencia / Mercado Pago'})\n` +
+        `⚠️ ${LEYENDA_PUNTUALIDAD}`
       );
       const waUrl = waAdminNum ? `https://wa.me/${waAdminNum}?text=${msgTexto}` : `https://wa.me/?text=${msgTexto}`;
 
@@ -1058,10 +1184,12 @@
         <div class="ticket-box">
           <div style="text-align:center;font-size:13px;color:#bbb;">Código único de ingreso</div>
           <div class="codigo-pill">${r.codigo}</div>
+          <div class="horario-destacado">⏰ HORARIO DE LA FUNCIÓN: ${r.eventoHora || '-'} HS (${r.eventoFecha || '-'})</div>
           <div id="qrCanvasWrap"></div>
+          <div class="puntualidad-alerta">⚠️ ${LEYENDA_PUNTUALIDAD}</div>
           <p style="margin:8px 0;font-size:14px;">
             <strong>Obra:</strong> ${r.eventoTitulo}<br/>
-            <strong>Función:</strong> ${r.eventoFecha} · ${r.eventoHora} hs<br/>
+            <strong>Fecha y horario:</strong> ${r.eventoFecha} · <strong>${r.eventoHora} hs</strong><br/>
             <strong>Titular:</strong> ${r.nombre} (${r.telefono})<br/>
             <strong>Entradas (${r.cantidad}):</strong> ${(r.asistentes || []).join(', ')}<br/>
             <strong>Total:</strong> $${Number(r.total || 0).toLocaleString('es-AR')} · <strong>${r.metodoPago === 'puerta' ? 'Abona en puerta' : 'Transferencia / Mercado Pago'}</strong>
@@ -1073,7 +1201,10 @@
               <a class="btn btn-sec" style="width:100%;margin-top:8px;padding:8px 12px;font-size:13px;" target="_blank" rel="noopener noreferrer" href="https://www.mercadopago.com.ar/">💳 Abrir Mercado Pago</a>
             </div>
           ` : ''}
-          <a class="btn btn-green" style="width:100%;margin-top:12px;" target="_blank" href="${waUrl}">
+          <button type="button" class="btn btn-blue" style="width:100%;margin-top:12px;" onclick="guardarQrEnEquipo()">
+            💾 Guardar QR en el equipo
+          </button>
+          <a class="btn btn-green" style="width:100%;margin-top:8px;" target="_blank" href="${waUrl}">
             📲 ${r.metodoPago === 'puerta' ? 'Enviar comprobante de reserva por WhatsApp' : 'Enviar comprobante de pago por WhatsApp'}
           </a>
         </div>
@@ -1083,6 +1214,9 @@
       qrWrap.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
         new QRCode(qrWrap, { text: r.codigo, width: 170, height: 170 });
+        setTimeout(() => {
+          ticketActualDataUrl = construirImagenTicketCompleta(r, qrWrap);
+        }, 50);
       }
       document.getElementById('modalTicket').classList.add('open');
     }
@@ -1127,7 +1261,7 @@
               <span class="badge-cupo ${r.estadoPago === 'pagado' ? '' : 'badge-agotado'}">${r.estadoPago === 'pagado' ? 'PAGADO' : (r.metodoPago === 'puerta' ? 'EN PUERTA' : 'PENDIENTE')}</span>
             </div>
             <p style="margin:8px 0;font-size:13px;">
-              <strong>${r.eventoTitulo}</strong> (${r.eventoFecha} ${r.eventoHora}hs)<br/>
+              <strong>${r.eventoTitulo}</strong> (${r.eventoFecha} · <strong>${r.eventoHora} hs</strong>)<br/>
               Titular: ${r.nombre} · ${r.cantidad} entrada(s) · $${Number(r.total || 0).toLocaleString('es-AR')}<br/>
               Asistentes: ${(r.asistentes || []).join(', ')}
             </p>
