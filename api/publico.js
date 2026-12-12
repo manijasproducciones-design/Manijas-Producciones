@@ -1,5 +1,6 @@
 const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN;
 
 async function redis(cmd, ...args) {
   const res = await fetch(UPSTASH_URL, {
@@ -31,6 +32,58 @@ function generarCodigoReserva() {
     sufijo += chars[Math.floor(Math.random() * chars.length)];
   }
   return `MNJ-${sufijo}`;
+}
+
+function obtenerBaseUrl(req) {
+  const proto = req.headers['x-forwarded-proto'] || 'https';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'manijas-producciones.vercel.app';
+  return `${proto}://${host}`;
+}
+
+async function crearPreferenciaMercadoPago({ req, codigo, titulo, cantidad, precioUnitario, total, nombre, telefono }) {
+  if (!MP_ACCESS_TOKEN || total <= 0) return '';
+
+  const baseUrl = obtenerBaseUrl(req);
+  const bodyPref = {
+    items: [
+      {
+        title: `${titulo} (${cantidad} ${cantidad === 1 ? 'entrada' : 'entradas'})`,
+        quantity: 1,
+        currency_id: 'ARS',
+        unit_price: Number(total)
+      }
+    ],
+    external_reference: codigo,
+    notification_url: `${baseUrl}/api/webhook-mp`,
+    back_urls: {
+      success: `${baseUrl}/?pago=ok&codigo=${encodeURIComponent(codigo)}`,
+      pending: `${baseUrl}/?pago=pendiente&codigo=${encodeURIComponent(codigo)}`,
+      failure: `${baseUrl}/?pago=error&codigo=${encodeURIComponent(codigo)}`
+    },
+    auto_return: 'approved',
+    payer: {
+      name: nombre,
+      phone: {
+        number: String(telefono || '').replace(/\D/g, '')
+      }
+    }
+  };
+
+  const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${MP_ACCESS_TOKEN}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(bodyPref)
+  });
+
+  if (!mpRes.ok) {
+    return '';
+  }
+
+  const pref = await mpRes.json();
+  return pref.init_point || pref.sandbox_init_point || '';
 }
 
 export default async function handler(req, res) {
@@ -117,6 +170,20 @@ export default async function handler(req, res) {
           codigo = generarCodigoReserva();
         }
 
+        let pagoUrl = '';
+        if (metodoPago === 'mp') {
+          pagoUrl = await crearPreferenciaMercadoPago({
+            req,
+            codigo,
+            titulo: ev.titulo || 'Entrada teatral',
+            cantidad,
+            precioUnitario: precioUnit,
+            total,
+            nombre,
+            telefono
+          });
+        }
+
         const reserva = {
           codigo,
           eventoId: ev.id,
@@ -131,6 +198,7 @@ export default async function handler(req, res) {
           total,
           metodoPago,
           estadoPago: 'pendiente',
+          pagoUrl,
           ingresado: false,
           horaIngreso: '',
           creadaEn: new Date().toISOString()
@@ -151,7 +219,8 @@ export default async function handler(req, res) {
           ok: true,
           reserva,
           mpAlias: mpAlias || '',
-          adminWa: adminWa || ''
+          adminWa: adminWa || '',
+          mpCheckoutUrl: pagoUrl
         });
       }
 
